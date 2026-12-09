@@ -1,0 +1,265 @@
+import { supabase } from "@/integrations/supabase/client";
+import { signPaths } from "./storage";
+
+export type Author = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  avatarSrc: string | null;
+};
+
+export type QuestionImage = { id: string; path: string; position: number; url: string | null };
+
+export type QuestionItem = {
+  id: string;
+  user_id: string;
+  exam_type: string;
+  subject: string;
+  title: string;
+  description: string | null;
+  status: string;
+  like_count: number;
+  bookmark_count: number;
+  comment_count: number;
+  solution_count: number;
+  created_at: string;
+  topic: { id: string; name: string } | null;
+  author: Author | null;
+  images: QuestionImage[];
+};
+
+type RawAuthor = Omit<Author, "avatarSrc">;
+type RawQuestion = Omit<QuestionItem, "author" | "images"> & {
+  author: RawAuthor | null;
+  images: Array<{ id: string; path: string; position: number }> | null;
+};
+
+const AUTHOR = "id,username,display_name,avatar_url";
+const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics(id,name),author:profiles(${AUTHOR}),images:question_images(id,path,position)`;
+
+async function hydrate(rows: RawQuestion[]): Promise<QuestionItem[]> {
+  const paths: Array<string | null> = [];
+  for (const r of rows) {
+    paths.push(r.author?.avatar_url ?? null);
+    for (const im of r.images ?? []) paths.push(im.path);
+  }
+  const urls = await signPaths(paths);
+  return rows.map((r) => ({
+    ...r,
+    author: r.author ? withAvatar(r.author, urls) : null,
+    images: [...(r.images ?? [])]
+      .sort((a, b) => a.position - b.position)
+      .map((im) => ({ ...im, url: urls.get(im.path) ?? null })),
+  }));
+}
+
+function withAvatar(a: RawAuthor, urls: Map<string, string>): Author {
+  return { ...a, avatarSrc: a.avatar_url ? (urls.get(a.avatar_url) ?? null) : null };
+}
+
+export type SortKey = "yeni" | "begeni" | "kayit";
+export type QuestionFilters = {
+  exam?: string;
+  subject?: string;
+  topicId?: string;
+  q?: string;
+  username?: string;
+  userId?: string;
+  solved?: boolean;
+  sort?: SortKey;
+  status?: "published" | "draft" | "all";
+  page?: number;
+  pageSize?: number;
+};
+
+export const PAGE_SIZE = 12;
+
+export async function fetchQuestions(f: QuestionFilters): Promise<{ items: QuestionItem[]; total: number }> {
+  const size = f.pageSize ?? PAGE_SIZE;
+  const page = Math.max(1, f.page ?? 1);
+  let query = supabase.from("questions").select(Q_SELECT, { count: "exact" });
+  const status = f.status ?? "published";
+  if (status !== "all") query = query.eq("status", status);
+  if (f.exam) query = query.eq("exam_type", f.exam);
+  if (f.subject) query = query.eq("subject", f.subject);
+  if (f.topicId) query = query.eq("topic_id", f.topicId);
+  if (f.userId) query = query.eq("user_id", f.userId);
+  if (f.solved) query = query.gt("solution_count", 0);
+  if (f.q?.trim()) query = query.ilike("title", `%${f.q.trim()}%`);
+  if (f.username?.trim()) {
+    const { data: users, error: uErr } = await supabase
+      .from("profiles")
+      .select("id")
+      .ilike("username", `%${f.username.trim().replace(/^@/, "")}%`)
+      .limit(50);
+    if (uErr) throw new Error(uErr.message);
+    if (!users.length) return { items: [], total: 0 };
+    query = query.in(
+      "user_id",
+      users.map((u) => u.id),
+    );
+  }
+  if (f.sort === "begeni") query = query.order("like_count", { ascending: false });
+  if (f.sort === "kayit") query = query.order("bookmark_count", { ascending: false });
+  query = query.order("created_at", { ascending: false }).range((page - 1) * size, page * size - 1);
+  const { data, error, count } = await query;
+  if (error) throw new Error(error.message);
+  return { items: await hydrate(data as unknown as RawQuestion[]), total: count ?? 0 };
+}
+
+export async function fetchQuestionsByIds(ids: string[]): Promise<QuestionItem[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from("questions").select(Q_SELECT).in("id", ids);
+  if (error) throw new Error(error.message);
+  const items = await hydrate(data as unknown as RawQuestion[]);
+  const order = new Map(ids.map((id, i) => [id, i]));
+  return items.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+}
+
+export async function fetchQuestion(id: string): Promise<QuestionItem | null> {
+  const { data, error } = await supabase.from("questions").select(Q_SELECT).eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const [item] = await hydrate([data as unknown as RawQuestion]);
+  return item ?? null;
+}
+
+export type SolutionStep = {
+  id: string;
+  position: number;
+  content: string | null;
+  image_path: string | null;
+  imageUrl: string | null;
+};
+export type Solution = { id: string; user_id: string; created_at: string; author: Author | null; steps: SolutionStep[] };
+
+export async function fetchSolutions(questionId: string): Promise<Solution[]> {
+  const { data, error } = await supabase
+    .from("solutions")
+    .select(`id,user_id,created_at,author:profiles(${AUTHOR}),steps:solution_steps(id,position,content,image_path)`)
+    .eq("question_id", questionId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  const rows = data as unknown as Array<{
+    id: string;
+    user_id: string;
+    created_at: string;
+    author: RawAuthor | null;
+    steps: Array<Omit<SolutionStep, "imageUrl">> | null;
+  }>;
+  const urls = await signPaths(rows.flatMap((r) => [r.author?.avatar_url, ...(r.steps ?? []).map((s) => s.image_path)]));
+  return rows.map((r) => ({
+    id: r.id,
+    user_id: r.user_id,
+    created_at: r.created_at,
+    author: r.author ? withAvatar(r.author, urls) : null,
+    steps: [...(r.steps ?? [])]
+      .sort((a, b) => a.position - b.position)
+      .map((s) => ({ ...s, imageUrl: s.image_path ? (urls.get(s.image_path) ?? null) : null })),
+  }));
+}
+
+export type CommentItem = {
+  id: string;
+  user_id: string;
+  parent_id: string | null;
+  content: string;
+  created_at: string;
+  author: Author | null;
+};
+
+export async function fetchComments(questionId: string): Promise<CommentItem[]> {
+  const { data, error } = await supabase
+    .from("comments")
+    .select(`id,user_id,parent_id,content,created_at,author:profiles(${AUTHOR})`)
+    .eq("question_id", questionId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  const rows = data as unknown as Array<Omit<CommentItem, "author"> & { author: RawAuthor | null }>;
+  const urls = await signPaths(rows.map((r) => r.author?.avatar_url));
+  return rows.map((r) => ({ ...r, author: r.author ? withAvatar(r.author, urls) : null }));
+}
+
+export type ProfileItem = Author & {
+  bio: string | null;
+  is_blocked: boolean;
+  follower_count: number;
+  following_count: number;
+  created_at: string;
+};
+
+const P_SELECT = "id,username,display_name,avatar_url,bio,is_blocked,follower_count,following_count,created_at";
+
+async function hydrateProfiles(rows: Array<Omit<ProfileItem, "avatarSrc">>): Promise<ProfileItem[]> {
+  const urls = await signPaths(rows.map((r) => r.avatar_url));
+  return rows.map((r) => ({ ...r, avatarSrc: r.avatar_url ? (urls.get(r.avatar_url) ?? null) : null }));
+}
+
+export async function fetchProfileById(id: string): Promise<ProfileItem | null> {
+  const { data, error } = await supabase.from("profiles").select(P_SELECT).eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const [p] = await hydrateProfiles([data]);
+  return p ?? null;
+}
+
+export async function fetchProfileByUsername(username: string): Promise<ProfileItem | null> {
+  const { data, error } = await supabase.from("profiles").select(P_SELECT).eq("username", username).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const [p] = await hydrateProfiles([data]);
+  return p ?? null;
+}
+
+export async function fetchProfiles(opts: { limit: number; excludeId?: string | null; search?: string }): Promise<ProfileItem[]> {
+  let query = supabase.from("profiles").select(P_SELECT).order("follower_count", { ascending: false }).order("created_at", { ascending: false }).limit(opts.limit);
+  if (opts.excludeId) query = query.neq("id", opts.excludeId);
+  if (opts.search?.trim()) query = query.ilike("username", `%${opts.search.trim()}%`);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return hydrateProfiles(data);
+}
+
+export type Topic = { id: string; exam_type: string; subject: string; name: string };
+
+export async function fetchTopics(): Promise<Topic[]> {
+  const { data, error } = await supabase.from("topics").select("id,exam_type,subject,name").order("name");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export type Reactions = { likes: Set<string>; bookmarks: Set<string>; following: Set<string> };
+
+export async function fetchReactions(userId: string): Promise<Reactions> {
+  const [l, b, f] = await Promise.all([
+    supabase.from("likes").select("question_id").eq("user_id", userId),
+    supabase.from("bookmarks").select("question_id").eq("user_id", userId),
+    supabase.from("follows").select("following_id").eq("follower_id", userId),
+  ]);
+  if (l.error || b.error || f.error) throw new Error("Veriler yüklenemedi");
+  return {
+    likes: new Set(l.data.map((r) => r.question_id)),
+    bookmarks: new Set(b.data.map((r) => r.question_id)),
+    following: new Set(f.data.map((r) => r.following_id)),
+  };
+}
+
+export async function fetchReactionIds(table: "likes" | "bookmarks", userId: string): Promise<string[]> {
+  const { data, error } = await supabase.from(table).select("question_id,created_at").eq("user_id", userId).order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data.map((r) => r.question_id);
+}
+
+export type Collection = { id: string; name: string; created_at: string; questionIds: string[] };
+
+export async function fetchCollections(userId: string): Promise<Collection[]> {
+  const { data, error } = await supabase
+    .from("collections")
+    .select("id,name,created_at,items:collection_questions(question_id)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  const rows = data as unknown as Array<{ id: string; name: string; created_at: string; items: Array<{ question_id: string }> | null }>;
+  return rows.map((r) => ({ id: r.id, name: r.name, created_at: r.created_at, questionIds: (r.items ?? []).map((i) => i.question_id) }));
+}

@@ -1,0 +1,219 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { fetchQuestion, fetchTopics } from "@/lib/data";
+import { EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
+import { MAX_IMAGES_PER_QUESTION } from "@/lib/image-rules";
+import { removeImages, uploadImage } from "@/lib/storage";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ErrorState, LoadingState } from "@/components/common";
+import { ImagePicker, type PickedImage } from "@/components/image-picker";
+import { filledSteps, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
+
+export const Route = createFileRoute("/_authenticated/paylas")({
+  validateSearch: (s: Record<string, unknown>): { duzenle?: string } => {
+    const v = s["duzenle"];
+    return typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? { duzenle: v } : {};
+  },
+  head: () => ({
+    meta: [
+      { title: "Soru paylaş – SoruKampüs" },
+      { name: "description", content: "TYT veya AYT sorunun fotoğrafını yükle, dersini ve konusunu seç, istersen çözümünü ekle." },
+      { name: "robots", content: "noindex" },
+      { property: "og:title", content: "Soru paylaş – SoruKampüs" },
+      { property: "og:description", content: "Sorunun fotoğrafını yükle ve toplulukla paylaş." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: SharePage,
+});
+
+const selectClass = "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm";
+
+function SharePage() {
+  const { duzenle } = Route.useSearch();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
+  const existing = useQuery({ queryKey: ["question", duzenle, "edit"], queryFn: () => fetchQuestion(duzenle ?? ""), enabled: !!duzenle });
+
+  const [exam, setExam] = useState<Exam>("TYT");
+  const [subject, setSubject] = useState<SubjectKey>("matematik");
+  const [topicId, setTopicId] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [images, setImages] = useState<PickedImage[]>([]);
+  const [steps, setSteps] = useState<StepDraft[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const q = existing.data;
+    if (!q || loadedId === q.id) return;
+    setLoadedId(q.id);
+    if (isExam(q.exam_type)) setExam(q.exam_type);
+    if (isSubject(q.subject)) setSubject(q.subject);
+    setTopicId(q.topic?.id ?? "");
+    setTitle(q.title);
+    setDescription(q.description ?? "");
+    setImages(q.images.map((im) => ({ key: im.id, file: null, path: im.path, preview: im.url ?? "" })));
+  }, [existing.data, loadedId]);
+
+  if (!user) return <LoadingState />;
+  if (duzenle && existing.isPending) return <LoadingState />;
+  if (duzenle && (existing.isError || !existing.data || existing.data.user_id !== user.id)) {
+    return <ErrorState message="Bu soruyu düzenleyemezsin ya da soru bulunamadı." />;
+  }
+
+  const topicOptions = (topics.data ?? []).filter((t) => t.exam_type === exam && t.subject === subject);
+
+  const submit = async (status: "published" | "draft") => {
+    if (title.trim().length < 3) {
+      toast.error("Başlık en az 3 karakter olmalı.");
+      return;
+    }
+    if (images.length === 0) {
+      toast.error("En az bir soru görseli eklemelisin.");
+      return;
+    }
+    setBusy(true);
+    const uploaded: string[] = [];
+    let createdId: string | null = null;
+    try {
+      const fields = { exam_type: exam, subject, topic_id: topicId || null, title: title.trim(), description: description.trim() || null, status };
+      let questionId: string;
+      if (duzenle) {
+        const { error } = await supabase.from("questions").update(fields).eq("id", duzenle);
+        if (error) throw new Error(error.message);
+        questionId = duzenle;
+      } else {
+        const { data, error } = await supabase.from("questions").insert({ ...fields, user_id: user.id }).select("id").single();
+        if (error) throw new Error(error.message.includes("row-level") ? "Paylaşım yapılamadı. Hesabın kısıtlanmış olabilir." : error.message);
+        questionId = data.id;
+        createdId = data.id;
+      }
+
+      const finalPaths: string[] = [];
+      for (const im of images) {
+        if (im.file) {
+          const path = await uploadImage(user.id, "soru", im.file);
+          uploaded.push(path);
+          finalPaths.push(path);
+        } else if (im.path) finalPaths.push(im.path);
+      }
+      const before = existing.data?.images.map((i) => i.path) ?? [];
+      if (duzenle) {
+        const del = await supabase.from("question_images").delete().eq("question_id", questionId);
+        if (del.error) throw new Error(del.error.message);
+      }
+      const ins = await supabase.from("question_images").insert(finalPaths.map((path, position) => ({ question_id: questionId, user_id: user.id, path, position })));
+      if (ins.error) throw new Error(ins.error.message);
+      await removeImages(before.filter((p) => !finalPaths.includes(p)));
+
+      if (!duzenle && filledSteps(steps).length > 0) {
+        try {
+          await saveSolution(user.id, questionId, steps);
+        } catch {
+          toast.error("Soru kaydedildi ama çözüm eklenemedi. Çözümü soru sayfasından tekrar ekleyebilirsin.");
+        }
+      }
+      await Promise.all([qc.invalidateQueries({ queryKey: ["questions"] }), qc.invalidateQueries({ queryKey: ["question"] }), qc.invalidateQueries({ queryKey: ["archive"] })]);
+      toast.success(status === "draft" ? "Taslak kaydedildi." : duzenle ? "Soru güncellendi." : "Sorun paylaşıldı.");
+      await navigate({ to: "/soru/$id", params: { id: questionId } });
+    } catch (e) {
+      if (createdId) await supabase.from("questions").delete().eq("id", createdId);
+      await removeImages(uploaded);
+      toast.error(e instanceof Error ? e.message : "Soru kaydedilemedi.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void submit("published");
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <h1 className="text-2xl font-extrabold tracking-tight">{duzenle ? "Soruyu düzenle" : "Soru paylaş"}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Sorunun fotoğrafını ekle, dersini seç ve paylaş. Çözüm eklemek isteğe bağlı.</p>
+
+      <form onSubmit={onSubmit} className="mt-5 space-y-5">
+        <section className="rounded-2xl border border-border bg-card p-4">
+          <h2 className="mb-3 font-semibold">Soru görselleri</h2>
+          <ImagePicker label="Soru görseli" images={images} max={MAX_IMAGES_PER_QUESTION} onChange={setImages} />
+        </section>
+
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="q-title">Başlık</Label>
+            <Input id="q-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} placeholder="Örn. Türev – maksimum alan sorusu" required />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="q-desc">Açıklama (isteğe bağlı)</Label>
+            <Textarea id="q-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Nerede takıldığını yazabilirsin." />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="q-exam">Sınav türü</Label>
+              <select id="q-exam" className={selectClass} value={exam} onChange={(e) => { if (isExam(e.target.value)) { setExam(e.target.value); setTopicId(""); } }}>
+                {EXAMS.map((x) => (
+                  <option key={x} value={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="q-subject">Ders</Label>
+              <select id="q-subject" className={selectClass} value={subject} onChange={(e) => { if (isSubject(e.target.value)) { setSubject(e.target.value); setTopicId(""); } }}>
+                {SUBJECTS.map((x) => (
+                  <option key={x.key} value={x.key}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="q-topic">Konu</Label>
+              <select id="q-topic" className={selectClass} value={topicId} onChange={(e) => setTopicId(e.target.value)}>
+                <option value="">Konu seçme</option>
+                {topicOptions.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        {!duzenle ? (
+          <section className="rounded-2xl border border-border bg-card p-4">
+            <h2 className="font-semibold">Çözüm (isteğe bağlı)</h2>
+            <p className="mb-3 mt-1 text-sm text-muted-foreground">Çözüm fotoğrafı yükleyebilir ya da adım adım yazabilirsin. Boş bırakırsan soru çözümsüz paylaşılır.</p>
+            <SolutionEditor steps={steps} onChange={setSteps} />
+          </section>
+        ) : null}
+
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={busy}>
+            {busy ? "Kaydediliyor…" : duzenle ? "Kaydet ve yayınla" : "Paylaş"}
+          </Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void submit("draft")}>
+            Taslak olarak kaydet
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

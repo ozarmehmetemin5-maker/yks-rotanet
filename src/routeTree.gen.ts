@@ -10,33 +10,98 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as KesfetRouteImport } from './routes/kesfet'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedPaylasRouteImport } from './routes/_authenticated/paylas'
+import { Route as SoruIdRouteImport } from './routes/soru.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KesfetRoute = KesfetRouteImport.update({
+  id: '/kesfet',
+  path: '/kesfet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPaylasRoute = AuthenticatedPaylasRouteImport.update({
+  id: '/paylas',
+  path: '/paylas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const SoruIdRoute = SoruIdRouteImport.update({
+  id: '/soru/$id',
+  path: '/soru/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/kesfet': typeof KesfetRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/paylas': typeof AuthenticatedPaylasRoute
+  '/soru/$id': typeof SoruIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/kesfet': typeof KesfetRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/paylas': typeof AuthenticatedPaylasRoute
+  '/soru/$id': typeof SoruIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/kesfet': typeof KesfetRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/paylas': typeof AuthenticatedPaylasRoute
+  '/soru/$id': typeof SoruIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/auth' | '/kesfet' | '/reset-password' | '/paylas' | '/soru/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/auth' | '/kesfet' | '/reset-password' | '/paylas' | '/soru/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/kesfet'
+    | '/reset-password'
+    | '/_authenticated/paylas'
+    | '/soru/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  KesfetRoute: typeof KesfetRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SoruIdRoute: typeof SoruIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +113,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kesfet': {
+      id: '/kesfet'
+      path: '/kesfet'
+      fullPath: '/kesfet'
+      preLoaderRoute: typeof KesfetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/paylas': {
+      id: '/_authenticated/paylas'
+      path: '/paylas'
+      fullPath: '/paylas'
+      preLoaderRoute: typeof AuthenticatedPaylasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/soru/$id': {
+      id: '/soru/$id'
+      path: '/soru/$id'
+      fullPath: '/soru/$id'
+      preLoaderRoute: typeof SoruIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedPaylasRoute: typeof AuthenticatedPaylasRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedPaylasRoute: AuthenticatedPaylasRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  KesfetRoute: KesfetRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SoruIdRoute: SoruIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
