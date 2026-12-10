@@ -14,8 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as KesfetRouteImport } from './routes/kesfet'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/arsiv'
+import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
 import { Route as AuthenticatedPaylasRouteImport } from './routes/_authenticated/paylas'
+import { Route as AuthenticatedYonetimRouteImport } from './routes/_authenticated/yonetim'
 import { Route as SoruIdRouteImport } from './routes/soru.$id'
+import { Route as UUsernameRouteImport } from './routes/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,14 +45,35 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedArsivRoute = AuthenticatedArsivRouteImport.update({
+  id: '/arsiv',
+  path: '/arsiv',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBildirimlerRoute =
+  AuthenticatedBildirimlerRouteImport.update({
+    id: '/bildirimler',
+    path: '/bildirimler',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPaylasRoute = AuthenticatedPaylasRouteImport.update({
   id: '/paylas',
   path: '/paylas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedYonetimRoute = AuthenticatedYonetimRouteImport.update({
+  id: '/yonetim',
+  path: '/yonetim',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const SoruIdRoute = SoruIdRouteImport.update({
   id: '/soru/$id',
   path: '/soru/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UUsernameRoute = UUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -57,16 +82,24 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/arsiv': typeof AuthenticatedArsivRoute
+  '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/paylas': typeof AuthenticatedPaylasRoute
+  '/yonetim': typeof AuthenticatedYonetimRoute
   '/soru/$id': typeof SoruIdRoute
+  '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/arsiv': typeof AuthenticatedArsivRoute
+  '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/paylas': typeof AuthenticatedPaylasRoute
+  '/yonetim': typeof AuthenticatedYonetimRoute
   '/soru/$id': typeof SoruIdRoute
+  '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -75,15 +108,38 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/arsiv': typeof AuthenticatedArsivRoute
+  '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/_authenticated/paylas': typeof AuthenticatedPaylasRoute
+  '/_authenticated/yonetim': typeof AuthenticatedYonetimRoute
   '/soru/$id': typeof SoruIdRoute
+  '/u/$username': typeof UUsernameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/kesfet' | '/reset-password' | '/paylas' | '/soru/$id'
+    | '/'
+    | '/auth'
+    | '/kesfet'
+    | '/reset-password'
+    | '/arsiv'
+    | '/bildirimler'
+    | '/paylas'
+    | '/yonetim'
+    | '/soru/$id'
+    | '/u/$username'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/kesfet' | '/reset-password' | '/paylas' | '/soru/$id'
+  to:
+    | '/'
+    | '/auth'
+    | '/kesfet'
+    | '/reset-password'
+    | '/arsiv'
+    | '/bildirimler'
+    | '/paylas'
+    | '/yonetim'
+    | '/soru/$id'
+    | '/u/$username'
   id:
     | '__root__'
     | '/'
@@ -91,8 +147,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/kesfet'
     | '/reset-password'
+    | '/_authenticated/arsiv'
+    | '/_authenticated/bildirimler'
     | '/_authenticated/paylas'
+    | '/_authenticated/yonetim'
     | '/soru/$id'
+    | '/u/$username'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -102,6 +162,7 @@ export interface RootRouteChildren {
   KesfetRoute: typeof KesfetRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SoruIdRoute: typeof SoruIdRoute
+  UUsernameRoute: typeof UUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,11 +202,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/arsiv': {
+      id: '/_authenticated/arsiv'
+      path: '/arsiv'
+      fullPath: '/arsiv'
+      preLoaderRoute: typeof AuthenticatedArsivRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bildirimler': {
+      id: '/_authenticated/bildirimler'
+      path: '/bildirimler'
+      fullPath: '/bildirimler'
+      preLoaderRoute: typeof AuthenticatedBildirimlerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/paylas': {
       id: '/_authenticated/paylas'
       path: '/paylas'
       fullPath: '/paylas'
       preLoaderRoute: typeof AuthenticatedPaylasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/yonetim': {
+      id: '/_authenticated/yonetim'
+      path: '/yonetim'
+      fullPath: '/yonetim'
+      preLoaderRoute: typeof AuthenticatedYonetimRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/soru/$id': {
@@ -155,15 +237,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SoruIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/u/$username': {
+      id: '/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof UUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedArsivRoute: typeof AuthenticatedArsivRoute
+  AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
   AuthenticatedPaylasRoute: typeof AuthenticatedPaylasRoute
+  AuthenticatedYonetimRoute: typeof AuthenticatedYonetimRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedArsivRoute: AuthenticatedArsivRoute,
+  AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
   AuthenticatedPaylasRoute: AuthenticatedPaylasRoute,
+  AuthenticatedYonetimRoute: AuthenticatedYonetimRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -176,6 +271,7 @@ const rootRouteChildren: RootRouteChildren = {
   KesfetRoute: KesfetRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SoruIdRoute: SoruIdRoute,
+  UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
