@@ -36,7 +36,7 @@ type RawQuestion = Omit<QuestionItem, "author" | "images"> & {
 };
 
 const AUTHOR = "id,username,display_name,avatar_url";
-const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics(id,name),author:profiles(${AUTHOR}),images:question_images(id,path,position)`;
+const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
 
 async function hydrate(rows: RawQuestion[]): Promise<QuestionItem[]> {
   const paths: Array<string | null> = [];
@@ -137,7 +137,7 @@ export type Solution = { id: string; user_id: string; created_at: string; author
 export async function fetchSolutions(questionId: string): Promise<Solution[]> {
   const { data, error } = await supabase
     .from("solutions")
-    .select(`id,user_id,created_at,author:profiles(${AUTHOR}),steps:solution_steps(id,position,content,image_path)`)
+    .select(`id,user_id,created_at,author:profiles!solutions_user_id_fkey(${AUTHOR}),steps:solution_steps(id,position,content,image_path)`)
     .eq("question_id", questionId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
@@ -172,7 +172,7 @@ export type CommentItem = {
 export async function fetchComments(questionId: string): Promise<CommentItem[]> {
   const { data, error } = await supabase
     .from("comments")
-    .select(`id,user_id,parent_id,content,created_at,author:profiles(${AUTHOR})`)
+    .select(`id,user_id,parent_id,content,created_at,author:profiles!comments_user_id_fkey(${AUTHOR})`)
     .eq("question_id", questionId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);

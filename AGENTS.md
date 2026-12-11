@@ -40,3 +40,4 @@ use the editor.
 - Exports (`src/lib/export.ts`) are built in the browser and handed over with `ExportButton` (prepare, then tap to download). Why: phones only allow downloads straight from a tap.
 - The archive JSON carries `format` and `version`. Why: a future import must recognise old backups.
 - Route paths and URL search keys are Turkish (`/kesfet`, `/paylas`, `/arsiv`, `sinav`, `ders`). Why: links are user-facing.
+- Every embedded relation in a select names its foreign key (`profiles!questions_user_id_fkey`). Why: likes, bookmarks, notifications and reports also link questions/comments to profiles, so an unhinted embed fails as ambiguous.
