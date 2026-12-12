@@ -9,6 +9,7 @@ import { EXAMS, SUBJECTS, subjectLabel, timeAgo, type Exam, type SubjectKey, isE
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirmation } from "@/components/confirmation";
 import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/common";
 
 const TABS = [
@@ -86,6 +87,7 @@ type ReportRow = {
 };
 
 function Reports() {
+  const confirmation = useConfirmation();
   const qc = useQueryClient();
   const reports = useQuery({
     queryKey: ["admin", "reports"],
@@ -122,6 +124,7 @@ function Reports() {
   if (reports.data.length === 0) return <EmptyState icon={Flag} title="Açık bildirim yok" text="Kullanıcılar bir içeriği bildirdiğinde burada görünür." />;
   return (
     <ul className="space-y-3">
+      {confirmation.dialog}
       {reports.data.map((r) => {
         const qid = r.question?.id ?? r.comment?.question_id;
         return (
@@ -139,10 +142,10 @@ function Reports() {
                   </Link>
                 </Button>
               ) : null}
-              <Button variant="destructive" size="sm" disabled={act.isPending} onClick={() => act.mutate({ r, action: "sil" })}>
+              <Button variant="destructive" size="sm" disabled={act.isPending} onClick={() => confirmation.ask({ title: "Bildirilen içerik silinsin mi?", description: `“${r.comment?.content ?? r.question?.title ?? "İçerik"}” kalıcı olarak kaldırılacak. Bu işlem geri alınamaz.`, confirmLabel: "Evet, sil", danger: true, onConfirm: () => act.mutateAsync({ r, action: "sil" }) })}>
                 <Trash2 className="size-4" /> {r.comment_id ? "Yorumu kaldır" : "Soruyu sil"}
               </Button>
-              <Button variant="ghost" size="sm" disabled={act.isPending} onClick={() => act.mutate({ r, action: "kapat" })}>
+              <Button variant="ghost" size="sm" disabled={act.isPending} onClick={() => confirmation.ask({ title: "Bildirim kapatılsın mı?", description: `“${r.reason}” bildirimi çözüldü olarak işaretlenecek. İçerik silinmeyecek.`, onConfirm: () => act.mutateAsync({ r, action: "kapat" }) })}>
                 Bildirimi kapat
               </Button>
             </div>
@@ -154,6 +157,7 @@ function Reports() {
 }
 
 function UsersTab() {
+  const confirmation = useConfirmation();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [term, setTerm] = useState("");
@@ -176,6 +180,7 @@ function UsersTab() {
   };
   return (
     <div>
+      {confirmation.dialog}
       <form onSubmit={onSubmit} className="grid max-w-md grid-cols-[minmax(0,1fr)_auto] gap-2">
         <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Kullanıcı adı ara" aria-label="Kullanıcı adı ara" />
         <Button type="submit">Ara</Button>
@@ -202,7 +207,7 @@ function UsersTab() {
                   </span>
                 </Link>
                 {p.id !== user?.id ? (
-                  <Button size="sm" variant={p.is_blocked ? "outline" : "destructive"} disabled={block.isPending} onClick={() => block.mutate({ id: p.id, blocked: !p.is_blocked })}>
+                  <Button size="sm" variant={p.is_blocked ? "outline" : "destructive"} disabled={block.isPending} onClick={() => confirmation.ask({ title: p.is_blocked ? "Kullanıcının engeli kaldırılsın mı?" : "Kullanıcı engellensin mi?", description: `@${p.username} ${p.is_blocked ? "yeniden soru, çözüm ve yorum paylaşabilecek." : "soru, çözüm ve yorum paylaşamayacak."}`, danger: !p.is_blocked, onConfirm: () => block.mutateAsync({ id: p.id, blocked: !p.is_blocked }) })}>
                     {p.is_blocked ? "Engeli kaldır" : "Engelle"}
                   </Button>
                 ) : null}
@@ -216,6 +221,7 @@ function UsersTab() {
 }
 
 function Topics() {
+  const confirmation = useConfirmation();
   const qc = useQueryClient();
   const [exam, setExam] = useState<Exam>("TYT");
   const [subject, setSubject] = useState<SubjectKey>("matematik");
@@ -261,6 +267,7 @@ function Topics() {
 
   return (
     <div>
+      {confirmation.dialog}
       <div className="grid max-w-md grid-cols-2 gap-2">
         <select aria-label="Sınav türü" className={selectClass} value={exam} onChange={(e) => isExam(e.target.value) && setExam(e.target.value)}>
           {EXAMS.map((x) => (
@@ -305,7 +312,7 @@ function Topics() {
                     className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2"
                     onSubmit={(e) => {
                       e.preventDefault();
-                      if (editing.name.trim().length >= 2) rename.mutate(editing);
+                      if (editing.name.trim().length >= 2) { const change = { ...editing }; confirmation.ask({ title: "Konu adı değiştirilsin mi?", description: `“${t.name}” konusu “${change.name}” olarak güncellenecek.`, onConfirm: () => rename.mutateAsync(change) }); }
                     }}
                   >
                     <Input value={editing.name} onChange={(e) => setEditing({ id: t.id, name: e.target.value })} aria-label="Konu adı" maxLength={80} autoFocus />
@@ -323,7 +330,7 @@ function Topics() {
                       <Button size="sm" variant="ghost" onClick={() => setEditing({ id: t.id, name: t.name })}>
                         Düzenle
                       </Button>
-                      <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate(t.id)}>
+                      <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Konu silinsin mi?", description: `“${t.name}” konusu kaldırılacak. Bu konuya bağlı sorular silinmez, konu bağlantıları kaldırılır.`, danger: true, confirmLabel: "Evet, sil", onConfirm: () => remove.mutateAsync(t.id) })}>
                         Sil
                       </Button>
                     </span>

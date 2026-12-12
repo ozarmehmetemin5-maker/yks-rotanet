@@ -6,6 +6,8 @@ import { DIFFICULTIES, googleSearchUrl, subjectLabel, timeAgo } from "@/lib/cons
 import { useReactions, useToggleReaction } from "@/hooks/use-reactions";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "./common";
+import { OfficialBadge } from "./official-badge";
+import { CardSolutions } from "./card-solutions";
 
 export async function copyQuestionLink(id: string) {
   const url = `${window.location.origin}/soru/${id}`;
@@ -87,6 +89,7 @@ export function QuestionCard({
 
       <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-2.5">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          {q.is_official ? <OfficialBadge /> : null}
           <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">{q.exam_type}</span>
           <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
           {q.difficulty ? <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{DIFFICULTIES.find((d) => d.key === q.difficulty)?.label ?? q.difficulty}</span> : null}
@@ -137,6 +140,7 @@ export function QuestionCard({
             <Bookmark className={`size-[18px] ${saved ? "fill-primary text-primary" : ""}`} />
           </button>
         </div>
+        <CardSolutions questionId={q.id} />
       </div>
     </article>
   );

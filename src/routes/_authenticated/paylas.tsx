@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useConfirmation } from "@/components/confirmation";
 import { ErrorState, LoadingState } from "@/components/common";
 import { ImagePicker, type PickedImage } from "@/components/image-picker";
 import { filledSteps, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
@@ -42,6 +43,7 @@ function SharePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const confirmation = useConfirmation();
   const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
   const existing = useQuery({ queryKey: ["question", duzenle, "edit"], queryFn: () => fetchQuestion(duzenle ?? ""), enabled: !!duzenle });
 
@@ -139,13 +141,20 @@ function SharePage() {
     }
   };
 
+  const requestSubmit = (status: "published" | "draft") => {
+    if (!duzenle) { void submit(status); return; }
+    confirmation.ask({ title: status === "published" ? "Soru yayınlansın mı?" : "Soru taslağa alınsın mı?",
+      description: `“${title}” için değişiklikler kaydedilecek. ${status === "published" ? "Soru herkes tarafından görülebilecek." : "Soru yalnızca sana ve yöneticilere görünür olacak."}`,
+      confirmLabel: "Evet, kaydet", onConfirm: () => submit(status) });
+  };
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void submit("published");
+    requestSubmit("published");
   };
 
   return (
     <div className="mx-auto max-w-2xl">
+      {confirmation.dialog}
       <h1 className="text-2xl font-extrabold tracking-tight">{duzenle ? "Soruyu düzenle" : "Soru paylaş"}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Sorunun fotoğrafını ekle, dersini seç ve paylaş. Çözüm eklemek isteğe bağlı.</p>
 
@@ -218,7 +227,7 @@ function SharePage() {
           <Button type="submit" disabled={busy}>
             {busy ? "Kaydediliyor…" : duzenle ? "Kaydet ve yayınla" : "Paylaş"}
           </Button>
-          <Button type="button" variant="outline" disabled={busy} onClick={() => void submit("draft")}>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => requestSubmit("draft")}>
             Taslak olarak kaydet
           </Button>
         </div>

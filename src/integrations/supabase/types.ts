@@ -372,6 +372,7 @@ export type Database = {
           difficulty: string | null
           exam_type: string
           id: string
+          is_official: boolean
           like_count: number
           solution_count: number
           status: string
@@ -390,6 +391,7 @@ export type Database = {
           difficulty?: string | null
           exam_type: string
           id?: string
+          is_official?: boolean
           like_count?: number
           solution_count?: number
           status?: string
@@ -407,6 +409,7 @@ export type Database = {
           difficulty?: string | null
           exam_type?: string
           id?: string
+          is_official?: boolean
           like_count?: number
           solution_count?: number
           status?: string
@@ -610,6 +613,10 @@ export type Database = {
     Functions: {
       admin_set_blocked: {
         Args: { _blocked: boolean; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_official: {
+        Args: { _official: boolean; _question_id: string }
         Returns: undefined
       }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }

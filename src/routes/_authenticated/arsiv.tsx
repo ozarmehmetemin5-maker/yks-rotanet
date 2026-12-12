@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState, LoadingState, Pager } from "@/components/common";
 import { ExportButton } from "@/components/export-button";
+import { useConfirmation } from "@/components/confirmation";
 import { ArchiveRestore } from "@/components/archive-restore";
 import { QuestionGrid } from "@/components/question-card";
 
@@ -60,6 +61,7 @@ function useList(tab: TabKey, userId: string, page: number, collection: Collecti
 }
 
 function QuestionList({ tab, userId, collection }: { tab: TabKey; userId: string; collection: Collection | null }) {
+  const confirmation = useConfirmation();
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<Map<string, QuestionItem>>(new Map());
   const qc = useQueryClient();
@@ -105,11 +107,12 @@ function QuestionList({ tab, userId, collection }: { tab: TabKey; userId: string
   const chosen = [...picked.values()];
   return (
     <>
+      {confirmation.dialog}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted-foreground">{chosen.length > 0 ? `${chosen.length} soru seçildi` : "Toplu işlem için soruları seç"}</span>
-        <ExportButton key={chosen.map((c) => c.id).join(",")} label="Seçilenleri PDF yap" icon={<FileDown className="size-4" />} disabled={chosen.length === 0} build={() => buildQuestionsPdf(chosen, "sorukampus-secilen-sorular")} />
+        <ExportButton key={chosen.map((c) => c.id).join(",")} label="Seçilenleri PDF yap" confirmation={{ title: "Seçilen sorular PDF yapılsın mı?", description: `${chosen.length} soru ve çözümleri tek PDF dosyasında hazırlanacak. Mevcut veriler değiştirilmez.` }} icon={<FileDown className="size-4" />} disabled={chosen.length === 0} build={() => buildQuestionsPdf(chosen, "sorukampus-secilen-sorular")} />
         {tab === "koleksiyonlar" && chosen.length > 0 ? (
-          <Button variant="outline" size="sm" disabled={removeFromCollection.isPending} onClick={() => removeFromCollection.mutate(chosen.map((c) => c.id))}>
+          <Button variant="outline" size="sm" disabled={removeFromCollection.isPending} onClick={() => { const ids = chosen.map((c) => c.id); confirmation.ask({ title: "Seçilen sorular koleksiyondan çıkarılsın mı?", description: `${ids.length} soru “${collection?.name ?? ""}” koleksiyonundan çıkarılacak. Soruların kendisi silinmez.`, danger: true, confirmLabel: "Evet, çıkar", onConfirm: () => removeFromCollection.mutateAsync(ids) }); }}>
             Koleksiyondan çıkar
           </Button>
         ) : null}
@@ -133,6 +136,7 @@ function QuestionList({ tab, userId, collection }: { tab: TabKey; userId: string
 }
 
 function Collections({ userId }: { userId: string }) {
+  const confirmation = useConfirmation();
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -184,6 +188,7 @@ function Collections({ userId }: { userId: string }) {
 
   return (
     <div>
+      {confirmation.dialog}
       <form onSubmit={onCreate} className="grid max-w-md grid-cols-[minmax(0,1fr)_auto] gap-2">
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Yeni koleksiyon adı" aria-label="Yeni koleksiyon adı" maxLength={60} />
         <Button type="submit" disabled={!name.trim() || create.isPending}>
@@ -226,7 +231,7 @@ function Collections({ userId }: { userId: string }) {
                       <Button variant="ghost" size="icon" className="size-8" aria-label={`${c.name} adını değiştir`} onClick={() => setRenaming({ id: c.id, name: c.name })}>
                         <Pencil className="size-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="size-8" aria-label={`${c.name} koleksiyonunu sil`} disabled={remove.isPending} onClick={() => remove.mutate(c.id)}>
+                      <Button variant="ghost" size="icon" className="size-8" aria-label={`${c.name} koleksiyonunu sil`} disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Koleksiyon silinsin mi?", description: `“${c.name}” koleksiyonu ve içindeki ${c.questionIds.length} soru bağlantısı kaldırılacak. Soruların kendisi silinmez.`, danger: true, confirmLabel: "Evet, sil", onConfirm: () => remove.mutateAsync(c.id) })}>
                         <Trash2 className="size-4" />
                       </Button>
                     </span>

@@ -15,6 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/common";
+import { useConfirmation } from "@/components/confirmation";
+import { OfficialBadge } from "@/components/official-badge";
 import { ExportButton } from "@/components/export-button";
 import { MathText } from "@/components/math-text";
 import { copyQuestionLink } from "@/components/question-card";
@@ -153,10 +155,11 @@ function CollectionDialog({ questionId }: { questionId: string }) {
 function Solutions({ q }: { q: QuestionItem }) {
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  const confirmation = useConfirmation();
   const [adding, setAdding] = useState(false);
   const [steps, setSteps] = useState<StepDraft[]>([newStep()]);
-  const solutions = useQuery({ queryKey: ["question", q.id, "solutions"], queryFn: () => fetchSolutions(q.id) });
+  const solutions = useQuery({ queryKey: ["question", q.id, "solutions"], queryFn: () => fetchSolutions(q.id), enabled: open });
 
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["question", q.id] }), qc.invalidateQueries({ queryKey: ["questions"] })]);
   const add = useMutation({
@@ -188,11 +191,12 @@ function Solutions({ q }: { q: QuestionItem }) {
 
   return (
     <section className="mt-6 rounded-2xl border border-border bg-card">
+      {confirmation.dialog}
       <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left">
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
           <h2 className="text-lg font-bold">Çözümler ({q.solution_count})</h2>
-          <ChevronDown className={`size-5 transition-transform ${open ? "rotate-180" : ""}`} />
-        </CollapsibleTrigger>
+          <CollapsibleTrigger asChild><Button variant="outline" size="sm">{open ? "Çözümü gizle" : "Çözümü göster"}<ChevronDown className={`size-4 ${open ? "rotate-180" : ""}`} /></Button></CollapsibleTrigger>
+        </div>
         <CollapsibleContent className="border-t border-border px-4 py-4">
           {solutions.isPending ? (
             <LoadingState />
@@ -213,7 +217,7 @@ function Solutions({ q }: { q: QuestionItem }) {
                       <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(s.created_at)}</span>
                     </div>
                     {s.user_id === user?.id || isAdmin ? (
-                      <Button variant="ghost" size="icon" className="size-8" aria-label="Çözümü sil" disabled={remove.isPending} onClick={() => remove.mutate(s)}>
+                      <Button variant="ghost" size="icon" className="size-8" aria-label="Çözümü sil" disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Çözüm silinsin mi?", description: "Bu çözüm ve tüm adımları kalıcı olarak silinecek.", confirmLabel: "Evet, sil", danger: true, onConfirm: () => remove.mutateAsync(s) })}>
                         <Trash2 className="size-4" />
                       </Button>
                     ) : null}
@@ -282,10 +286,12 @@ function Solutions({ q }: { q: QuestionItem }) {
   );
 }
 
-function CommentRow({ c, onReply, onDelete, canDelete }: { c: CommentItem; onReply?: () => void; onDelete: () => void; canDelete: boolean }) {
+function CommentRow({ c, onReply, onDelete, canDelete }: { c: CommentItem; onReply?: () => void; onDelete: () => unknown | Promise<unknown>; canDelete: boolean }) {
   const { user } = useAuth();
+  const confirmation = useConfirmation();
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+      {confirmation.dialog}
       <UserAvatar src={c.author?.avatarSrc} name={c.author?.username ?? "?"} className="size-8 text-xs" />
       <div className="min-w-0">
         <p className="text-sm">
@@ -306,7 +312,7 @@ function CommentRow({ c, onReply, onDelete, canDelete }: { c: CommentItem; onRep
             </button>
           ) : null}
           {canDelete ? (
-            <button type="button" className="font-medium hover:text-foreground" onClick={onDelete}>
+            <button type="button" className="font-medium hover:text-foreground" onClick={() => confirmation.ask({ title: "Yorum silinsin mi?", description: "Bu yorum kalıcı olarak silinecek.", confirmLabel: "Evet, sil", danger: true, onConfirm: onDelete })}>
               Sil
             </button>
           ) : null}
@@ -377,13 +383,13 @@ function Comments({ q }: { q: QuestionItem }) {
           <ul className="space-y-4">
             {roots.map((c) => (
               <li key={c.id}>
-                <CommentRow c={c} onReply={() => setReplyTo(c)} onDelete={() => remove.mutate(c.id)} canDelete={c.user_id === user?.id || isAdmin} />
+                <CommentRow c={c} onReply={() => setReplyTo(c)} onDelete={() => remove.mutateAsync(c.id)} canDelete={c.user_id === user?.id || isAdmin} />
                 <ul className="ml-10 mt-3 space-y-3 border-l border-border pl-3 empty:hidden">
                   {all
                     .filter((r) => r.parent_id === c.id)
                     .map((r) => (
                       <li key={r.id}>
-                        <CommentRow c={r} onDelete={() => remove.mutate(r.id)} canDelete={r.user_id === user?.id || isAdmin} />
+                        <CommentRow c={r} onDelete={() => remove.mutateAsync(r.id)} canDelete={r.user_id === user?.id || isAdmin} />
                       </li>
                     ))}
                 </ul>
@@ -430,6 +436,18 @@ function QuestionPage() {
   const save = useToggleReaction("bookmarks");
   const follow = useToggleFollow();
   const [active, setActive] = useState(0);
+  const confirmation = useConfirmation();
+  const official = useMutation({
+    mutationFn: async ({ questionId, value }: { questionId: string; value: boolean }) => {
+      const { error } = await supabase.rpc("admin_set_official", { _question_id: questionId, _official: value });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async () => {
+      toast.success("Resmi soru onayı güncellendi.");
+      await Promise.all(["questions", "question", "archive", "admin"].map((key) => qc.invalidateQueries({ queryKey: [key] })));
+    },
+    onError: (e) => toast.error(e.message),
+  });
 
   const query = useQuery({ queryKey: ["question", id, "detail", user?.id ?? null], queryFn: () => fetchQuestion(id), enabled: !loading });
   const remove = useMutation({
@@ -489,6 +507,7 @@ function QuestionPage() {
 
   return (
     <article className="mx-auto max-w-3xl">
+      {confirmation.dialog}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         {q.author ? (
           <Link to="/u/$username" params={{ username: q.author.username }} className="flex min-w-0 items-center gap-3">
@@ -511,6 +530,7 @@ function QuestionPage() {
       </header>
 
       <div className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
+        {q.is_official ? <OfficialBadge /> : null}
         <span className="rounded-full bg-primary px-2.5 py-1 font-semibold text-primary-foreground">{q.exam_type}</span>
         <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
         {q.topic ? <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{q.topic.name}</span> : null}
@@ -570,26 +590,15 @@ function QuestionPage() {
             </Link>
           </Button>
         ) : null}
-        {mine || isAdmin ? (
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline" size="sm">
-                <Trash2 className="size-4" /> Sil
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Soru silinsin mi?</DialogTitle>
-                <DialogDescription>Soru, çözümleri ve yorumlarıyla birlikte kalıcı olarak silinir.</DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(q)}>
-                  Evet, sil
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        ) : null}
+        {isAdmin ? <Button variant="outline" size="sm" disabled={official.isPending} onClick={() => confirmation.ask({
+          title: q.is_official ? "Resmi soru onayı kaldırılsın mı?" : "Soru resmi olarak onaylansın mı?",
+          description: `“${q.title}” ${q.is_official ? "resmi soru rozetini kaybedecek ve resmi filtresinden çıkacak." : "Resmi Soru rozetiyle gösterilecek ve resmi filtresinde listelenecek."}`,
+          confirmLabel: "Evet, onayla", onConfirm: () => official.mutateAsync({ questionId: q.id, value: !q.is_official }),
+        })}>{q.is_official ? "Resmi onayı kaldır" : "Resmi olarak onayla"}</Button> : null}
+        {mine || isAdmin ? <Button variant="outline" size="sm" disabled={remove.isPending} onClick={() => confirmation.ask({
+          title: "Soru silinsin mi?", description: `“${q.title}” sorusu, çözümleri ve yorumlarıyla kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
+          confirmLabel: "Evet, sil", danger: true, onConfirm: () => remove.mutateAsync(q),
+        })}><Trash2 className="size-4" /> Sil</Button> : null}
         {user && !mine ? (
           <ReportDialog
             questionId={q.id}
@@ -602,7 +611,7 @@ function QuestionPage() {
         ) : null}
       </div>
 
-      <Solutions q={q} />
+      <Solutions key={q.id} q={q} />
       <Comments q={q} />
     </article>
   );

@@ -18,6 +18,7 @@ type Search = {
   konu?: string;
   zorluk?: Difficulty;
   cozumlu?: boolean;
+  resmi?: boolean;
   sirala?: SortKey;
   sayfa?: number;
 };
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/kesfet")({
     const konu = s["konu"];
     if (typeof konu === "string" && konu) out.konu = konu;
     if (s["cozumlu"] === true || s["cozumlu"] === "true") out.cozumlu = true;
+    if (s["resmi"] === true || s["resmi"] === "true") out.resmi = true;
     const sirala = s["sirala"];
     if (sirala === "begeni" || sirala === "kayit") out.sirala = sirala;
     const sayfa = Number(s["sayfa"]);
@@ -81,6 +83,7 @@ function ExplorePage() {
         ...(search.zorluk ? { difficulty: search.zorluk } : {}),
         ...(search.konu ? { topicId: search.konu } : {}),
         ...(search.cozumlu ? { solved: true } : {}),
+        ...(search.resmi ? { officialOnly: true } : {}),
       }),
   });
 
@@ -166,6 +169,10 @@ function ExplorePage() {
               {DIFFICULTIES.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
             </select>
           </div>
+          <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
+            <input type="checkbox" className="size-4 accent-primary" checked={search.resmi ?? false} onChange={(e) => set({ resmi: e.target.checked })} />
+            Yalnızca resmi sorular
+          </label>
           <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
             <input type="checkbox" className="size-4 accent-primary" checked={search.cozumlu ?? false} onChange={(e) => set({ cozumlu: e.target.checked })} />
             Yalnızca çözümü olanlar

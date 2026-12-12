@@ -15,6 +15,20 @@
       "when": 1797065590137,
       "tag": "0001_restore_signup_profile_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797066573034,
+      "tag": "0002_official_question_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797066701540,
+      "tag": "0003_protect_official_question_updates",
+      "breakpoints": true
     }
   ]
 }

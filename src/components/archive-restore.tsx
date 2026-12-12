@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { parseArchive, archiveIds, type RestoreArchive } from "@/lib/archive-schema";
 import { restoreArchive } from "@/lib/restore";
+import { useConfirmation } from "./confirmation";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -12,6 +13,7 @@ export function ArchiveRestore({ userId }: { userId: string }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState("");
   const qc = useQueryClient();
+  const confirmation = useConfirmation();
   const restore = useMutation({
     mutationFn: (value: RestoreArchive) => restoreArchive(value, userId),
     onSuccess: async (r) => {
@@ -25,6 +27,7 @@ export function ArchiveRestore({ userId }: { userId: string }) {
   });
   return (
     <div className="mt-4 border-t border-border pt-4">
+      {confirmation.dialog}
       <h3 className="font-semibold">JSON yedeğini geri yükle</h3>
       <p className="mt-1 text-sm text-muted-foreground">Beğeniler, kayıtlar ve koleksiyonlar mevcut listelerine eklenir. Aynı adlı koleksiyonlar birleştirilir. Erişilemeyen sorular atlanır; sorular, görseller ve profil geri yüklenmez.</p>
       <Label htmlFor="archive-json" className="mt-3 block">SoruKampüs JSON yedeği</Label>
@@ -38,7 +41,7 @@ export function ArchiveRestore({ userId }: { userId: string }) {
         } catch (err) { setError(err instanceof Error ? err.message : "Dosya okunamadı."); }
       }} />
       {archive ? <p className="mt-2 text-sm">{archiveIds(archive).length} soru bağlantısı ve {archive.collections.length} koleksiyon. Mevcut veriler silinmez.</p> : null}
-      <Button className="mt-3" size="sm" disabled={!archive || restore.isPending} onClick={() => { if (archive) { setError(""); restore.mutate(archive); } }}>
+      <Button className="mt-3" size="sm" disabled={!archive || restore.isPending} onClick={() => { if (archive) { const value = archive; setError(""); confirmation.ask({ title: "Arşiv listeleri geri yüklensin mi?", description: `${archiveIds(value).length} soru bağlantısı ve ${value.collections.length} koleksiyon mevcut listelerine eklenecek. Mevcut veriler silinmez; erişilemeyen sorular atlanır.`, confirmLabel: "Evet, geri yükle", onConfirm: () => restore.mutateAsync(value) }); } }}>
         {restore.isPending ? "Geri yükleniyor…" : "Listeleri geri yükle"}
       </Button>
       {error ? <p role="alert" className="mt-2 text-sm text-destructive">{error}</p> : null}
