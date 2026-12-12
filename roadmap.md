@@ -1,5 +1,7 @@
 # Current tasks
 
+- [x] Atölye rework: typed equations up to degree 5, derivative/integral scene with coloured area, typed analytic geometry, circle scene removed, Atölye tab in the phone bottom menu.
+
 - [x] Görsel Atölye (/atolye): parabola, analytic geometry and circle scenes with sliders, discovery notes and topic links; 7 maths tests pass, desktop and mobile slider checks and Keşfet topic link verified.
 
 - [x] Add clickable five-star difficulty to create/edit, cards, details and Keşfet; legacy levels preserved, 19 focused tests pass, desktop/mobile selection and existing-question display verified without changing records.

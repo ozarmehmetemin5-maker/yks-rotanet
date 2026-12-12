@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Bookmark, Compass, Home, Moon, Plus, Search, Shield, Sun, User as UserIcon } from "lucide-react";
+import { Bell, Bookmark, Compass, Home, Moon, Plus, Search, Shapes, Shield, Sun, User as UserIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     void navigate({ to: "/kesfet", search: q ? { q } : {} });
   };
 
-  const navItem = "flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary";
+  const navItem = "flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-6 md:pb-12 md:pt-8">{children}</main>
 
       <nav aria-label="Alt menü" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur md:hidden">
-        <div className="mx-auto flex max-w-md items-end px-2 pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-lg items-end px-1 pb-[env(safe-area-inset-bottom)]">
           <Link to="/" className={navItem} activeOptions={{ exact: true }}>
             <Home className="size-5" /> Ana sayfa
           </Link>
@@ -128,8 +128,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Plus className="size-6" />
             </span>
           </Link>
+          <Link to="/atolye" className={navItem}>
+            <Shapes className="size-5" /> Atölye
+          </Link>
           <Link to="/arsiv" className={navItem}>
-            <Bookmark className="size-5" /> Kaydedilenler
+            <Bookmark className="size-5" /> Arşivim
           </Link>
           {profile ? (
             <Link to="/u/$username" params={{ username: profile.username }} className={navItem}>

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Lightbulb } from "lucide-react";
 import { fetchTopics } from "@/lib/data";
 import { isScene, SCENES, type SceneKey } from "@/lib/atelier";
-import { CircleScene, LineScene, ParabolaScene } from "@/components/atelier-scenes";
+import { CalculusScene, FunctionScene, LineScene } from "@/components/atelier-scenes";
 
 export const Route = createFileRoute("/atolye")({
   validateSearch: (s: Record<string, unknown>): { sahne?: SceneKey } => {
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/atolye")({
   head: () => ({
     meta: [
       { title: "Görsel Atölye – Etkileşimli YKS sahneleri | SoruKampüs" },
-      { name: "description", content: "Parabol, analitik geometri ve çember sahnelerinde kaydırıcılarla oynayarak YKS konularını görsel olarak keşfet." },
+      { name: "description", content: "Kendi denklemini yazarak fonksiyon grafiklerini, türevi, integral alanını ve analitik geometriyi görsel olarak keşfet." },
       { property: "og:title", content: "Görsel Atölye – SoruKampüs" },
-      { property: "og:description", content: "Kaydırıcılarla oynanan etkileşimli parabol, analitik geometri ve çember sahneleri." },
+      { property: "og:description", content: "Kendi denklemini yaz; fonksiyon grafiği, türev, integral alanı ve analitik geometri sahnelerini keşfet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -33,7 +33,7 @@ function AtelierPage() {
   return (
     <div>
       <h1 className="text-2xl font-extrabold tracking-tight">Görsel Atölye</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Hazır YKS sahnelerinde değerleri değiştir, ne olduğunu kendin keşfet.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Denklemini ve değerlerini kendin yaz, ne olduğunu kendin keşfet.</p>
 
       <nav aria-label="Sahneler" className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {SCENES.map((x) => {
@@ -55,7 +55,7 @@ function AtelierPage() {
       <section className="mt-5 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6">
         <h2 className="text-xl font-bold tracking-tight">{scene.title}</h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">{scene.intro}</p>
-        {scene.key === "parabol" ? <ParabolaScene /> : scene.key === "analitik" ? <LineScene /> : <CircleScene />}
+        {scene.key === "fonksiyon" ? <FunctionScene /> : scene.key === "turev" ? <CalculusScene /> : <LineScene />}
       </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">

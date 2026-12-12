@@ -200,7 +200,7 @@ function HomePage() {
         </span>
         <span className="min-w-0">
           <span className="block text-base font-bold tracking-tight">Görsel Atölye</span>
-          <span className="block text-sm text-muted-foreground">Parabol, analitik geometri ve çember sahnelerini kaydırıcılarla keşfet.</span>
+          <span className="block text-sm text-muted-foreground">Kendi denklemini yaz; grafik, türev, integral alanı ve analitik geometriyi keşfet.</span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-primary" />
       </Link>

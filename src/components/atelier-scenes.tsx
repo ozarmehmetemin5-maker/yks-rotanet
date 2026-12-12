@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
-import { angleAt, circlePoints, fmt, parabola, polyText, segment, type Point } from "@/lib/atelier";
+import { useId, useState, type ReactNode } from "react";
+import { degree, derivative, antiderivative, evalPoly, extremaIn, fmt, integral, parseNum, parsePoly, polyBody, rootsIn, segment, totalArea, type Poly } from "@/lib/atelier";
+import { Input } from "@/components/ui/input";
 
 const SIZE = 320;
 const MID = SIZE / 2;
@@ -8,6 +9,7 @@ const sx = (x: number) => MID + x * UNIT;
 const sy = (y: number) => MID - y * UNIT;
 const pt = (x: number, y: number) => `(${fmt(x)}, ${fmt(y)})`;
 const labelClass = "fill-foreground text-[11px] font-semibold";
+const clampY = (y: number) => Math.max(-40, Math.min(40, y));
 
 function Board({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -45,15 +47,27 @@ function Grid() {
   );
 }
 
-function Slider({ label, value, min, max, step = 1, unit = "", onChange }: { label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange: (v: number) => void }) {
+/** Curve of p between x = from and x = to; `shape` keeps only the part above (1) or below (-1) the x axis and closes it. */
+function curvePath(p: Poly, from = -8, to = 8, shape: 0 | 1 | -1 = 0): string {
+  const n = Math.max(2, Math.round(Math.abs(to - from) * 12));
+  let d = shape ? `M${sx(from).toFixed(1)} ${MID}` : "";
+  for (let i = 0; i <= n; i++) {
+    const x = from + ((to - from) * i) / n;
+    const y = evalPoly(p, x);
+    const shown = shape === 1 ? Math.max(0, y) : shape === -1 ? Math.min(0, y) : y;
+    d += `${d ? "L" : "M"}${sx(x).toFixed(1)} ${sy(clampY(shown)).toFixed(1)}`;
+  }
+  return shape ? `${d}L${sx(to).toFixed(1)} ${MID}Z` : d;
+}
+
+function Field({ label, value, onChange, error, placeholder, wide }: { label: string; value: string; onChange: (v: string) => void; error?: string | undefined; placeholder?: string; wide?: boolean }) {
+  const id = useId();
   return (
-    <label className="block">
-      <span className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
-        <span className="min-w-0 truncate">{label}</span>
-        <span className="font-semibold tabular-nums">{fmt(value)}{unit}</span>
-      </span>
-      <input type="range" aria-label={label} min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-8 w-full accent-primary" />
-    </label>
+    <div className={`min-w-0 space-y-1 ${wide ? "col-span-full" : ""}`}>
+      <label htmlFor={id} className="block text-sm font-medium">{label}</label>
+      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} inputMode={wide ? "text" : "decimal"} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={error ? true : undefined} className="text-base" />
+      {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
+    </div>
   );
 }
 
@@ -66,181 +80,169 @@ function Stat({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function Layout({ board, sliders, stats }: { board: ReactNode; sliders: ReactNode; stats: ReactNode }) {
+function Layout({ board, fields, stats }: { board: ReactNode; fields: ReactNode; stats: ReactNode }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="min-w-0">{board}</div>
       <div className="min-w-0 space-y-4">
-        <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-1">{sliders}</div>
+        <div className="grid grid-cols-2 gap-3">{fields}</div>
         <dl className="grid grid-cols-2 gap-2">{stats}</dl>
       </div>
     </div>
   );
 }
 
-export function ParabolaScene() {
-  const [a, setA] = useState(1);
-  const [b, setB] = useState(-2);
-  const [c, setC] = useState(-3);
-  const p = parabola(a, b, c);
-  const f = (x: number) => a * x * x + b * x + c;
-  let path = "";
-  for (let i = 0; i <= 160; i++) {
-    const x = -8 + i * 0.1;
-    path += `${i ? "L" : "M"}${sx(x).toFixed(1)} ${sy(Math.max(-40, Math.min(40, f(x)))).toFixed(1)}`;
-  }
-  const equation = polyText([[a, "x²"], [b, "x"], [c, ""]]);
+const POLY_ERROR = "En fazla 5. dereceden bir polinom yaz. Örnek: x^3 - 2x + 1";
+const NUM_ERROR = "Bir sayı yaz";
+const list = (items: string[], empty: string) => (items.length ? items.join(", ") : empty);
+
+export function FunctionScene() {
+  const [text, setText] = useState("x^3 - 3x^2 + 4");
+  const p = parsePoly(text);
+  const roots = p ? rootsIn(p) : [];
+  const extrema = p ? extremaIn(p) : [];
   return (
     <Layout
       board={
-        <Board label={`${equation} grafiği`}>
+        <Board label={p ? `y = ${polyBody(p)} grafiği` : "Grafik"}>
           <Grid />
-          {p.vertex ? <line x1={sx(p.vertex.x)} y1={0} x2={sx(p.vertex.x)} y2={SIZE} className="stroke-like" strokeWidth={1} strokeDasharray="4 4" /> : null}
-          <path d={path} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" />
-          {p.roots.map((r) => <circle key={r} cx={sx(r)} cy={MID} r={4} className="fill-primary" />)}
-          <circle cx={MID} cy={sy(c)} r={4} className="fill-foreground" />
-          {p.vertex ? (
+          {p ? (
             <>
-              <circle cx={sx(p.vertex.x)} cy={sy(p.vertex.y)} r={4.5} className="fill-like" />
-              <text x={sx(p.vertex.x) + 7} y={sy(p.vertex.y) + (p.opensUp ? 14 : -7)} className={labelClass}>T</text>
+              <path d={curvePath(p)} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" />
+              <circle cx={MID} cy={sy(clampY(evalPoly(p, 0)))} r={4} className="fill-foreground" />
+              {roots.map((r) => <circle key={r} cx={sx(r)} cy={MID} r={4} className="fill-primary" />)}
+              {extrema.map((e) => <circle key={e.x} cx={sx(e.x)} cy={sy(clampY(e.y))} r={4.5} className="fill-like" />)}
             </>
           ) : null}
         </Board>
       }
-      sliders={
+      fields={<Field wide label="Denklem: y =" value={text} onChange={setText} error={p ? undefined : POLY_ERROR} placeholder="x^3 - 2x + 1" />}
+      stats={
+        p ? (
+          <>
+            <Stat name="Denklem">y = {polyBody(p)}</Stat>
+            <Stat name="Derece">{degree(p)}</Stat>
+            <Stat name="Kökler (-8 ile 8 arası)">{list(roots.map((r) => `x = ${fmt(r)}`), "Gerçek kök yok")}</Stat>
+            <Stat name="Kök sayısı">{roots.length}</Stat>
+            <Stat name="Tepe ve çukur noktaları">{list(extrema.map((e) => pt(e.x, e.y)), "Yok")}</Stat>
+            <Stat name="y eksenini kestiği nokta">{pt(0, evalPoly(p, 0))}</Stat>
+          </>
+        ) : null
+      }
+    />
+  );
+}
+
+export function CalculusScene() {
+  const [text, setText] = useState("x^3 - 4x");
+  const [x0Text, setX0] = useState("1");
+  const [aText, setA] = useState("-2");
+  const [bText, setB] = useState("2");
+  const p = parsePoly(text);
+  const x0 = parseNum(x0Text), a = parseNum(aText), b = parseNum(bText);
+  const d = p ? derivative(p) : null;
+  const slope = d && x0 !== null ? evalPoly(d, x0) : null;
+  const y0 = p && x0 !== null ? evalPoly(p, x0) : null;
+  const hasArea = p !== null && a !== null && b !== null;
+  return (
+    <Layout
+      board={
+        <Board label={p ? `f(x) = ${polyBody(p)} grafiği, teğeti ve alanı` : "Grafik"}>
+          <Grid />
+          {p ? (
+            <>
+              {hasArea ? (
+                <>
+                  <path d={curvePath(p, a, b, 1)} className="fill-primary/30" />
+                  <path d={curvePath(p, a, b, -1)} className="fill-like/30" />
+                  <line x1={sx(a)} y1={MID} x2={sx(a)} y2={sy(clampY(evalPoly(p, a)))} className="stroke-muted-foreground" strokeDasharray="3 3" />
+                  <line x1={sx(b)} y1={MID} x2={sx(b)} y2={sy(clampY(evalPoly(p, b)))} className="stroke-muted-foreground" strokeDasharray="3 3" />
+                </>
+              ) : null}
+              <path d={curvePath(p)} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" />
+              {x0 !== null && slope !== null && y0 !== null ? (
+                <>
+                  <line x1={sx(x0 - 20)} y1={sy(y0 - 20 * slope)} x2={sx(x0 + 20)} y2={sy(y0 + 20 * slope)} className="stroke-like" strokeWidth={1.5} />
+                  <circle cx={sx(x0)} cy={sy(clampY(y0))} r={4.5} className="fill-like" />
+                </>
+              ) : null}
+            </>
+          ) : null}
+        </Board>
+      }
+      fields={
         <>
-          <Slider label="a katsayısı" value={a} min={-3} max={3} step={0.5} onChange={setA} />
-          <Slider label="b katsayısı" value={b} min={-6} max={6} onChange={setB} />
-          <Slider label="c katsayısı" value={c} min={-6} max={6} onChange={setC} />
+          <Field wide label="Fonksiyon: f(x) =" value={text} onChange={setText} error={p ? undefined : POLY_ERROR} placeholder="x^3 - 4x" />
+          <Field wide label="Teğet noktası x₀" value={x0Text} onChange={setX0} error={x0 === null ? NUM_ERROR : undefined} />
+          <Field label="Alt sınır a" value={aText} onChange={setA} error={a === null ? NUM_ERROR : undefined} />
+          <Field label="Üst sınır b" value={bText} onChange={setB} error={b === null ? NUM_ERROR : undefined} />
         </>
       }
       stats={
-        <>
-          <Stat name="Denklem">{equation}</Stat>
-          <Stat name="Kollar">{!p.isParabola ? "Parabol değil (a = 0)" : p.opensUp ? "Yukarı" : "Aşağı"}</Stat>
-          <Stat name="Tepe noktası">{p.vertex ? `T${pt(p.vertex.x, p.vertex.y)}` : "Yok"}</Stat>
-          <Stat name="Simetri ekseni">{p.vertex ? `x = ${fmt(p.vertex.x)}` : "Yok"}</Stat>
-          <Stat name="Diskriminant">{p.disc === null ? "–" : `Δ = ${fmt(p.disc)}`}</Stat>
-          <Stat name="Kökler">{p.roots.length ? p.roots.map((r) => `x = ${fmt(r)}`).join(", ") : "Gerçek kök yok"}</Stat>
-          <Stat name="y eksenini kestiği nokta">{pt(0, c)}</Stat>
-          <Stat name="Kök sayısı">{p.roots.length}</Stat>
-        </>
+        p && d ? (
+          <>
+            <Stat name="Türev">f′(x) = {polyBody(d)}</Stat>
+            <Stat name="Teğetin eğimi">{x0 !== null && slope !== null ? `f′(${fmt(x0)}) = ${fmt(slope)}` : "–"}</Stat>
+            <Stat name="Değme noktası">{x0 !== null && y0 !== null ? pt(x0, y0) : "–"}</Stat>
+            <Stat name="İlkel fonksiyon">F(x) = {polyBody(antiderivative(p))} + c</Stat>
+            <Stat name="İntegral (a'dan b'ye)">{hasArea ? fmt(integral(p, a, b)) : "–"}</Stat>
+            <Stat name="Toplam boyalı alan">{hasArea ? `${fmt(totalArea(p, a, b))} br²` : "–"}</Stat>
+          </>
+        ) : null
       }
     />
   );
 }
 
 export function LineScene() {
-  const [x1, setX1] = useState(-4);
-  const [y1, setY1] = useState(-1);
-  const [x2, setX2] = useState(4);
-  const [y2, setY2] = useState(3);
-  const s = segment({ x: x1, y: y1 }, { x: x2, y: y2 });
-  const m = s.slope;
-  const line = s.same ? null : m === null ? { ax: x1, ay: -9, bx: x1, by: 9 } : { ax: -9, ay: y1 + m * (-9 - x1), bx: 9, by: y1 + m * (9 - x1) };
+  const [t, setT] = useState({ x1: "-4", y1: "-1", x2: "4", y2: "3" });
+  const x1 = parseNum(t.x1), y1 = parseNum(t.y1), x2 = parseNum(t.x2), y2 = parseNum(t.y2);
+  const ok = x1 !== null && y1 !== null && x2 !== null && y2 !== null;
+  const s = ok ? segment({ x: x1, y: y1 }, { x: x2, y: y2 }) : null;
+  const m = s?.slope ?? null;
+  const line = !ok || !s || s.same ? null : m === null ? { ax: x1, ay: -9, bx: x1, by: 9 } : { ax: -9, ay: y1 + m * (-9 - x1), bx: 9, by: y1 + m * (9 - x1) };
+  const field = (key: keyof typeof t, label: string, v: number | null) => <Field label={label} value={t[key]} onChange={(val) => setT((prev) => ({ ...prev, [key]: val }))} error={v === null ? NUM_ERROR : undefined} />;
   return (
     <Layout
       board={
-        <Board label={`A${pt(x1, y1)} ve B${pt(x2, y2)} noktalarından geçen doğru`}>
+        <Board label={ok ? `A${pt(x1, y1)} ve B${pt(x2, y2)} noktalarından geçen doğru` : "Koordinat düzlemi"}>
           <Grid />
-          {line ? <line x1={sx(line.ax)} y1={sy(line.ay)} x2={sx(line.bx)} y2={sy(line.by)} className="stroke-primary/40" strokeWidth={1.5} /> : null}
-          <path d={`M${sx(x1)} ${sy(y1)}H${sx(x2)}V${sy(y2)}`} fill="none" className="stroke-like" strokeWidth={1.2} strokeDasharray="4 4" />
-          <line x1={sx(x1)} y1={sy(y1)} x2={sx(x2)} y2={sy(y2)} className="stroke-primary" strokeWidth={3} strokeLinecap="round" />
-          <circle cx={sx(s.midpoint.x)} cy={sy(s.midpoint.y)} r={4} className="fill-like" />
-          <circle cx={sx(x1)} cy={sy(y1)} r={5} className="fill-primary" />
-          <circle cx={sx(x2)} cy={sy(y2)} r={5} className="fill-primary" />
-          <text x={sx(x1) + 8} y={sy(y1) - 8} className={labelClass}>A</text>
-          <text x={sx(x2) + 8} y={sy(y2) - 8} className={labelClass}>B</text>
-          {s.same ? null : <text x={sx(s.midpoint.x) + 8} y={sy(s.midpoint.y) + 14} className={labelClass}>M</text>}
+          {ok && s ? (
+            <>
+              {line ? <line x1={sx(line.ax)} y1={sy(line.ay)} x2={sx(line.bx)} y2={sy(line.by)} className="stroke-primary/40" strokeWidth={1.5} /> : null}
+              <path d={`M${sx(x1)} ${sy(y1)}H${sx(x2)}V${sy(y2)}`} fill="none" className="stroke-like" strokeWidth={1.2} strokeDasharray="4 4" />
+              <line x1={sx(x1)} y1={sy(y1)} x2={sx(x2)} y2={sy(y2)} className="stroke-primary" strokeWidth={3} strokeLinecap="round" />
+              <circle cx={sx(s.midpoint.x)} cy={sy(s.midpoint.y)} r={4} className="fill-like" />
+              <circle cx={sx(x1)} cy={sy(y1)} r={5} className="fill-primary" />
+              <circle cx={sx(x2)} cy={sy(y2)} r={5} className="fill-primary" />
+              <text x={sx(x1) + 8} y={sy(y1) - 8} className={labelClass}>A</text>
+              <text x={sx(x2) + 8} y={sy(y2) - 8} className={labelClass}>B</text>
+              {s.same ? null : <text x={sx(s.midpoint.x) + 8} y={sy(s.midpoint.y) + 14} className={labelClass}>M</text>}
+            </>
+          ) : null}
         </Board>
       }
-      sliders={
+      fields={
         <>
-          <Slider label="A noktası x" value={x1} min={-6} max={6} onChange={setX1} />
-          <Slider label="A noktası y" value={y1} min={-6} max={6} onChange={setY1} />
-          <Slider label="B noktası x" value={x2} min={-6} max={6} onChange={setX2} />
-          <Slider label="B noktası y" value={y2} min={-6} max={6} onChange={setY2} />
+          {field("x1", "A noktası x", x1)}
+          {field("y1", "A noktası y", y1)}
+          {field("x2", "B noktası x", x2)}
+          {field("y2", "B noktası y", y2)}
         </>
       }
       stats={
-        <>
-          <Stat name="Noktalar">A{pt(x1, y1)}, B{pt(x2, y2)}</Stat>
-          <Stat name="Uzaklık |AB|">{Number.isInteger(s.distance) ? fmt(s.distance) : `√${s.squared} ≈ ${fmt(s.distance)}`}</Stat>
-          <Stat name="Orta nokta">M{pt(s.midpoint.x, s.midpoint.y)}</Stat>
-          <Stat name="Eğim">{s.same ? "–" : m === null ? "Tanımsız (dikey doğru)" : `m = ${fmt(y2 - y1)}/${fmt(x2 - x1)} = ${fmt(m)}`}</Stat>
-          <Stat name="Doğru denklemi">{s.equation}</Stat>
-          <Stat name="Eksenleri kestiği noktalar">
-            {s.same ? "–" : [s.xIntercept === null ? null : `x: ${pt(s.xIntercept, 0)}`, s.yIntercept === null ? null : `y: ${pt(0, s.yIntercept)}`].filter(Boolean).join(" · ") || "–"}
-          </Stat>
-        </>
-      }
-    />
-  );
-}
-
-const RADIUS = 112;
-const onCircle = (p: Point, scale = RADIUS): Point => ({ x: MID + p.x * scale, y: MID - p.y * scale });
-
-/** Small arc marking the angle at `c` between the rays towards p1 and p2 (screen coordinates). */
-function angleArc(c: Point, p1: Point, p2: Point, r: number, sweep?: 0 | 1): string {
-  const unit = (p: Point) => {
-    const d = Math.hypot(p.x - c.x, p.y - c.y) || 1;
-    return { x: (p.x - c.x) / d, y: (p.y - c.y) / d };
-  };
-  const u1 = unit(p1), u2 = unit(p2);
-  const flag = sweep ?? (u1.x * u2.y - u1.y * u2.x > 0 ? 1 : 0);
-  return `M${(c.x + u1.x * r).toFixed(1)} ${(c.y + u1.y * r).toFixed(1)}A${r} ${r} 0 0 ${flag} ${(c.x + u2.x * r).toFixed(1)} ${(c.y + u2.y * r).toFixed(1)}`;
-}
-
-export function CircleScene() {
-  const [central, setCentral] = useState(100);
-  const [pos, setPos] = useState(50);
-  const pts = circlePoints(central, pos / 100);
-  const inscribed = angleAt(pts.p, pts.a, pts.b);
-  const o = { x: MID, y: MID };
-  const a = onCircle(pts.a), b = onCircle(pts.b), p = onCircle(pts.p);
-  const la = onCircle(pts.a, RADIUS + 14), lb = onCircle(pts.b, RADIUS + 14), lp = onCircle(pts.p, RADIUS + 14);
-  const bis = (() => {
-    const da = Math.hypot(a.x - p.x, a.y - p.y) || 1, db = Math.hypot(b.x - p.x, b.y - p.y) || 1;
-    const x = (a.x - p.x) / da + (b.x - p.x) / db, y = (a.y - p.y) / da + (b.y - p.y) / db;
-    const d = Math.hypot(x, y) || 1;
-    return { x: p.x + (x / d) * 36, y: p.y + (y / d) * 36 };
-  })();
-  const isDiameter = central === 180;
-  return (
-    <Layout
-      board={
-        <Board label={`Merkez açı ${fmt(central)} derece, çevre açı ${fmt(inscribed)} derece`}>
-          <circle cx={MID} cy={MID} r={RADIUS} fill="none" className="stroke-muted-foreground" strokeWidth={1.5} />
-          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="stroke-border" strokeWidth={1.5} strokeDasharray="4 4" />
-          <path d={`M${a.x} ${a.y}L${o.x} ${o.y}L${b.x} ${b.y}`} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" />
-          <path d={`M${a.x} ${a.y}L${p.x} ${p.y}L${b.x} ${b.y}`} fill="none" className="stroke-like" strokeWidth={2.5} strokeLinejoin="round" />
-          <path d={angleArc(o, a, b, 20, 0)} fill="none" className="stroke-primary" strokeWidth={1.5} />
-          <path d={angleArc(p, a, b, 20)} fill="none" className="stroke-like" strokeWidth={1.5} />
-          <text x={MID} y={MID + 38} textAnchor="middle" className="fill-primary text-[11px] font-bold">{fmt(central)}°</text>
-          <text x={bis.x} y={bis.y + 4} textAnchor="middle" className="fill-like text-[11px] font-bold">{fmt(inscribed)}°</text>
-          {[a, b, p, o].map((q, i) => <circle key={i} cx={q.x} cy={q.y} r={4} className={i === 2 ? "fill-like" : "fill-primary"} />)}
-          <text x={la.x} y={la.y + 4} textAnchor="middle" className={labelClass}>A</text>
-          <text x={lb.x} y={lb.y + 4} textAnchor="middle" className={labelClass}>B</text>
-          <text x={lp.x} y={lp.y + 4} textAnchor="middle" className={labelClass}>P</text>
-          <text x={MID + 8} y={MID - 6} className={labelClass}>O</text>
-        </Board>
-      }
-      sliders={
-        <>
-          <Slider label="Merkez açı (AOB)" value={central} min={20} max={180} step={10} unit="°" onChange={setCentral} />
-          <Slider label="P noktasının konumu" value={pos} min={0} max={100} unit="%" onChange={setPos} />
-        </>
-      }
-      stats={
-        <>
-          <Stat name="Merkez açı (AOB)">{fmt(central)}°</Stat>
-          <Stat name="Çevre açı (APB)">{fmt(inscribed)}°</Stat>
-          <Stat name="AB yayı">{fmt(central)}°</Stat>
-          <Stat name="Merkez açı / çevre açı">{fmt(central / inscribed)}</Stat>
-          <Stat name="OAB taban açıları">{fmt((180 - central) / 2)}°</Stat>
-          <Stat name="APB üçgeni">{isDiameter ? "Dik üçgen (AB çap)" : inscribed < 90 ? "P açısı dar" : "P açısı geniş"}</Stat>
-        </>
+        ok && s ? (
+          <>
+            <Stat name="Noktalar">A{pt(x1, y1)}, B{pt(x2, y2)}</Stat>
+            <Stat name="Uzaklık |AB|">{Number.isInteger(s.distance) ? fmt(s.distance) : `√${fmt(s.squared)} ≈ ${fmt(s.distance)}`}</Stat>
+            <Stat name="Orta nokta">M{pt(s.midpoint.x, s.midpoint.y)}</Stat>
+            <Stat name="Eğim">{s.same ? "–" : m === null ? "Tanımsız (dikey doğru)" : `m = ${fmt(y2 - y1)}/${fmt(x2 - x1)} = ${fmt(m)}`}</Stat>
+            <Stat name="Doğru denklemi">{s.equation}</Stat>
+            <Stat name="Eksenleri kestiği noktalar">
+              {s.same ? "–" : [s.xIntercept === null ? null : `x: ${pt(s.xIntercept, 0)}`, s.yIntercept === null ? null : `y: ${pt(0, s.yIntercept)}`].filter(Boolean).join(" · ") || "–"}
+            </Stat>
+          </>
+        ) : null
       }
     />
   );

@@ -5,38 +5,137 @@ import type { Exam, SubjectKey } from "./constants";
 export type Point = { x: number; y: number };
 
 const clean = (v: number) => (v === 0 ? 0 : v);
+const SUP = ["", "", "²", "³", "⁴", "⁵", "⁶"];
+export const MAX_DEGREE = 5;
 
 /** Turkish number text with at most two decimals (1.5 -> "1,5"). */
 export function fmt(v: number): string {
   return String(clean(Number(v.toFixed(2)))).replace(".", ",");
 }
 
-/** "y = 2x² - 3x + 1" style text; zero terms and coefficients of 1 are left out. */
-export function polyText(terms: ReadonlyArray<readonly [number, string]>): string {
+/** Typed number ("2,5" or "-3"); null when it is not a number. */
+export function parseNum(text: string): number | null {
+  const s = text.trim().replace("−", "-").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  return Number(s);
+}
+
+/** Coefficients are indexed by power: [c0, c1, c2, ...]. */
+export type Poly = number[];
+
+/**
+ * Reads a typed polynomial such as "x^3 - 2x + 1", "y = 0,5x⁴ - x²" or "f(x)=-x^5+3x".
+ * Returns null when the text is not a polynomial of degree 5 or less.
+ */
+export function parsePoly(text: string): Poly | null {
+  let s = text.toLowerCase().replace(/\s+/g, "").replace(/−/g, "-").replace(/,/g, ".").replace(/\*/g, "");
+  s = s.replace(/^(y|f\(x\))=/, "").replace(/[²³⁴⁵]/g, (ch) => `^${SUP.indexOf(ch)}`);
+  if (!s) return null;
+  const poly: Poly = Array.from({ length: MAX_DEGREE + 1 }, () => 0);
+  const re = /([+-]?)(\d+(?:\.\d+)?)?(x(?:\^(\d+))?)?/y;
+  let i = 0;
+  while (i < s.length) {
+    re.lastIndex = i;
+    const m = re.exec(s);
+    if (!m || m[0].length === 0) return null;
+    const sign = m[1], num = m[2], x = m[3], pow = m[4];
+    if ((!num && !x) || (i > 0 && !sign)) return null;
+    const deg = x ? (pow ? Number(pow) : 1) : 0;
+    if (deg > MAX_DEGREE) return null;
+    poly[deg] = (poly[deg] ?? 0) + (sign === "-" ? -1 : 1) * (num ? Number(num) : 1);
+    i += m[0].length;
+  }
+  return poly;
+}
+
+export function degree(p: Poly): number {
+  for (let d = p.length - 1; d > 0; d--) if (p[d]) return d;
+  return 0;
+}
+
+export function evalPoly(p: Poly, x: number): number {
+  let y = 0;
+  for (let d = p.length - 1; d >= 0; d--) y = y * x + (p[d] ?? 0);
+  return y;
+}
+
+export function derivative(p: Poly): Poly {
+  return p.slice(1).map((c, i) => c * (i + 1));
+}
+
+/** Antiderivative with constant 0. */
+export function antiderivative(p: Poly): Poly {
+  return [0, ...p.map((c, i) => c / (i + 1))];
+}
+
+/** Signed area between the curve and the x axis from a to b. */
+export function integral(p: Poly, a: number, b: number): number {
+  const F = antiderivative(p);
+  return clean(evalPoly(F, b) - evalPoly(F, a));
+}
+
+/** Area counted as positive on both sides of the x axis. */
+export function totalArea(p: Poly, a: number, b: number): number {
+  const n = 2000;
+  const h = (b - a) / n;
+  let sum = 0;
+  for (let i = 0; i <= n; i++) sum += Math.abs(evalPoly(p, a + i * h)) * (i === 0 || i === n ? 0.5 : 1);
+  return Math.abs(sum * h);
+}
+
+/** "2x³ - x + 1" style text; zero terms and coefficients of 1 are left out. */
+export function polyBody(p: Poly): string {
   let out = "";
-  for (const [coef, unit] of terms) {
+  for (let d = p.length - 1; d >= 0; d--) {
+    const coef = p[d] ?? 0;
     if (coef === 0) continue;
+    const unit = d === 0 ? "" : `x${SUP[d] ?? `^${d}`}`;
     const abs = Math.abs(coef);
     const body = unit && abs === 1 ? unit : `${fmt(abs)}${unit}`;
     out += out ? ` ${coef < 0 ? "-" : "+"} ${body}` : `${coef < 0 ? "-" : ""}${body}`;
   }
-  return `y = ${out || "0"}`;
+  return out || "0";
 }
 
-export type Parabola = { isParabola: boolean; vertex: Point | null; disc: number | null; roots: number[]; opensUp: boolean };
-
-export function parabola(a: number, b: number, c: number): Parabola {
-  if (a === 0) return { isParabola: false, vertex: null, disc: null, roots: b === 0 ? [] : [clean(-c / b)], opensUp: false };
-  const disc = b * b - 4 * a * c;
-  const r = clean(-b / (2 * a));
-  const vertex = { x: r, y: clean(c - (b * b) / (4 * a)) };
-  let roots: number[] = [];
-  if (disc === 0) roots = [r];
-  else if (disc > 0) {
-    const s = Math.sqrt(disc);
-    roots = [clean((-b - s) / (2 * a)), clean((-b + s) / (2 * a))].sort((p, q) => p - q);
+function signChanges(f: (x: number) => number, min: number, max: number): number[] {
+  const found: number[] = [];
+  const steps = Math.round((max - min) * 20);
+  let px = min, py = f(min);
+  for (let i = 1; i <= steps; i++) {
+    const x = min + i / 20, y = f(x);
+    if (Math.abs(py) < 1e-9) found.push(px);
+    else if (py * y < 0) {
+      let lo = px, hi = x, flo = py;
+      for (let k = 0; k < 60; k++) {
+        const mid = (lo + hi) / 2, fm = f(mid);
+        if (flo * fm <= 0) hi = mid;
+        else { lo = mid; flo = fm; }
+      }
+      found.push((lo + hi) / 2);
+    }
+    px = x; py = y;
   }
-  return { isParabola: true, vertex, disc, roots, opensUp: a > 0 };
+  if (Math.abs(py) < 1e-9) found.push(px);
+  return found;
+}
+
+/** Real roots between min and max, including roots where the curve only touches the axis. */
+export function rootsIn(p: Poly, min = -8, max = 8): number[] {
+  if (degree(p) === 0) return [];
+  const all = [...signChanges((x) => evalPoly(p, x), min, max), ...extremaIn(p, min, max).filter((e) => Math.abs(e.y) < 1e-7).map((e) => e.x)];
+  const out: number[] = [];
+  for (const r of all.sort((a, b) => a - b)) {
+    const v = clean(Number(r.toFixed(6)));
+    if (!out.some((o) => Math.abs(o - v) < 1e-4)) out.push(v);
+  }
+  return out;
+}
+
+/** Local maximum and minimum points between min and max. */
+export function extremaIn(p: Poly, min = -8, max = 8): Point[] {
+  if (degree(p) < 2) return [];
+  const d = derivative(p);
+  return signChanges((x) => evalPoly(d, x), min, max).map((x) => ({ x: clean(Number(x.toFixed(6))), y: clean(Number(evalPoly(p, x).toFixed(6))) }));
 }
 
 export type Segment = {
@@ -59,29 +158,10 @@ export function segment(a: Point, b: Point): Segment {
   if (dx === 0) return { ...base, same: false, slope: null, equation: `x = ${fmt(a.x)}`, xIntercept: a.x, yIntercept: null };
   const m = clean(dy / dx);
   const n = clean(a.y - m * a.x);
-  return { ...base, same: false, slope: m, equation: polyText([[m, "x"], [n, ""]]), xIntercept: m === 0 ? null : clean(-n / m), yIntercept: n };
+  return { ...base, same: false, slope: m, equation: `y = ${polyBody([n, m])}`, xIntercept: m === 0 ? null : clean(-n / m), yIntercept: n };
 }
 
-/** Angle APB in degrees, measured at p. */
-export function angleAt(p: Point, a: Point, b: Point): number {
-  const ax = a.x - p.x, ay = a.y - p.y, bx = b.x - p.x, by = b.y - p.y;
-  const cos = (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by));
-  return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
-}
-
-/**
- * Points on the unit circle (y up): chord AB sits at the bottom and subtends `central` degrees;
- * P travels along the opposite arc as `t` goes from 0 to 1.
- */
-export function circlePoints(central: number, t: number): { a: Point; b: Point; p: Point } {
-  const at = (deg: number): Point => ({ x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) });
-  const margin = 12;
-  const start = -90 + central / 2 + margin;
-  const span = 360 - central - 2 * margin;
-  return { a: at(270 - central / 2), b: at(-90 + central / 2), p: at(start + Math.max(0, Math.min(1, t)) * span) };
-}
-
-export const SCENE_KEYS = ["parabol", "analitik", "cember"] as const;
+export const SCENE_KEYS = ["fonksiyon", "turev", "analitik"] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 export function isScene(v: unknown): v is SceneKey {
   return SCENE_KEYS.some((k) => k === v);
@@ -92,27 +172,45 @@ export type SceneInfo = { key: SceneKey; tab: string; title: string; intro: stri
 
 export const SCENES: SceneInfo[] = [
   {
-    key: "parabol",
-    tab: "Parabol",
-    title: "Fonksiyonlar / Parabol",
-    intro: "a, b ve c katsayılarını değiştir; tepe noktası, kökler ve eksen kesişimleri nasıl oynuyor, izle.",
-    note: "Kök sayısını tek başına hangi değer belirliyor? Δ'yı izlerken tepe noktasının x eksenine göre konumuna da bak.",
+    key: "fonksiyon",
+    tab: "Fonksiyon Grafiği",
+    title: "Fonksiyon Grafiği",
+    intro: "Denklemini kendin yaz: 1. dereceden 5. dereceye kadar her polinomun grafiğini, köklerini ve uç noktalarını gör.",
+    note: "Derece ile grafiğin x eksenini en fazla kaç kez kesebildiği arasında nasıl bir bağ var? Kendi denklemlerinle dene.",
     tries: [
-      "a'nın işaretini değiştir: kollar ne yöne açılıyor, tepe noktası en büyük değer mi en küçük değer mi oluyor?",
-      "Yalnızca c'yi oynat: grafik nasıl hareket ediyor, y eksenini nerede kesiyor?",
-      "Δ = 0 olacak katsayıları bul: tepe noktası nereye oturuyor?",
-      "Kökler varken toplamlarını -b/a ile, simetri eksenini köklerin ortasıyla karşılaştır.",
+      "x^2 - 4, x^3 - 4x ve x^4 - 5x^2 + 4 yaz: kök sayısı dereceyle nasıl değişiyor?",
+      "Baş katsayının işaretini değiştir: grafiğin iki ucu nereye gidiyor? Tek ve çift derecede fark var mı?",
+      "x^3 - 3x^2 + 4 yaz: grafik x eksenine nerede teğet? O kök denklemde kaç kez geçiyor?",
+      "Sabit terimi değiştir: grafik nasıl kayıyor, y eksenini nerede kesiyor?",
     ],
     links: [
+      { label: "AYT Polinomlar soruları", exam: "AYT", subject: "matematik", topic: "Polinomlar" },
       { label: "AYT Parabol soruları", exam: "AYT", subject: "matematik", topic: "Parabol" },
       { label: "TYT Fonksiyonlar soruları", exam: "TYT", subject: "matematik", topic: "Fonksiyonlar" },
+    ],
+  },
+  {
+    key: "turev",
+    tab: "Türev ve İntegral",
+    title: "Türev ve İntegral",
+    intro: "Fonksiyonunu yaz; bir noktadaki teğeti ve iki sınır arasındaki alanı renkli olarak gör.",
+    note: "Teğetin eğimi sıfır olduğunda grafik nasıl bir noktada? x ekseninin altında kalan alan integrale hangi işaretle katılıyor?",
+    tries: [
+      "x₀ değerini değiştir: teğetin eğimi ne zaman pozitif, ne zaman negatif, ne zaman sıfır?",
+      "x^3 - 4x için sınırları -2 ile 2 yap: integral neden 0 çıkıyor, toplam alan neden çıkmıyor?",
+      "Sınırların yerini değiştir (a ile b): integralin işaretine ne oluyor?",
+      "Türevin köklerini fonksiyonun tepe ve çukur noktalarıyla karşılaştır.",
+    ],
+    links: [
+      { label: "AYT Türev soruları", exam: "AYT", subject: "matematik", topic: "Türev" },
+      { label: "AYT Matematik soruları", exam: "AYT", subject: "matematik", topic: "İntegral" },
     ],
   },
   {
     key: "analitik",
     tab: "Analitik Geometri",
     title: "Analitik Geometri",
-    intro: "A ve B noktalarını taşı; uzaklık, orta nokta, eğim ve doğru denklemi anında güncellensin.",
+    intro: "A ve B noktalarının koordinatlarını kendin yaz; uzaklık, orta nokta, eğim ve doğru denklemi hesaplansın.",
     note: "Kesikli dik üçgenin kenarları sana hem uzaklığı hem eğimi veriyor. Hangisi hipotenüs, hangisi oran?",
     tries: [
       "A ile B'nin y değerlerini eşitle: eğim ve denklem neye dönüşüyor?",
@@ -123,23 +221,6 @@ export const SCENES: SceneInfo[] = [
     links: [
       { label: "TYT Analitik Geometri soruları", exam: "TYT", subject: "geometri", topic: "Analitik Geometri" },
       { label: "AYT Analitik Geometri soruları", exam: "AYT", subject: "geometri", topic: "Analitik Geometri" },
-    ],
-  },
-  {
-    key: "cember",
-    tab: "Üçgen ve Çember",
-    title: "Üçgen ve Çember",
-    intro: "AB yayını büyüt, P noktasını çember üzerinde gezdir; merkez açı ile çevre açıyı karşılaştır.",
-    note: "P'yi gezdirdiğinde değişen ne, hiç değişmeyen ne? Aynı yayı gören iki açı arasındaki oranı kendin bul.",
-    tries: [
-      "Merkez açıyı sabit tut, yalnızca P'yi oynat: çevre açı değişiyor mu?",
-      "Merkez açıyı 180° yap: AB çap olunca APB üçgeni nasıl bir üçgen oluyor?",
-      "Merkez açıyı 120° yap: OAB üçgeninin taban açılarını hesapla.",
-    ],
-    links: [
-      { label: "TYT Çember ve Daire soruları", exam: "TYT", subject: "geometri", topic: "Çember ve Daire" },
-      { label: "AYT Çember ve Daire soruları", exam: "AYT", subject: "geometri", topic: "Çember ve Daire" },
-      { label: "TYT Üçgenler soruları", exam: "TYT", subject: "geometri", topic: "Üçgenler" },
     ],
   },
 ];

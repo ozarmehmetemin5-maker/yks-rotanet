@@ -1,28 +1,49 @@
 import { describe, expect, it } from "vitest";
-import { angleAt, circlePoints, fmt, parabola, polyText, segment } from "@/lib/atelier";
+import { derivative, extremaIn, fmt, integral, parseNum, parsePoly, polyBody, rootsIn, segment, totalArea } from "@/lib/atelier";
 
-describe("atelier parabola", () => {
-  it("finds vertex, discriminant and two roots", () => {
-    const p = parabola(1, -2, -3);
-    expect(p.vertex).toEqual({ x: 1, y: -4 });
-    expect(p.disc).toBe(16);
-    expect(p.roots).toEqual([-1, 3]);
-    expect(p.opensUp).toBe(true);
+const poly = (text: string) => {
+  const p = parsePoly(text);
+  if (!p) throw new Error(`not parsed: ${text}`);
+  return p;
+};
+
+describe("atelier typed equations", () => {
+  it("reads polynomials of degree 1 to 5 as the student types them", () => {
+    expect(poly("x^3 - 2x + 1")).toEqual([1, -2, 0, 1, 0, 0]);
+    expect(poly("y = 0,5x⁴ - x²")).toEqual([0, 0, -1, 0, 0.5, 0]);
+    expect(poly("f(x)=-x^5+3x")).toEqual([0, 3, 0, 0, 0, -1]);
+    expect(poly("2x+3")).toEqual([3, 2, 0, 0, 0, 0]);
   });
-  it("has one root when the discriminant is zero and none when negative", () => {
-    expect(parabola(1, 2, 1).roots).toEqual([-1]);
-    expect(parabola(-1, 0, -1).roots).toEqual([]);
-    expect(parabola(-1, 0, -1).opensUp).toBe(false);
-  });
-  it("treats a = 0 as a line", () => {
-    const p = parabola(0, 2, -4);
-    expect(p.isParabola).toBe(false);
-    expect(p.roots).toEqual([2]);
+  it("rejects text that is not a polynomial up to degree 5", () => {
+    for (const bad of ["", "x^6", "sin(x)", "2x 3", "x^", "abc", "3+"]) expect(parsePoly(bad)).toBeNull();
   });
   it("writes equations without zero terms", () => {
-    expect(polyText([[1, "x²"], [-3, "x"], [0, ""]])).toBe("y = x² - 3x");
-    expect(polyText([[-0.5, "x²"], [0, "x"], [2, ""]])).toBe("y = -0,5x² + 2");
+    expect(polyBody(poly("x^3-3x^2+0x+4"))).toBe("x³ - 3x² + 4");
+    expect(polyBody(poly("-0,5x^2+2"))).toBe("-0,5x² + 2");
     expect(fmt(-0)).toBe("0");
+    expect(parseNum("2,5")).toBe(2.5);
+    expect(parseNum("abc")).toBeNull();
+  });
+  it("finds roots, including a root where the curve touches the axis", () => {
+    expect(rootsIn(poly("x^2-2x-3"))).toEqual([-1, 3]);
+    expect(rootsIn(poly("x^4-5x^2+4"))).toEqual([-2, -1, 1, 2]);
+    expect(rootsIn(poly("x^3-3x^2+4"))).toEqual([-1, 2]);
+    expect(rootsIn(poly("x^2+1"))).toEqual([]);
+  });
+  it("finds the vertex of a parabola as its turning point", () => {
+    expect(extremaIn(poly("x^2-2x-3"))).toEqual([{ x: 1, y: -4 }]);
+  });
+});
+
+describe("atelier derivative and integral", () => {
+  it("differentiates term by term", () => {
+    expect(polyBody(derivative(poly("x^3-4x")))).toBe("3x² - 4");
+  });
+  it("computes signed and total area", () => {
+    expect(integral(poly("x^2"), 0, 3)).toBeCloseTo(9, 9);
+    expect(integral(poly("x^3-4x"), -2, 2)).toBeCloseTo(0, 9);
+    expect(totalArea(poly("x^3-4x"), -2, 2)).toBeCloseTo(8, 3);
+    expect(integral(poly("x^2"), 3, 0)).toBeCloseTo(-9, 9);
   });
 });
 
@@ -41,17 +62,5 @@ describe("atelier line", () => {
     expect(v.slope).toBeNull();
     expect(v.equation).toBe("x = 3");
     expect(segment({ x: 1, y: 1 }, { x: 1, y: 1 }).same).toBe(true);
-  });
-});
-
-describe("atelier circle", () => {
-  it("keeps the inscribed angle at half the central angle wherever P is", () => {
-    for (const central of [40, 100, 180]) {
-      for (const t of [0, 0.3, 1]) {
-        const { a, b, p } = circlePoints(central, t);
-        expect(angleAt(p, a, b)).toBeCloseTo(central / 2, 6);
-        expect(angleAt({ x: 0, y: 0 }, a, b)).toBeCloseTo(central, 6);
-      }
-    }
   });
 });
