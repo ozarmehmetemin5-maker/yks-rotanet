@@ -2,7 +2,8 @@
 
 - [x] Restrict role lookups to the caller without changing administrative checks.
 - [x] Replace shareable storage tokens with permission-checked local images; 22 tests and browser image checks pass.
-- [ ] Profile read restrictions await the owner's choice of public or private profiles.
+- [x] Apply owner/admin-only profile reads; 3 privacy tests pass, including anonymous live access.
+- [ ] Mark the selected profile finding fixed after it is restored from ignored status in Security; management tool cannot change ignored findings.
 
 - [x] Official badges: protected administrator approval, badges and official-only Keşfet filter.
 - [x] Critical confirmations: deletion, bulk archive operations and status/administrative changes.

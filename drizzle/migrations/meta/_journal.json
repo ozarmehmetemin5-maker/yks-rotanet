@@ -43,6 +43,13 @@
       "when": 1797068123180,
       "tag": "0005_restrict_role_checks_to_current_user",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797068444850,
+      "tag": "0006_restrict_profile_reads_to_owner_and_admin",
+      "breakpoints": true
     }
   ]
 }

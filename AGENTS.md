@@ -47,3 +47,4 @@ use the editor.
 - Official status is assigned on insert and protected on update by database triggers; admin approval uses the role-checked admin_set_official RPC. Why: badges must not be forgeable by clients.
 - Critical UI mutations use useConfirmation with a captured action and an explicit cancel choice. Why: initial clicks and repeated pending clicks must not perform destructive or status-changing work.
 - Solutions start collapsed and are fetched only when shown on cards and details. Why: users must choose before seeing solution steps, and unopened cards must not generate extra solution reads.
+- Profile SELECT access is limited to the owner and administrators in database policies; never restore public profile reads. Why: the owner explicitly requires private profiles.
