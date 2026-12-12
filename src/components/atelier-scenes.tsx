@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { degree, derivative, antiderivative, evalPoly, extremaIn, fmt, integral, parseNum, parsePoly, polyBody, rootsIn, segment, totalArea, type Poly } from "@/lib/atelier";
 import { Input } from "@/components/ui/input";
 
@@ -60,12 +60,66 @@ function curvePath(p: Poly, from = -8, to = 8, shape: 0 | 1 | -1 = 0): string {
   return shape ? `${d}L${sx(to).toFixed(1)} ${MID}Z` : d;
 }
 
-function Field({ label, value, onChange, error, placeholder, wide }: { label: string; value: string; onChange: (v: string) => void; error?: string | undefined; placeholder?: string; wide?: boolean }) {
+const SUPERSCRIPTS = "⁰¹²³⁴⁵";
+const EQUATION_KEYS = { poly: ["x", "x²", "x³", "x⁴", "x⁵", "+", "−", ","], line: ["x", "+", "−", ","] };
+const KEY_CLASS = "h-10 min-w-10 rounded-lg border border-border bg-secondary/60 px-2 text-base font-semibold transition-colors hover:bg-secondary active:bg-primary/15";
+
+/** `keys` shows the equation keypad (powers typed in one tap); number fields get a ± key because phone number pads have no minus. */
+function Field({ label, value, onChange, error, placeholder, wide, keys }: { label: string; value: string; onChange: (v: string) => void; error?: string | undefined; placeholder?: string; wide?: boolean; keys?: keyof typeof EQUATION_KEYS }) {
   const id = useId();
+  const ref = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current === null) return;
+    ref.current?.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [value]);
+  const edit = (next: string, pos: number) => {
+    caret.current = pos;
+    onChange(next);
+    ref.current?.focus();
+  };
+  const range = (): [number, number] => {
+    const start = ref.current?.selectionStart ?? value.length;
+    return [start, ref.current?.selectionEnd ?? start];
+  };
+  const insert = (text: string) => {
+    const [start, end] = range();
+    edit(value.slice(0, start) + text + value.slice(end), start + text.length);
+  };
+  const erase = () => {
+    const [start, end] = range();
+    const from = start === end ? Math.max(0, start - 1) : start;
+    edit(value.slice(0, from) + value.slice(end), from);
+  };
+  const flipSign = () => {
+    const next = value.trim().startsWith("-") ? value.trim().slice(1) : `-${value.trim()}`;
+    edit(next, next.length);
+  };
+  const typed = (el: HTMLInputElement) => {
+    if (!keys) return onChange(el.value);
+    // "x^3" becomes "x³" while typing, as in GeoGebra.
+    const pretty = el.value.replace(/\^([2-5])/g, (_, d: string) => SUPERSCRIPTS[Number(d)] ?? "");
+    if (pretty !== el.value) caret.current = (el.selectionStart ?? el.value.length) - (el.value.length - pretty.length);
+    onChange(pretty);
+  };
+  const key = (text: string, name: string, run: () => void) => (
+    <button key={name} type="button" aria-label={name} className={KEY_CLASS} onPointerDown={(e) => e.preventDefault()} onClick={run}>{text}</button>
+  );
   return (
     <div className={`min-w-0 space-y-1 ${wide ? "col-span-full" : ""}`}>
       <label htmlFor={id} className="block text-sm font-medium">{label}</label>
-      <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} inputMode={wide ? "text" : "decimal"} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={error ? true : undefined} className="text-base" />
+      <div className="flex min-w-0 gap-1.5">
+        <Input ref={ref} id={id} value={value} onChange={(e) => typed(e.target)} placeholder={placeholder} inputMode={keys ? "text" : "decimal"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={error ? true : undefined} className={`min-w-0 text-base ${keys ? "h-11 text-lg" : "h-10"}`} />
+        {keys ? null : key("±", "İşaret değiştir", flipSign)}
+      </div>
+      {keys ? (
+        <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Denklem tuşları">
+          {EQUATION_KEYS[keys].map((k) => key(k, k, () => insert(k)))}
+          {key("⌫", "Sil", erase)}
+          {key("Temizle", "Temizle", () => edit("", 0))}
+        </div>
+      ) : null}
       {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
     </div>
   );
@@ -92,12 +146,13 @@ function Layout({ board, fields, stats }: { board: ReactNode; fields: ReactNode;
   );
 }
 
-const POLY_ERROR = "En fazla 5. dereceden bir polinom yaz. Örnek: x^3 - 2x + 1";
+const POLY_ERROR = "En fazla 5. dereceden bir polinom yaz. Örnek: x³ - 2x + 1";
 const NUM_ERROR = "Bir sayı yaz";
+const LINE_ERROR = "Bir doğru denklemi yaz. Örnek: x + 3 veya -2x + 1";
 const list = (items: string[], empty: string) => (items.length ? items.join(", ") : empty);
 
 export function FunctionScene() {
-  const [text, setText] = useState("x^3 - 3x^2 + 4");
+  const [text, setText] = useState("x³ - 3x² + 4");
   const p = parsePoly(text);
   const roots = p ? rootsIn(p) : [];
   const extrema = p ? extremaIn(p) : [];
@@ -116,7 +171,7 @@ export function FunctionScene() {
           ) : null}
         </Board>
       }
-      fields={<Field wide label="Denklem: y =" value={text} onChange={setText} error={p ? undefined : POLY_ERROR} placeholder="x^3 - 2x + 1" />}
+      fields={<Field wide keys="poly" label="Denklem: y =" value={text} onChange={setText} error={p ? undefined : POLY_ERROR} placeholder="x³ - 2x + 1" />}
       stats={
         p ? (
           <>
@@ -133,8 +188,10 @@ export function FunctionScene() {
   );
 }
 
-export function CalculusScene() {
-  const [text, setText] = useState("x^3 - 4x");
+/** One scene per idea: "turev" draws the tangent, "integral" colours the area. */
+export function CalculusScene({ mode }: { mode: "turev" | "integral" }) {
+  const tangent = mode === "turev";
+  const [text, setText] = useState("x³ - 4x");
   const [x0Text, setX0] = useState("1");
   const [aText, setA] = useState("-2");
   const [bText, setB] = useState("2");
@@ -143,11 +200,11 @@ export function CalculusScene() {
   const d = p ? derivative(p) : null;
   const slope = d && x0 !== null ? evalPoly(d, x0) : null;
   const y0 = p && x0 !== null ? evalPoly(p, x0) : null;
-  const hasArea = p !== null && a !== null && b !== null;
+  const hasArea = !tangent && p !== null && a !== null && b !== null;
   return (
     <Layout
       board={
-        <Board label={p ? `f(x) = ${polyBody(p)} grafiği, teğeti ve alanı` : "Grafik"}>
+        <Board label={p ? `f(x) = ${polyBody(p)} grafiği ve ${tangent ? "teğeti" : "boyalı alanı"}` : "Grafik"}>
           <Grid />
           {p ? (
             <>
@@ -160,7 +217,7 @@ export function CalculusScene() {
                 </>
               ) : null}
               <path d={curvePath(p)} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" />
-              {x0 !== null && slope !== null && y0 !== null ? (
+              {tangent && x0 !== null && slope !== null && y0 !== null ? (
                 <>
                   <line x1={sx(x0 - 20)} y1={sy(y0 - 20 * slope)} x2={sx(x0 + 20)} y2={sy(y0 + 20 * slope)} className="stroke-like" strokeWidth={1.5} />
                   <circle cx={sx(x0)} cy={sy(clampY(y0))} r={4.5} className="fill-like" />
@@ -172,23 +229,31 @@ export function CalculusScene() {
       }
       fields={
         <>
-          <Field wide label="Fonksiyon: f(x) =" value={text} onChange={setText} error={p ? undefined : POLY_ERROR} placeholder="x^3 - 4x" />
-          <Field wide label="Teğet noktası x₀" value={x0Text} onChange={setX0} error={x0 === null ? NUM_ERROR : undefined} />
-          <Field label="Alt sınır a" value={aText} onChange={setA} error={a === null ? NUM_ERROR : undefined} />
-          <Field label="Üst sınır b" value={bText} onChange={setB} error={b === null ? NUM_ERROR : undefined} />
+          <Field wide keys="poly" label="Fonksiyon: f(x) =" value={text} onChange={setText} error={p ? undefined : POLY_ERROR} placeholder="x³ - 4x" />
+          {tangent ? (
+            <Field wide label="Teğet noktası x₀" value={x0Text} onChange={setX0} error={x0 === null ? NUM_ERROR : undefined} />
+          ) : (
+            <>
+              <Field label="Alt sınır a" value={aText} onChange={setA} error={a === null ? NUM_ERROR : undefined} />
+              <Field label="Üst sınır b" value={bText} onChange={setB} error={b === null ? NUM_ERROR : undefined} />
+            </>
+          )}
         </>
       }
       stats={
-        p && d ? (
+        !p || !d ? null : tangent ? (
           <>
             <Stat name="Türev">f′(x) = {polyBody(d)}</Stat>
             <Stat name="Teğetin eğimi">{x0 !== null && slope !== null ? `f′(${fmt(x0)}) = ${fmt(slope)}` : "–"}</Stat>
             <Stat name="Değme noktası">{x0 !== null && y0 !== null ? pt(x0, y0) : "–"}</Stat>
+          </>
+        ) : (
+          <>
             <Stat name="İlkel fonksiyon">F(x) = {polyBody(antiderivative(p))} + c</Stat>
             <Stat name="İntegral (a'dan b'ye)">{hasArea ? fmt(integral(p, a, b)) : "–"}</Stat>
             <Stat name="Toplam boyalı alan">{hasArea ? `${fmt(totalArea(p, a, b))} br²` : "–"}</Stat>
           </>
-        ) : null
+        )
       }
     />
   );
@@ -201,6 +266,14 @@ export function LineScene() {
   const s = ok ? segment({ x: x1, y: y1 }, { x: x2, y: y2 }) : null;
   const m = s?.slope ?? null;
   const line = !ok || !s || s.same ? null : m === null ? { ax: x1, ay: -9, bx: x1, by: 9 } : { ax: -9, ay: y1 + m * (-9 - x1), bx: 9, by: y1 + m * (9 - x1) };
+  const [eq, setEq] = useState("x + 3");
+  const typed = parsePoly(eq);
+  // The student's own line y = kx + c; an empty box simply hides it.
+  const own = typed && degree(typed) <= 1 ? { k: typed[1] ?? 0, c: typed[0] ?? 0 } : null;
+  const eqError = eq.trim() && !own ? LINE_ERROR : undefined;
+  const meet = !own || !ok || !s || s.same ? null : m === null ? { x: x1, y: own.k * x1 + own.c } : m === own.k ? null : { x: (own.c - (y1 - m * x1)) / (m - own.k), y: 0 };
+  if (meet && m !== null) meet.y = own ? own.k * meet.x + own.c : 0;
+  const relation = !own || !ok || !s || s.same ? "–" : meet ? `${m !== null && Math.abs(m * own.k + 1) < 1e-9 ? "Dik kesişir" : "Kesişir"}: P${pt(meet.x, meet.y)}` : Math.abs(own.c - (y1 - (m ?? 0) * x1)) < 1e-9 ? "Çakışık (aynı doğru)" : "Paralel (kesişmez)";
   const field = (key: keyof typeof t, label: string, v: number | null) => <Field label={label} value={t[key]} onChange={(val) => setT((prev) => ({ ...prev, [key]: val }))} error={v === null ? NUM_ERROR : undefined} />;
   return (
     <Layout
@@ -220,6 +293,13 @@ export function LineScene() {
               {s.same ? null : <text x={sx(s.midpoint.x) + 8} y={sy(s.midpoint.y) + 14} className={labelClass}>M</text>}
             </>
           ) : null}
+          {own ? <line x1={sx(-9)} y1={sy(own.c - 9 * own.k)} x2={sx(9)} y2={sy(own.c + 9 * own.k)} className="stroke-like" strokeWidth={2} /> : null}
+          {meet && Math.abs(meet.x) <= 8 && Math.abs(meet.y) <= 8 ? (
+            <>
+              <circle cx={sx(meet.x)} cy={sy(meet.y)} r={4.5} className="fill-foreground" />
+              <text x={sx(meet.x) + 8} y={sy(meet.y) - 8} className={labelClass}>P</text>
+            </>
+          ) : null}
         </Board>
       }
       fields={
@@ -228,6 +308,7 @@ export function LineScene() {
           {field("y1", "A noktası y", y1)}
           {field("x2", "B noktası x", x2)}
           {field("y2", "B noktası y", y2)}
+          <Field wide keys="line" label="Kendi doğrun: y =" value={eq} onChange={setEq} error={eqError} placeholder="x + 3" />
         </>
       }
       stats={
@@ -241,6 +322,8 @@ export function LineScene() {
             <Stat name="Eksenleri kestiği noktalar">
               {s.same ? "–" : [s.xIntercept === null ? null : `x: ${pt(s.xIntercept, 0)}`, s.yIntercept === null ? null : `y: ${pt(0, s.yIntercept)}`].filter(Boolean).join(" · ") || "–"}
             </Stat>
+            <Stat name="Kendi doğrun">{own && typed ? `y = ${polyBody(typed)} (eğim ${fmt(own.k)})` : "–"}</Stat>
+            <Stat name="AB doğrusuyla ilişkisi">{relation}</Stat>
           </>
         ) : null
       }

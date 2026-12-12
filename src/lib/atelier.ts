@@ -161,7 +161,7 @@ export function segment(a: Point, b: Point): Segment {
   return { ...base, same: false, slope: m, equation: `y = ${polyBody([n, m])}`, xIntercept: m === 0 ? null : clean(-n / m), yIntercept: n };
 }
 
-export const SCENE_KEYS = ["fonksiyon", "turev", "analitik"] as const;
+export const SCENE_KEYS = ["fonksiyon", "turev", "integral", "analitik"] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 export function isScene(v: unknown): v is SceneKey {
   return SCENE_KEYS.some((k) => k === v);
@@ -178,9 +178,9 @@ export const SCENES: SceneInfo[] = [
     intro: "Denklemini kendin yaz: 1. dereceden 5. dereceye kadar her polinomun grafiğini, köklerini ve uç noktalarını gör.",
     note: "Derece ile grafiğin x eksenini en fazla kaç kez kesebildiği arasında nasıl bir bağ var? Kendi denklemlerinle dene.",
     tries: [
-      "x^2 - 4, x^3 - 4x ve x^4 - 5x^2 + 4 yaz: kök sayısı dereceyle nasıl değişiyor?",
+      "x² - 4, x³ - 4x ve x⁴ - 5x² + 4 yaz: kök sayısı dereceyle nasıl değişiyor?",
       "Baş katsayının işaretini değiştir: grafiğin iki ucu nereye gidiyor? Tek ve çift derecede fark var mı?",
-      "x^3 - 3x^2 + 4 yaz: grafik x eksenine nerede teğet? O kök denklemde kaç kez geçiyor?",
+      "x³ - 3x² + 4 yaz: grafik x eksenine nerede teğet? O kök denklemde kaç kez geçiyor?",
       "Sabit terimi değiştir: grafik nasıl kayıyor, y eksenini nerede kesiyor?",
     ],
     links: [
@@ -191,32 +191,44 @@ export const SCENES: SceneInfo[] = [
   },
   {
     key: "turev",
-    tab: "Türev ve İntegral",
-    title: "Türev ve İntegral",
-    intro: "Fonksiyonunu yaz; bir noktadaki teğeti ve iki sınır arasındaki alanı renkli olarak gör.",
-    note: "Teğetin eğimi sıfır olduğunda grafik nasıl bir noktada? x ekseninin altında kalan alan integrale hangi işaretle katılıyor?",
+    tab: "Türev",
+    title: "Türev ve Teğet",
+    intro: "Fonksiyonunu yaz; türevini ve seçtiğin noktadaki teğeti gör.",
+    note: "Teğetin eğimi sıfır olduğunda grafik nasıl bir noktada? Türevin işareti grafiğin artıp azalması hakkında ne söylüyor?",
     tries: [
       "x₀ değerini değiştir: teğetin eğimi ne zaman pozitif, ne zaman negatif, ne zaman sıfır?",
-      "x^3 - 4x için sınırları -2 ile 2 yap: integral neden 0 çıkıyor, toplam alan neden çıkmıyor?",
-      "Sınırların yerini değiştir (a ile b): integralin işaretine ne oluyor?",
+      "x³ - 3x yaz, x₀ için 1 ve -1 dene: teğet neden yatay?",
       "Türevin köklerini fonksiyonun tepe ve çukur noktalarıyla karşılaştır.",
+      "Fonksiyona sabit bir sayı ekle: türev değişiyor mu?",
     ],
-    links: [
-      { label: "AYT Türev soruları", exam: "AYT", subject: "matematik", topic: "Türev" },
-      { label: "AYT Matematik soruları", exam: "AYT", subject: "matematik", topic: "İntegral" },
+    links: [{ label: "AYT Türev soruları", exam: "AYT", subject: "matematik", topic: "Türev" }],
+  },
+  {
+    key: "integral",
+    tab: "İntegral",
+    title: "İntegral ve Alan",
+    intro: "Fonksiyonunu ve sınırları yaz; grafikle x ekseni arasındaki alanı renkli olarak gör.",
+    note: "x ekseninin altında kalan alan integrale hangi işaretle katılıyor? İntegral ile toplam alan ne zaman eşit olur?",
+    tries: [
+      "x³ - 4x için sınırları -2 ile 2 yap: integral neden 0 çıkıyor, toplam alan neden çıkmıyor?",
+      "Sınırların yerini değiştir (a ile b): integralin işaretine ne oluyor?",
+      "x² yaz, sınırları 0 ile 3 yap: sonucu ilkel fonksiyonla kendin hesaplayıp karşılaştır.",
+      "İlkel fonksiyonun türevini al: hangi fonksiyona dönüyorsun?",
     ],
+    links: [{ label: "AYT Matematik soruları", exam: "AYT", subject: "matematik", topic: "İntegral" }],
   },
   {
     key: "analitik",
     tab: "Analitik Geometri",
     title: "Analitik Geometri",
-    intro: "A ve B noktalarının koordinatlarını kendin yaz; uzaklık, orta nokta, eğim ve doğru denklemi hesaplansın.",
+    intro: "A ve B noktalarının koordinatlarını ve istersen kendi doğru denklemini yaz; uzaklık, orta nokta, eğim, doğru denklemi ve kesişim hesaplansın.",
     note: "Kesikli dik üçgenin kenarları sana hem uzaklığı hem eğimi veriyor. Hangisi hipotenüs, hangisi oran?",
     tries: [
       "A ile B'nin y değerlerini eşitle: eğim ve denklem neye dönüşüyor?",
       "x değerlerini eşitle: eğim neden tanımsız oluyor?",
       "Eğimi 1 ve -1 yapan noktalar bul: doğru eksenlerle kaç derecelik açı yapıyor?",
       "Orta noktanın koordinatlarını A ve B'nin koordinatlarıyla karşılaştır.",
+      "Kendi doğrunu AB ile aynı eğimde yaz: neden kesişmiyorlar? Eğimlerin çarpımı -1 olunca ne oluyor?",
     ],
     links: [
       { label: "TYT Analitik Geometri soruları", exam: "TYT", subject: "geometri", topic: "Analitik Geometri" },

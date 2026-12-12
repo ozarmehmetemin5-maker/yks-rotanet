@@ -52,4 +52,4 @@ use the editor.
 
 - Visual styling stays in shared semantic tokens and presentation classes; do not alter data flows for a redesign. Why: keep the existing security and interaction rules intact.
 - Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
-- Görsel Atölye (`/atolye`) scenes are client-only SVG driven by values the student types (polynomials up to degree 5, no sliders): maths and scene texts/links in `src/lib/atelier.ts`, drawing in `src/components/atelier-scenes.tsx`; it reads only the topic list and writes nothing. Why: the interactive section must not touch question data or permissions.
+- Görsel Atölye (`/atolye`) scenes are client-only SVG driven by values the student types (polynomials up to degree 5, no sliders; `Field` supplies the on-screen equation keys): maths and scene texts/links in `src/lib/atelier.ts`, drawing in `src/components/atelier-scenes.tsx`; it reads only the topic list and writes nothing. Why: the interactive section must not touch question data or permissions.

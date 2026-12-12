@@ -35,7 +35,7 @@ function AtelierPage() {
       <h1 className="text-2xl font-extrabold tracking-tight">Görsel Atölye</h1>
       <p className="mt-1 text-sm text-muted-foreground">Denklemini ve değerlerini kendin yaz, ne olduğunu kendin keşfet.</p>
 
-      <nav aria-label="Sahneler" className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <nav aria-label="Sahneler" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {SCENES.map((x) => {
           const active = x.key === scene.key;
           return (
@@ -55,7 +55,7 @@ function AtelierPage() {
       <section className="mt-5 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6">
         <h2 className="text-xl font-bold tracking-tight">{scene.title}</h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">{scene.intro}</p>
-        {scene.key === "fonksiyon" ? <FunctionScene /> : scene.key === "turev" ? <CalculusScene /> : <LineScene />}
+        {scene.key === "fonksiyon" ? <FunctionScene /> : scene.key === "turev" || scene.key === "integral" ? <CalculusScene key={scene.key} mode={scene.key} /> : <LineScene />}
       </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">

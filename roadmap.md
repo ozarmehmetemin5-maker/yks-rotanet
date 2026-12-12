@@ -23,3 +23,6 @@
 - [x] Verify all three changes and existing difficulty/topics/archive/admin flows; only temporary test records removed.
 
 - [x] Apply Modern & Ferah visual refresh; desktop, mobile and dark-theme browser checks pass without changes to data flows.
+
+- [x] Atölye: Türev ve İntegral sahnelerini ayır
+- [x] Atölye: Analitik Geometri için doğru denklemi yazma alanı (x + 3 gibi)
