@@ -1,5 +1,7 @@
 # Current tasks
 
+- [x] Add Maarif as a third exam type for sharing, filters and badges; home, share form and Keşfet verified in the browser. No Maarif topics seeded yet.
+
 - [x] Question assistant: private per-question AI chat that explains step by step; live reply, follow-up, reload restore, mobile and clear verified in the browser as the owner.
 
 - [x] Verify actual storage uploader binding for shared image reads and close only the selected storage finding; 5 focused tests pass (including a live published-image download), 5 session-dependent tests skipped. Generic scanner still flags intentional public sharing; selected finding closed after checking the live ownership rule.

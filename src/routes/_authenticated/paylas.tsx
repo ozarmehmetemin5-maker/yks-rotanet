@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/paylas")({
   head: () => ({
     meta: [
       { title: "Soru paylaş – SoruKampüs" },
-      { name: "description", content: "TYT veya AYT sorunun fotoğrafını yükle, dersini ve konusunu seç, istersen çözümünü ekle." },
+      { name: "description", content: "TYT, AYT veya Maarif sorunun fotoğrafını yükle, dersini ve konusunu seç, istersen çözümünü ekle." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Soru paylaş – SoruKampüs" },
       { property: "og:description", content: "Sorunun fotoğrafını yükle ve toplulukla paylaş." },

@@ -1,4 +1,4 @@
-export const EXAMS = ["TYT", "AYT"] as const;
+export const EXAMS = ["TYT", "AYT", "Maarif"] as const;
 export type Exam = (typeof EXAMS)[number];
 
 export const SUBJECTS = [
@@ -10,12 +10,21 @@ export const SUBJECTS = [
 ] as const;
 export type SubjectKey = (typeof SUBJECTS)[number]["key"];
 
+const EXAM_NAMES: Record<Exam, string> = {
+  TYT: "Temel Yeterlilik Testi",
+  AYT: "Alan Yeterlilik Testleri",
+  Maarif: "Türkiye Yüzyılı Maarif Modeli",
+};
+export function examName(exam: Exam): string {
+  return EXAM_NAMES[exam];
+}
+
 export function subjectLabel(key: string): string {
   return SUBJECTS.find((s) => s.key === key)?.label ?? key;
 }
 
 export function isExam(v: unknown): v is Exam {
-  return v === "TYT" || v === "AYT";
+  return EXAMS.some((x) => x === v);
 }
 
 export function isSubject(v: unknown): v is SubjectKey {

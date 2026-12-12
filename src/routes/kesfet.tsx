@@ -123,7 +123,7 @@ function ExplorePage() {
           <div className="space-y-1.5">
             <Label htmlFor="f-exam">Sınav türü</Label>
             <select id="f-exam" className={selectClass} value={search.sinav ?? ""} onChange={(e) => set({ sinav: e.target.value, konu: undefined })}>
-              <option value="">TYT ve AYT</option>
+              <option value="">Tüm sınav türleri</option>
               {EXAMS.map((x) => (
                 <option key={x} value={x}>
                   {x}

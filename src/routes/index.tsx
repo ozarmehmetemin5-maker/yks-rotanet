@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Triangle, Users, type LucideIcon } from "lucide-react";
 import { fetchProfiles, fetchQuestions, type SortKey } from "@/lib/data";
-import { EXAMS, isExam, SUBJECTS, type Exam } from "@/lib/constants";
+import { EXAMS, examName, isExam, SUBJECTS, type Exam } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
 import { useReactions, useToggleFollow } from "@/hooks/use-reactions";
 import { Button } from "@/components/ui/button";
@@ -153,7 +153,7 @@ function HomePage() {
       </section>
 
       <section className="mt-8" aria-label="Sınav türü">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {EXAMS.map((exam) => {
             const active = sinav === exam;
             return (
@@ -165,7 +165,7 @@ function HomePage() {
                 className={`rounded-2xl border p-5 shadow-card transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50"}`}
               >
                 <span className="block text-2xl font-extrabold tracking-tight">{exam}</span>
-                <span className={`mt-1 block text-sm ${active ? "opacity-90" : "text-muted-foreground"}`}>{exam === "TYT" ? "Temel Yeterlilik Testi" : "Alan Yeterlilik Testleri"}</span>
+                <span className={`mt-1 block text-sm ${active ? "opacity-90" : "text-muted-foreground"}`}>{examName(exam)}</span>
               </Link>
             );
           })}

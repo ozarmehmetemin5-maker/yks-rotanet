@@ -51,3 +51,4 @@ use the editor.
 - Profile SELECT access is limited to the owner and administrators in database policies; never restore public profile reads. Why: the owner explicitly requires private profiles.
 
 - Visual styling stays in shared semantic tokens and presentation classes; do not alter data flows for a redesign. Why: keep the existing security and interaction rules intact.
+- Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
