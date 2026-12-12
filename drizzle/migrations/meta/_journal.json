@@ -8,6 +8,13 @@
       "when": 1797065283360,
       "tag": "0000_add_question_difficulty",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797065590137,
+      "tag": "0001_restore_signup_profile_trigger",
+      "breakpoints": true
     }
   ]
 }
