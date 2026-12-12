@@ -66,6 +66,10 @@ export const PACKAGES = [
   { key: "soru_koc", name: "Soru Çözüm + Koçluk", tagline: "Hem soru hem koç desteği", popular: true, features: ["Soru Çözüm paketindeki bütün özellikler", "Koç desteği", "Öğrenci takip sistemi", "Koçla çalışma planı"] },
   { key: "koc", name: "Sadece Koçluk", tagline: "Takip ve plan odaklı", popular: false, features: ["Koçluk hizmetleri", "Öğrenci takip ekranı", "Çalışma planı", "Deneme analizi"] },
 ] as const;
+/** Monthly price of every package in TL; the owner sets real prices later, and nothing is charged while it is 0. */
+export const PACKAGE_PRICE_TL = 0;
+/** Payment methods shown on the profile; none collects money until prices are set and payments are switched on. */
+export const PAYMENT_METHODS = ["Banka / kredi kartı", "Havale / EFT"] as const;
 export type PackageKey = (typeof PACKAGES)[number]["key"];
 export function isPackage(v: unknown): v is PackageKey {
   return PACKAGES.some((p) => p.key === v);

@@ -427,6 +427,8 @@ export type Database = {
           id: string
           mode: string
           started_at: string
+          subject_color: string
+          subject_name: string
           target_minutes: number | null
           user_id: string
         }
@@ -441,6 +443,8 @@ export type Database = {
           id?: string
           mode: string
           started_at: string
+          subject_color?: string
+          subject_name?: string
           target_minutes?: number | null
           user_id?: string
         }
@@ -454,6 +458,8 @@ export type Database = {
           id?: string
           mode?: string
           started_at?: string
+          subject_color?: string
+          subject_name?: string
           target_minutes?: number | null
           user_id?: string
         }
@@ -462,6 +468,75 @@ export type Database = {
             foreignKeyName: "focus_sessions_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      focus_settings: {
+        Row: {
+          links: NonNullable<Json>
+          note: string
+          subjects: NonNullable<Json>
+          tools: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          links?: NonNullable<Json>
+          note?: string
+          subjects?: NonNullable<Json>
+          tools?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          links?: NonNullable<Json>
+          note?: string
+          subjects?: NonNullable<Json>
+          tools?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "focus_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      focus_status: {
+        Row: {
+          live_seconds: number
+          status: string
+          subject_name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          live_seconds?: number
+          status: string
+          subject_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          live_seconds?: number
+          status?: string
+          subject_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "focus_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1070,6 +1145,16 @@ export type Database = {
         }[]
       }
       can_post: { Args: Record<PropertyKey, never>; Returns: boolean }
+      focus_group: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          status: string
+          subject_name: string
+          today_seconds: number
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

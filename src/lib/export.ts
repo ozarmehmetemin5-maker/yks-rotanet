@@ -206,7 +206,7 @@ async function collectArchive(userId: string, withImages: boolean) {
     fetchReactionIds("bookmarks", userId),
     fetchCollections(userId),
     supabase.from("study_sessions").select("id,study_date,minutes,source,note,focus_session_id").eq("user_id", userId).order("study_date").limit(5000),
-    supabase.from("focus_sessions").select("id,mode,target_minutes,started_at,ended_at,elapsed_seconds,focused_seconds,distraction_count,events").eq("user_id", userId).order("started_at").limit(2000),
+    supabase.from("focus_sessions").select("id,mode,target_minutes,started_at,ended_at,elapsed_seconds,focused_seconds,distraction_count,events,subject_name,subject_color").eq("user_id", userId).order("started_at").limit(2000),
     supabase.from("trial_exams").select("track,position,publisher,exam_date,duration_minutes,errors").eq("user_id", userId).order("track").order("position"),
   ]);
   if (profile.error || own.error || study.error || focus.error || trials.error) throw new Error("Arşiv verileri okunamadı.");

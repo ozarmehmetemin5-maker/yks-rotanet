@@ -3,7 +3,7 @@
 export const ARENA_LIMIT = 50;
 
 export type StudySession = { id: string; study_date: string; minutes: number; source: string; note: string; focus_session_id: string | null; created_at: string };
-export type FocusSession = { id: string; mode: string; target_minutes: number | null; started_at: string; ended_at: string; elapsed_seconds: number; focused_seconds: number; distraction_count: number; events: unknown };
+export type FocusSession = { id: string; mode: string; target_minutes: number | null; started_at: string; ended_at: string; elapsed_seconds: number; focused_seconds: number; distraction_count: number; events: unknown; subject_name: string; subject_color: string };
 export type ArenaRow = { user_id: string | null; display_name: string; is_sample: boolean; today_minutes: number; week_minutes: number; total_minutes: number };
 
 /** Today's date in Turkey as YYYY-MM-DD; study days follow Turkish time like the database. */

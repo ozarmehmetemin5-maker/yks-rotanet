@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packageAllows, PACKAGES, CHAT_SUBJECTS } from "@/lib/constants";
+import { packageAllows, PACKAGES, CHAT_SUBJECTS, PACKAGE_PRICE_TL } from "@/lib/constants";
 import { addDays, ARENA_LIMIT, clock, focusResult, formatMinutes, goalDays, rankArena, realCount, streak, weekBars, weekStart, type ArenaRow } from "@/lib/study";
 import { TRIAL_COUNT } from "@/lib/trials";
 
@@ -10,6 +10,9 @@ describe("packages", () => {
   it("offers three free packages with the combined one marked as most preferred", () => {
     expect(PACKAGES.map((p) => p.name)).toEqual(["Soru Çözüm", "Soru Çözüm + Koçluk", "Sadece Koçluk"]);
     expect(PACKAGES.filter((p) => p.popular).map((p) => p.key)).toEqual(["soru_koc"]);
+  });
+  it("keeps every package at 0 TL until the owner sets prices", () => {
+    expect(PACKAGE_PRICE_TL).toBe(0);
   });
   it("opens question areas, tracking or both by package", () => {
     expect([packageAllows("soru", "sorular"), packageAllows("soru", "sohbet"), packageAllows("soru", "takip")]).toEqual([true, true, false]);

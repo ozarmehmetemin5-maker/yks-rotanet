@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, CheckCircle2, Flame, LogOut, Pencil, Timer, Trophy } from "lucide-react";
+import { Archive, CheckCircle2, CreditCard, Flame, LogOut, Pencil, Timer, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchFocusSessions, fetchSolvedCount, fetchStudySessions } from "@/lib/data";
-import { packageName } from "@/lib/constants";
+import { packageName, PACKAGE_PRICE_TL, PAYMENT_METHODS } from "@/lib/constants";
 import { formatMinutes, istanbulDate, streak, totalMinutes } from "@/lib/study";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,6 +106,23 @@ function SettingsPage() {
         <h2 className="text-lg font-bold tracking-tight">Paketim</h2>
         <p className="mb-5 mt-1 text-sm text-muted-foreground">Bütün paketler ücretsiz; istediğin zaman değiştirebilirsin. Paket, menünde hangi bölümlerin görüneceğini belirler.</p>
         <PackagePicker userId={user.id} current={profile.package} />
+      </section>
+
+      <section className={CARD} aria-labelledby="payment-methods">
+        <h2 id="payment-methods" className="flex items-center gap-2 text-base font-bold tracking-tight"><CreditCard className="size-5 text-primary" /> Ödeme Yöntemleri</h2>
+        <p className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm">
+          <span className="min-w-0 truncate">Paketin: <strong>{packageName(profile.package)}</strong></span>
+          <strong className="tabular-nums text-primary">{PACKAGE_PRICE_TL} TL / ay</strong>
+        </p>
+        <ul className="mt-2 space-y-2">
+          {PAYMENT_METHODS.map((m) => (
+            <li key={m} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-sm">
+              <span className="min-w-0 truncate font-semibold">{m}</span>
+              <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Henüz açık değil</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-muted-foreground">Şu an bütün paketler {PACKAGE_PRICE_TL} TL: hiçbir ücret alınmıyor ve kart bilgisi istenmiyor. Fiyatlar belirlendiğinde ödeme buradan yapılacak.</p>
       </section>
 
       <section className={CARD}>

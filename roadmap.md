@@ -40,3 +40,8 @@
 - [x] Öğrenci Takip: TYT/AYT tabs, charts, goals; AI analysis prompt; JSON backup/restore v2
 - [x] Checked in the browser as a temporary student (phone and desktop) and with database probes
 - [ ] Not exercised live: password sign-in with "Beni Hatırla" unticked, the 51st arena join, admin removing another member's chat message, admin assigning a real student to a coach, coach notes between two accounts
+
+## Açık işler
+- [ ] Odak Modu: koyu YPT görünümü, ders bazlı sayaçlar, izinli araçlar, ihlal uyarısı, canlı çalışma grubu
+- [ ] 15 öğrenciyle sistemin yavaşlayıp yavaşlamayacağını kontrol et
+- [ ] Ödeme yöntemleri kısmı: fiyatlar 0 TL, tahsilat yok; fiyatlar sonra belirlenecek

@@ -120,6 +120,13 @@
       "when": 1797101521447,
       "tag": "0016_limit_profile_updates_to_own_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797103153533,
+      "tag": "0017_focus_subjects_group",
+      "breakpoints": true
     }
   ]
 }

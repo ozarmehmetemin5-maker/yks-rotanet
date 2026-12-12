@@ -25,6 +25,8 @@ export const archiveSchema = z.object({
     focused_seconds: z.number().int().min(0).max(86400),
     distraction_count: z.number().int().min(0).max(10000).default(0),
     events: z.array(z.unknown()).max(200).default([]),
+    subject_name: z.string().max(40).default(""),
+    subject_color: z.string().max(20).default(""),
   }).refine((s) => s.focused_seconds <= s.elapsed_seconds)).max(2000).default([]),
   study_sessions: z.array(z.object({
     id: z.string().uuid(),
