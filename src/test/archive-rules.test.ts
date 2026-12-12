@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseArchive, archiveIds, availableIds } from "@/lib/archive-schema";
-import { isDifficulty } from "@/lib/constants";
+import { DIFFICULTIES, isDifficulty } from "@/lib/constants";
 
 const a = "10000000-0000-4000-8000-000000000001";
 const b = "10000000-0000-4000-8000-000000000002";
@@ -28,8 +28,12 @@ describe("JSON list restore rules", () => {
 });
 
 describe("question difficulty", () => {
-  it("accepts only the three supported difficulty values", () => {
-    for (const value of ["easy", "medium", "hard"]) expect(isDifficulty(value)).toBe(true);
+  it("accepts five difficulty levels while retaining legacy values", () => {
+    for (const value of ["easy", "slightly_easy", "medium", "slightly_hard", "hard"]) expect(isDifficulty(value)).toBe(true);
     for (const value of ["", null, undefined, "extreme"]) expect(isDifficulty(value)).toBe(false);
+  });
+  it("covers exactly one through five stars and preserves old levels", () => {
+    expect(DIFFICULTIES.map((d) => d.stars)).toEqual([1, 2, 3, 4, 5]);
+    expect(DIFFICULTIES.filter((d) => ["easy", "medium", "hard"].includes(d.key)).map((d) => d.stars)).toEqual([1, 3, 5]);
   });
 });

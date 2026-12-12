@@ -2,12 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { Bookmark, CheckCircle2, Heart, ImageOff, Link2, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import type { QuestionItem } from "@/lib/data";
-import { DIFFICULTIES, googleSearchUrl, subjectLabel, timeAgo } from "@/lib/constants";
+import { googleSearchUrl, subjectLabel, timeAgo } from "@/lib/constants";
 import { useReactions, useToggleReaction } from "@/hooks/use-reactions";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "./common";
 import { OfficialBadge } from "./official-badge";
 import { CardSolutions } from "./card-solutions";
+import { DifficultyStars } from "./difficulty-stars";
 
 export async function copyQuestionLink(id: string) {
   const url = `${window.location.origin}/soru/${id}`;
@@ -92,7 +93,7 @@ export function QuestionCard({
           {q.is_official ? <OfficialBadge /> : null}
           <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">{q.exam_type}</span>
           <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
-          {q.difficulty ? <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{DIFFICULTIES.find((d) => d.key === q.difficulty)?.label ?? q.difficulty}</span> : null}
+          <DifficultyStars value={q.difficulty} />
           {q.topic ? <span className="truncate rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{q.topic.name}</span> : null}
           {q.solution_count > 0 ? (
             <span className="inline-flex items-center gap-1 text-sky">

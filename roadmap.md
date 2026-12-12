@@ -1,5 +1,7 @@
 # Current tasks
 
+- [x] Add clickable five-star difficulty to create/edit, cards, details and Keşfet; legacy levels preserved, 19 focused tests pass, desktop/mobile selection and existing-question display verified without changing records.
+
 - [x] Add Maarif as a third exam type for sharing, filters and badges; home, share form and Keşfet verified in the browser. No Maarif topics seeded yet.
 
 - [x] Question assistant: private per-question AI chat that explains step by step; live reply, follow-up, reload restore, mobile and clear verified in the browser as the owner.

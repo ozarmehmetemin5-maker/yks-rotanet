@@ -44,7 +44,7 @@ use the editor.
 - Route paths and URL search keys are Turkish (`/kesfet`, `/paylas`, `/arsiv`, `sinav`, `ders`). Why: links are user-facing.
 - Every embedded relation in a select names its foreign key (`profiles!questions_user_id_fkey`). Why: likes, bookmarks, notifications and reports also link questions/comments to profiles, so an unhinted embed fails as ambiguous.
 - JSON restore uses a validated versioned schema and additive RLS-protected writes, merging collection names and ignoring duplicate links. Why: repeat imports must preserve existing data and never recreate other users' questions.
-- Difficulty is nullable and shared across create/edit, reads, filters and archive exports. Why: existing questions and old version-one backups remain compatible.
+- Difficulty is nullable with five levels in DIFFICULTIES, rendered through DifficultyPicker/DifficultyStars across create/edit, filters, cards and details; legacy easy/medium/hard map to 1/3/5 stars. Why: shared mapping keeps existing questions and archive exports compatible.
 - Official status is assigned on insert and protected on update by database triggers; admin approval uses the role-checked admin_set_official RPC. Why: badges must not be forgeable by clients.
 - Critical UI mutations use useConfirmation with a captured action and an explicit cancel choice. Why: initial clicks and repeated pending clicks must not perform destructive or status-changing work.
 - Solutions start collapsed and are fetched only when shown on cards and details. Why: users must choose before seeing solution steps, and unopened cards must not generate extra solution reads.

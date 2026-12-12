@@ -71,6 +71,13 @@
       "when": 1797072039584,
       "tag": "0009_allow_maarif_exam_type",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797072989871,
+      "tag": "0010_five_star_question_difficulty",
+      "breakpoints": true
     }
   ]
 }

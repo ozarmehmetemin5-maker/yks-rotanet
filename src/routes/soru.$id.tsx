@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/common";
 import { useConfirmation } from "@/components/confirmation";
 import { OfficialBadge } from "@/components/official-badge";
+import { DifficultyStars } from "@/components/difficulty-stars";
 import { ExportButton } from "@/components/export-button";
 import { MathText } from "@/components/math-text";
 import { copyQuestionLink } from "@/components/question-card";
@@ -571,6 +572,7 @@ function QuestionPage() {
         {q.is_official ? <OfficialBadge /> : null}
         <span className="rounded-full bg-primary px-2.5 py-1 font-semibold text-primary-foreground">{q.exam_type}</span>
         <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
+        <DifficultyStars value={q.difficulty} />
         {q.topic ? <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{q.topic.name}</span> : null}
         {q.status === "draft" ? <span className="rounded-full bg-muted px-2.5 py-1 font-semibold">Taslak · yalnızca sen görürsün</span> : null}
       </div>

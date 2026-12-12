@@ -49,9 +49,11 @@ export function googleSearchUrl(title: string, description?: string | null): str
 }
 
 export const DIFFICULTIES = [
-  { key: "easy", label: "Kolay" },
-  { key: "medium", label: "Orta" },
-  { key: "hard", label: "Zor" },
+  { key: "easy", label: "Kolay", stars: 1 },
+  { key: "slightly_easy", label: "Kolay–Orta", stars: 2 },
+  { key: "medium", label: "Orta", stars: 3 },
+  { key: "slightly_hard", label: "Orta–Zor", stars: 4 },
+  { key: "hard", label: "Zor", stars: 5 },
 ] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number]["key"];
 export function isDifficulty(value: unknown): value is Difficulty {

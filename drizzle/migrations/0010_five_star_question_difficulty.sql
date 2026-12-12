@@ -1,0 +1,2 @@
+ALTER TABLE public.questions DROP CONSTRAINT questions_difficulty_valid;
+ALTER TABLE public.questions ADD CONSTRAINT questions_difficulty_valid CHECK (difficulty IS NULL OR difficulty IN ('easy','slightly_easy','medium','slightly_hard','hard'));

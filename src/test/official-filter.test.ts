@@ -11,6 +11,10 @@ beforeEach(() => {
   query.range.mockResolvedValue({ data: [], error: null, count: 0 }); mocks.from.mockReturnValue(query);
 });
 describe("official-only question filter", () => {
+  it.each(["easy", "slightly_easy", "medium", "slightly_hard", "hard"])("filters exactly the selected star level: %s", async (difficulty) => {
+    await fetchQuestions({ difficulty });
+    expect(mocks.eq).toHaveBeenCalledWith("difficulty", difficulty);
+  });
   it("combines official filtering with existing exam, subject, topic and difficulty filters", async () => {
     await fetchQuestions({ officialOnly: true, exam: "TYT", subject: "matematik", topicId: "topic", difficulty: "medium" });
     for (const pair of [["is_official", true], ["exam_type", "TYT"], ["subject", "matematik"], ["topic_id", "topic"], ["difficulty", "medium"]]) expect(mocks.eq).toHaveBeenCalledWith(...pair);

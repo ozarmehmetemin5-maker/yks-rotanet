@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { SearchX } from "lucide-react";
 import { fetchQuestions, fetchTopics, PAGE_SIZE, type SortKey } from "@/lib/data";
-import { DIFFICULTIES, isDifficulty, type Difficulty, EXAMS, isExam, isSubject, SUBJECTS, type Exam, type SubjectKey } from "@/lib/constants";
+import { isDifficulty, type Difficulty, EXAMS, isExam, isSubject, SUBJECTS, type Exam, type SubjectKey } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState, ErrorState, LoadingState, Pager } from "@/components/common";
 import { QuestionGrid } from "@/components/question-card";
+import { DifficultyPicker } from "@/components/difficulty-stars";
 
 type Search = {
   q?: string;
@@ -163,11 +164,7 @@ function ExplorePage() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="f-difficulty">Zorluk derecesi</Label>
-            <select id="f-difficulty" className={selectClass} value={search.zorluk ?? ""} onChange={(e) => set({ zorluk: e.target.value })}>
-              <option value="">Tüm zorluklar</option>
-              {DIFFICULTIES.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
-            </select>
+            <DifficultyPicker label="Zorluk derecesi" value={search.zorluk ?? ""} onChange={(value) => set({ zorluk: value })} emptyLabel="Tüm zorluklar" />
           </div>
           <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
             <input type="checkbox" className="size-4 accent-primary" checked={search.resmi ?? false} onChange={(e) => set({ resmi: e.target.checked })} />

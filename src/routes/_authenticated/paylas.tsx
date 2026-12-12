@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchQuestion, fetchTopics } from "@/lib/data";
-import { DIFFICULTIES, isDifficulty, type Difficulty, EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
+import { isDifficulty, type Difficulty, EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
 import { MAX_IMAGES_PER_QUESTION } from "@/lib/image-rules";
 import { removeImages, uploadImage } from "@/lib/storage";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useConfirmation } from "@/components/confirmation";
 import { ErrorState, LoadingState } from "@/components/common";
 import { ImagePicker, type PickedImage } from "@/components/image-picker";
+import { DifficultyPicker } from "@/components/difficulty-stars";
 import { filledSteps, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
 
 export const Route = createFileRoute("/_authenticated/paylas")({
@@ -207,11 +208,7 @@ function SharePage() {
             </div>
           </div>
           <div className="max-w-sm space-y-1.5">
-            <Label htmlFor="q-difficulty">Zorluk derecesi (isteğe bağlı)</Label>
-            <select id="q-difficulty" className={selectClass} value={difficulty} onChange={(e) => setDifficulty(isDifficulty(e.target.value) ? e.target.value : "")}>
-              <option value="">Belirtilmedi</option>
-              {DIFFICULTIES.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
-            </select>
+            <DifficultyPicker label="Zorluk derecesi (isteğe bağlı)" value={difficulty} onChange={setDifficulty} disabled={busy} />
           </div>
         </section>
 
