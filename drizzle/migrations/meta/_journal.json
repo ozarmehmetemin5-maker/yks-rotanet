@@ -50,6 +50,13 @@
       "when": 1797068444850,
       "tag": "0006_restrict_profile_reads_to_owner_and_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797069004806,
+      "tag": "0007_bind_visible_images_to_storage_owner",
+      "breakpoints": true
     }
   ]
 }

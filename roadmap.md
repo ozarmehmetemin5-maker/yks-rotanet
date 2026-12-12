@@ -1,5 +1,7 @@
 # Current tasks
 
+- [x] Verify actual storage uploader binding for shared image reads and close only the selected storage finding; 5 focused tests pass (including a live published-image download), 5 session-dependent tests skipped. Generic scanner still flags intentional public sharing; selected finding closed after checking the live ownership rule.
+
 - [x] Restrict role lookups to the caller without changing administrative checks.
 - [x] Replace shareable storage tokens with permission-checked local images; 22 tests and browser image checks pass.
 - [x] Apply owner/admin-only profile reads; 3 privacy tests pass, including anonymous live access.
