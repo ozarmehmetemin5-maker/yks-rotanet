@@ -9,3 +9,5 @@
 - [x] Critical confirmations: deletion, bulk archive operations and status/administrative changes.
 - [x] Hidden-by-default solution toggles on cards and details.
 - [x] Verify all three changes and existing difficulty/topics/archive/admin flows; only temporary test records removed.
+
+- [x] Apply Modern & Ferah visual refresh; desktop, mobile and dark-theme browser checks pass without changes to data flows.

@@ -132,11 +132,11 @@ function HomePage() {
 
   return (
     <div>
-      <section className="bg-hero overflow-hidden rounded-3xl px-5 py-8 text-primary-foreground shadow-card sm:px-10 sm:py-12 dark:text-foreground">
-        <p className="text-sm font-semibold uppercase tracking-widest opacity-80">YKS soru paylaşım topluluğu</p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Takıldığın soruyu paylaş, çözümünü birlikte bulalım.</h1>
-        <p className="mt-3 max-w-xl text-sm opacity-90 sm:text-base">TYT ve AYT sorularının fotoğrafını yükle, çözüm ekle, beğendiklerini kendi arşivine kaydet.</p>
-        <form onSubmit={onSearch} role="search" className="mt-6 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2">
+      <section className="campus-hero bg-hero overflow-hidden rounded-3xl border border-border px-6 py-10 text-foreground sm:px-12 sm:py-16">
+        <p className="inline-flex rounded-full border border-primary/15 bg-card/70 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">YKS soru paylaşım topluluğu</p>
+        <h1 className="mt-5 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Takıldığın soruyu paylaş, çözümünü birlikte bulalım.</h1>
+        <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">TYT ve AYT sorularının fotoğrafını yükle, çözüm ekle, beğendiklerini kendi arşivine kaydet.</p>
+        <form onSubmit={onSearch} role="search" className="mt-8 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Soru başlığı ara…" aria-label="Soru başlığı ara" className="h-11 rounded-full border-transparent bg-background pl-9 text-foreground" />
@@ -145,7 +145,7 @@ function HomePage() {
             Ara
           </Button>
         </form>
-        <Button asChild variant="secondary" className="mt-4 rounded-full">
+        <Button asChild className="mt-4 rounded-full px-5">
           <Link to="/paylas">
             <Plus className="size-4" /> Soru paylaş
           </Link>
@@ -162,7 +162,7 @@ function HomePage() {
                 to="/"
                 search={active ? {} : { sinav: exam }}
                 aria-pressed={active}
-                className={`rounded-2xl border p-5 transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50"}`}
+                className={`rounded-2xl border p-5 shadow-card transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50"}`}
               >
                 <span className="block text-2xl font-extrabold tracking-tight">{exam}</span>
                 <span className={`mt-1 block text-sm ${active ? "opacity-90" : "text-muted-foreground"}`}>{exam === "TYT" ? "Temel Yeterlilik Testi" : "Alan Yeterlilik Testleri"}</span>
@@ -182,7 +182,7 @@ function HomePage() {
                 key={s.key}
                 to="/kesfet"
                 search={{ ders: s.key, ...(sinav ? { sinav } : {}) }}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 transition-colors hover:border-primary/50 hover:bg-accent"
+                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-card transition-colors hover:border-primary/50 hover:bg-accent"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
                   <Icon className="size-5" />

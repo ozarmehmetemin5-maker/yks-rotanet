@@ -46,8 +46,8 @@ export function QuestionCard({
   };
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-shadow hover:shadow-lg motion-reduce:transition-none">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3">
         {q.author ? (
           <Link to="/u/$username" params={{ username: q.author.username }} className="flex min-w-0 items-center gap-2">
             <UserAvatar src={q.author.avatarSrc} name={name} className="size-8 text-xs" />
@@ -87,7 +87,7 @@ export function QuestionCard({
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-2.5">
+      <div className="flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-3">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {q.is_official ? <OfficialBadge /> : null}
           <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">{q.exam_type}</span>

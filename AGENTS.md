@@ -48,3 +48,5 @@ use the editor.
 - Critical UI mutations use useConfirmation with a captured action and an explicit cancel choice. Why: initial clicks and repeated pending clicks must not perform destructive or status-changing work.
 - Solutions start collapsed and are fetched only when shown on cards and details. Why: users must choose before seeing solution steps, and unopened cards must not generate extra solution reads.
 - Profile SELECT access is limited to the owner and administrators in database policies; never restore public profile reads. Why: the owner explicitly requires private profiles.
+
+- Visual styling stays in shared semantic tokens and presentation classes; do not alter data flows for a redesign. Why: keep the existing security and interaction rules intact.

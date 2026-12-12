@@ -77,16 +77,16 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.985 0.006 240);
+  --radius: 1rem;
+  --background: oklch(0.98 0.007 250);
   --foreground: oklch(0.22 0.06 262);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.06 262);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.06 262);
-  --primary: oklch(0.32 0.11 262);
+  --primary: oklch(0.46 0.14 258);
   --primary-foreground: oklch(0.985 0.006 240);
-  --secondary: oklch(0.94 0.035 235);
+  --secondary: oklch(0.955 0.025 245);
   --secondary-foreground: oklch(0.28 0.1 262);
   --muted: oklch(0.96 0.012 240);
   --muted-foreground: oklch(0.5 0.045 258);
@@ -94,13 +94,13 @@
   --accent-foreground: oklch(0.28 0.1 262);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0.006 240);
-  --border: oklch(0.91 0.02 245);
+  --border: oklch(0.93 0.012 250);
   --input: oklch(0.91 0.02 245);
   --ring: oklch(0.62 0.13 245);
   --sky: oklch(0.72 0.13 240);
   --like: oklch(0.62 0.22 18);
-  --gradient-hero: linear-gradient(135deg, oklch(0.3 0.11 262), oklch(0.42 0.14 250) 60%, oklch(0.62 0.13 238));
-  --shadow-card: 0 8px 28px -14px color-mix(in oklab, var(--primary) 35%, transparent);
+  --gradient-hero: radial-gradient(ellipse at 100% 0%, oklch(0.89 0.065 225), transparent 65%), linear-gradient(120deg, oklch(0.96 0.024 255), oklch(0.98 0.014 230));
+  --shadow-card: 0 8px 30px -18px color-mix(in oklab, var(--foreground) 18%, transparent);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -170,4 +170,21 @@
 
 @utility bg-hero {
   background-image: var(--gradient-hero);
+}
+
+@utility campus-hero {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 28rem;
+    height: 28rem;
+    right: -10rem;
+    top: -11rem;
+    border: 1px solid color-mix(in oklab, var(--primary) 14%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3rem color-mix(in oklab, var(--primary) 3%, transparent), 0 0 0 6rem color-mix(in oklab, var(--primary) 2%, transparent);
+  }
 }
