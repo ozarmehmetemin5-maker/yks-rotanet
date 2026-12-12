@@ -33,7 +33,7 @@ use the editor.
 
 - Data access: pages read and write through the browser Supabase client under RLS; there are no server functions. Why: every permission is enforced by database policies, so no service-role code is needed.
 - Reads go through `src/lib/data.ts`, which also signs image paths. Why: the image bucket is private (workspace blocks public buckets), so raw paths never render.
-- Image paths are `<userId>/<folder>/<uuid>.<ext>`; a file is readable only while a `question_images`, `solution_steps` or `profiles.avatar_url` row points at it. Why: storage policies key on the first folder and on those rows.
+- Image paths are `<userId>/<folder>/<uuid>.<ext>`; shared reads require a visible question/solution or profile reference whose owner matches the first folder; owners retain read-own-folder access. Why: a foreign reference must never publish another user's private file.
 - Counters (`like_count`, `follower_count`, …) and notifications are written only by database triggers; clients have no column grant for them. Why: prevents forged counts.
 - Admin checks use `has_role()` in policies and the `admin_*` RPCs; the UI role check is cosmetic. Why: roles must not be client-trusted.
 - Query keys start with `questions`, `question`, `archive`, `reactions`, `profile(s)`, `notifications`, `topics`, `admin`. Why: mutations invalidate by these prefixes.
