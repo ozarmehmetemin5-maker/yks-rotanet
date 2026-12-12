@@ -32,10 +32,11 @@ use the editor.
 ## Project rules
 
 - Data access: pages read and write through the browser Supabase client under RLS; there are no server functions. Why: every permission is enforced by database policies, so no service-role code is needed.
-- Reads go through `src/lib/data.ts`, which also signs image paths. Why: the image bucket is private (workspace blocks public buckets), so raw paths never render.
+- Reads go through `src/lib/data.ts`; storage images are downloaded under current RLS and rendered as browser-local object URLs, never signed bearer links. Why: withdrawn content must not retain shareable access tokens.
 - Image paths are `<userId>/<folder>/<uuid>.<ext>`; shared reads require a visible question/solution or profile reference whose owner matches the first folder; owners retain read-own-folder access. Why: a foreign reference must never publish another user's private file.
 - Counters (`like_count`, `follower_count`, …) and notifications are written only by database triggers; clients have no column grant for them. Why: prevents forged counts.
 - Admin checks use `has_role()` in policies and the `admin_*` RPCs; the UI role check is cosmetic. Why: roles must not be client-trusted.
+- `has_role()` binds client requests to auth.uid(); only trusted service calls can query another user. Why: role checks must not disclose other accounts' privileges.
 - Query keys start with `questions`, `question`, `archive`, `reactions`, `profile(s)`, `notifications`, `topics`, `admin`. Why: mutations invalidate by these prefixes.
 - Exports (`src/lib/export.ts`) are built in the browser and handed over with `ExportButton` (prepare, then tap to download). Why: phones only allow downloads straight from a tap.
 - The archive JSON carries `format` and `version`. Why: a future import must recognise old backups.

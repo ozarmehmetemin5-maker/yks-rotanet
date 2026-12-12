@@ -2,9 +2,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { imageExtension, validateImage } from "./image-rules";
 
 export const BUCKET = "soru-gorselleri";
-const SIGN_SECONDS = 60 * 60 * 6;
+const imageUrls = new Set<string>();
+let cleanupRegistered = false;
 
-/** Signs storage paths in one request. Absolute URLs (e.g. Google avatars) pass through. */
+/** Downloads under current RLS; local URLs cannot grant another visitor access. */
 export async function signPaths(paths: Array<string | null | undefined>): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   const toSign: string[] = [];
@@ -14,10 +15,22 @@ export async function signPaths(paths: Array<string | null | undefined>): Promis
     else if (!toSign.includes(p)) toSign.push(p);
   }
   if (toSign.length === 0) return out;
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(toSign, SIGN_SECONDS);
-  if (error) return out;
-  for (const row of data) {
-    if (row.path && row.signedUrl) out.set(row.path, row.signedUrl);
+  // Bound concurrent downloads, and never reuse bytes across permission checks.
+  for (let offset = 0; offset < toSign.length; offset += 4) {
+    await Promise.all(toSign.slice(offset, offset + 4).map(async (path) => {
+      const { data, error } = await supabase.storage.from(BUCKET).download(path);
+      if (error || !data) return;
+      const url = URL.createObjectURL(data);
+      imageUrls.add(url);
+      out.set(path, url);
+    }));
+  }
+  if (!cleanupRegistered && typeof window !== "undefined") {
+    cleanupRegistered = true;
+    window.addEventListener("pagehide", () => {
+      for (const url of imageUrls) URL.revokeObjectURL(url);
+      imageUrls.clear();
+    });
   }
   return out;
 }

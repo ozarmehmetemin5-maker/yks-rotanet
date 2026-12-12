@@ -36,6 +36,13 @@
       "when": 1797067482793,
       "tag": "0004_bind_shared_image_reads_to_reference_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797068123180,
+      "tag": "0005_restrict_role_checks_to_current_user",
+      "breakpoints": true
     }
   ]
 }
