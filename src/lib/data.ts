@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { signPaths } from "./storage";
 import type { AssistantMessage } from "./assistant";
 import { parseMarks, type TrackKey, type Trial } from "./trials";
+import type { ArenaRow, FocusSession, StudySession } from "./study";
 
 export type Author = {
   id: string;
@@ -195,9 +196,12 @@ export type ProfileItem = Author & {
   follower_count: number;
   following_count: number;
   created_at: string;
+  package: string | null;
+  daily_goal_minutes: number;
+  weekly_goal_minutes: number;
 };
 
-const P_SELECT = "id,username,display_name,avatar_url,bio,is_blocked,follower_count,following_count,created_at";
+const P_SELECT = "id,username,display_name,avatar_url,bio,is_blocked,follower_count,following_count,created_at,package,daily_goal_minutes,weekly_goal_minutes";
 
 async function hydrateProfiles(rows: Array<Omit<ProfileItem, "avatarSrc">>): Promise<ProfileItem[]> {
   const urls = await signPaths(rows.map((r) => r.avatar_url));
@@ -298,4 +302,67 @@ export async function fetchCoachCode(userId: string): Promise<string | null> {
   const { data, error } = await supabase.from("coach_codes").select("code").eq("coach_id", userId).maybeSingle();
   if (error) throw new Error(error.message);
   return data?.code ?? null;
+}
+
+export async function fetchRoles(userId: string): Promise<string[]> {
+  const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  return data.map((r) => r.role);
+}
+
+const STUDY = "id,study_date,minutes,source,note,focus_session_id,created_at";
+/** A student's study minutes; the database also lets their linked coach read them. */
+export async function fetchStudySessions(userId: string): Promise<StudySession[]> {
+  const { data, error } = await supabase.from("study_sessions").select(STUDY).eq("user_id", userId).order("study_date", { ascending: false }).order("created_at", { ascending: false }).limit(1000);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function fetchFocusSessions(userId: string): Promise<FocusSession[]> {
+  const { data, error } = await supabase.from("focus_sessions").select("id,mode,target_minutes,started_at,ended_at,elapsed_seconds,focused_seconds,distraction_count,events").eq("user_id", userId).order("started_at", { ascending: false }).limit(200);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function fetchLeaderboard(): Promise<ArenaRow[]> {
+  const { data, error } = await supabase.rpc("arena_leaderboard");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function fetchArenaSeat(userId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("arena_participants").select("user_id").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return !!data;
+}
+
+export async function fetchSolvedCount(userId: string): Promise<number> {
+  const { count, error } = await supabase.from("solutions").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
+export type ChatMessage = { id: string; user_id: string; author_name: string; parent_id: string | null; exam_type: string; subject: string; topic: string; content: string; created_at: string };
+export type ChatThread = ChatMessage & { replies: ChatMessage[] };
+const CHAT = "id,user_id,author_name,parent_id,exam_type,subject,topic,content,created_at";
+
+/** Newest threads first, each with its replies oldest first. */
+export async function fetchChat(filters: { exam?: string; subject?: string }): Promise<ChatThread[]> {
+  let query = supabase.from("discussion_messages").select(CHAT).is("parent_id", null).order("created_at", { ascending: false }).limit(60);
+  if (filters.exam) query = query.eq("exam_type", filters.exam);
+  if (filters.subject) query = query.eq("subject", filters.subject);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  if (!data.length) return [];
+  const replies = await supabase.from("discussion_messages").select(CHAT).in("parent_id", data.map((m) => m.id)).order("created_at", { ascending: true }).limit(1000);
+  if (replies.error) throw new Error(replies.error.message);
+  return data.map((m) => ({ ...m, replies: replies.data.filter((r) => r.parent_id === m.id) }));
+}
+
+export type CoachNote = { id: string; coach_id: string; student_id: string; content: string; created_at: string };
+/** Notes the signed-in user wrote as coach or received as student. */
+export async function fetchCoachNotes(studentId: string): Promise<CoachNote[]> {
+  const { data, error } = await supabase.from("coach_notes").select("id,coach_id,student_id,content,created_at").eq("student_id", studentId).order("created_at", { ascending: false }).limit(100);
+  if (error) throw new Error(error.message);
+  return data;
 }

@@ -3,13 +3,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchProfileById, type ProfileItem } from "@/lib/data";
+import { fetchProfileById, fetchRoles, type ProfileItem } from "@/lib/data";
+import { shouldDropSession } from "@/lib/remember";
 
 type AuthValue = {
   user: User | null;
   loading: boolean;
   profile: ProfileItem | null;
   isAdmin: boolean;
+  /** Administrator or a coach the administrator authorised; cosmetic, the database decides. */
+  isCoach: boolean;
   signOut: () => Promise<void>;
 };
 
@@ -23,6 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    // "Beni Hatırla" was left unticked and the browser was reopened: close that session on this device.
+    if (shouldDropSession()) void supabase.auth.signOut({ scope: "local" });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setUser((prev) => (prev?.id === session?.user.id ? prev : (session?.user ?? null)));
       setLoading(false);
@@ -42,22 +47,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: () => fetchProfileById(userId ?? ""),
     enabled: !!userId,
   });
-  const adminQuery = useQuery({
-    queryKey: ["is-admin", userId],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId ?? "").eq("role", "admin");
-      if (error) throw new Error(error.message);
-      return data.length > 0;
-    },
-    enabled: !!userId,
-  });
+  const rolesQuery = useQuery({ queryKey: ["roles", userId], queryFn: () => fetchRoles(userId ?? ""), enabled: !!userId });
+  const roles = rolesQuery.data;
 
   const value = useMemo<AuthValue>(
     () => ({
       user,
       loading,
       profile: user ? (profileQuery.data ?? null) : null,
-      isAdmin: user ? adminQuery.data === true : false,
+      isAdmin: !!user && !!roles?.includes("admin"),
+      isCoach: !!user && !!roles && (roles.includes("admin") || roles.includes("coach")),
       signOut: async () => {
         await queryClient.cancelQueries();
         queryClient.clear();
@@ -65,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await navigate({ to: "/auth", replace: true });
       },
     }),
-    [user, loading, profileQuery.data, adminQuery.data, queryClient, navigate],
+    [user, loading, profileQuery.data, roles, queryClient, navigate],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

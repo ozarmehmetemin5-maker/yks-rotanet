@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/use-auth";
+import { saveRememberChoice } from "@/lib/remember";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,11 +53,13 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<null | "dogrulama" | "sifre">(null);
 
   const onGoogle = async () => {
     setBusy(true);
+    saveRememberChoice(remember);
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if ("error" in result && result.error) {
       setBusy(false);
@@ -78,6 +81,7 @@ function AuthPage() {
           toast.error(error.message.includes("confirmed") ? "Önce e-postandaki doğrulama bağlantısına tıklamalısın." : "E-posta veya şifre hatalı.");
           return;
         }
+        saveRememberChoice(remember);
         await navigate({ to: "/" });
       } else if (mode === "kayit") {
         const uname = username.trim().toLowerCase();
@@ -159,7 +163,7 @@ function AuthPage() {
         <Logo className="size-12" />
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{mode === "giris" ? "Tekrar hoş geldin" : mode === "kayit" ? "SoruKampüs'e katıl" : "Şifreni yenile"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {mode === "sifre" ? "E-postanı yaz, sana yenileme bağlantısı gönderelim." : "Soru paylaş, çözüm ekle, arşivini oluştur."}
+          {mode === "sifre" ? "E-postanı yaz, sana yenileme bağlantısı gönderelim." : "Çöz, paylaş, öğren, geliş."}
         </p>
       </div>
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
@@ -202,6 +206,13 @@ function AuthPage() {
                 required
               />
             </div>
+          ) : null}
+          {mode === "giris" ? (
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 rounded border-input accent-primary" />
+              <span>Beni Hatırla</span>
+              <span className="text-xs text-muted-foreground">(işaretlemezsen tarayıcı kapanınca çıkış yapılır)</span>
+            </label>
           ) : null}
           <Button type="submit" className="w-full" disabled={busy}>
             {mode === "giris" ? "Giriş yap" : mode === "kayit" ? "Kayıt ol" : "Bağlantı gönder"}

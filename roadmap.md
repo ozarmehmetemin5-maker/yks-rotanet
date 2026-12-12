@@ -29,3 +29,16 @@
 - [x] Koç & Öğrenci deneme takibi (/deneme): tablo, analiz, AI taktik
 - [x] Deneme takibi: ayrı Koç paneli, koç koduyla öğrenci bağlama, koç tüm öğrencilerini görür
 - [x] Deneme takibi: TYT Genel ve AYT Genel deneme alanları
+
+## Premium platform expansion
+- [ ] Database: packages, goals, 20 trials, study/focus sessions, arena (max 50), chat, coach role and notes
+- [ ] Premium theme, desktop sidebar, phone bottom menu
+- [ ] Package welcome screen, Beni Hatırla, profile settings
+- [ ] Home dashboard
+- [ ] Çalışma Arenası
+- [ ] Odak Modu
+- [ ] Kampüs Sohbeti (live, replies, report, admin removal)
+- [ ] Koç Paneli (authorised only), admin coach management, coach notes
+- [ ] Öğrenci Takip: TYT/AYT tabs, charts, goals
+- [ ] AI analysis prompt, JSON backup/restore of new data
+- [ ] Tests and browser checks

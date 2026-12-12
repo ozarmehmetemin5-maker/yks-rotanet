@@ -3,7 +3,7 @@ import type { Exam, SubjectKey } from "./constants";
 
 /** Pure rules for the trial exam tracker (Deneme Takibi); screens live in components/trial-panels.tsx. */
 
-export const TRIAL_COUNT = 15;
+export const TRIAL_COUNT = 20;
 /** Row used for mistakes that are not tied to a topic, and for sections without a topic list. */
 export const GENERAL_TOPIC = "Genel";
 

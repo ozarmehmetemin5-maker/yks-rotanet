@@ -1,29 +1,30 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { LineChart as LineChartIcon } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { fetchCoachCode, fetchCoachLinks, fetchTopics, fetchTrials } from "@/lib/data";
+import { fetchCoachLinks, fetchStudySessions, fetchTopics, fetchTrials } from "@/lib/data";
+import { istanbulDate } from "@/lib/study";
 import { isTrack, trackOf, TRACKS, TRIAL_COUNT, type TrackKey, type TrialTrack } from "@/lib/trials";
+import { PageHeader } from "@/components/charts";
 import { ErrorState, LoadingState } from "@/components/common";
-import { CoachRoster, Distribution, MyCoaches, SummaryCards, TacticBoxes, TopTopics, TrialEntry, TrialTable } from "@/components/trial-panels";
+import { CoachNotes, NetChart, StudyOverview } from "@/components/coach-panels";
+import { Distribution, MyCoaches, SummaryCards, TacticBoxes, TopTopics, TrialEntry, TrialTable } from "@/components/trial-panels";
 
-type Search = { panel?: "koc"; alan?: TrackKey; deneme?: number; ogrenci?: string };
+type Search = { alan?: TrackKey; deneme?: number };
 
 export const Route = createFileRoute("/_authenticated/deneme")({
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
-    if (s["panel"] === "koc") out.panel = "koc";
     if (isTrack(s["alan"])) out.alan = s["alan"];
     const no = Number(s["deneme"]);
     if (Number.isInteger(no) && no >= 1 && no <= TRIAL_COUNT) out.deneme = no;
-    const student = s["ogrenci"];
-    if (typeof student === "string" && /^[0-9a-f-]{36}$/i.test(student)) out.ogrenci = student;
     return out;
   },
   head: () => ({
     meta: [
-      { title: "Deneme Takibi – Koç ve öğrenci paneli | SoruKampüs" },
-      { name: "description", content: "15 denemelik tabloda netini, süreni ve konu hatalarını takip et; koçunla paylaş ve AI taktik analizi al." },
-      { property: "og:title", content: "Deneme Takibi – SoruKampüs" },
+      { title: "Öğrenci Takip – Deneme ve çalışma analizi | SoruKampüs" },
+      { name: "description", content: "20 denemelik tabloda netini, süreni ve konu hatalarını takip et; koçunla paylaş ve AI taktik analizi al." },
+      { property: "og:title", content: "Öğrenci Takip – SoruKampüs" },
       { property: "og:description", content: "Deneme netlerini, süreni ve konu hatalarını takip et; koçunla paylaş." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -34,48 +35,44 @@ export const Route = createFileRoute("/_authenticated/deneme")({
 });
 
 const TAB = "rounded-2xl border px-3 py-2.5 text-center text-sm font-semibold transition-colors";
-const tab = (active: boolean) => `${TAB} ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50"}`;
+const tab = (active: boolean) => `${TAB} ${active ? "border-primary bg-primary text-primary-foreground shadow-glow" : "border-border bg-card hover:border-primary/50"}`;
+const EXAM_TABS = ["TYT", "AYT"] as const;
 
-function TrackTabs({ track, search }: { track: TrialTrack; search: Search }) {
+/** TYT / AYT first, then the areas of the chosen exam. */
+function TrackTabs({ track }: { track: TrialTrack }) {
   return (
-    <nav aria-label="Deneme alanı" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-      {TRACKS.map((t) => (
-        <Link key={t.key} to="/deneme" search={{ ...(search.panel ? { panel: search.panel } : {}), ...(search.ogrenci ? { ogrenci: search.ogrenci } : {}), alan: t.key }} aria-current={t.key === track.key ? "page" : undefined} className={tab(t.key === track.key)}>
-          {t.label}
-        </Link>
-      ))}
-    </nav>
+    <div className="space-y-2">
+      <nav aria-label="Sınav" className="grid max-w-xs grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+        {EXAM_TABS.map((exam) => {
+          const first = TRACKS.find((t) => t.exam === exam);
+          return first ? (
+            <Link key={exam} to="/deneme" search={{ alan: first.key }} resetScroll={false} aria-current={track.exam === exam ? "page" : undefined} className={`rounded-xl py-2 text-center text-sm font-bold transition-colors ${track.exam === exam ? "bg-card text-primary shadow-card" : "text-muted-foreground hover:text-foreground"}`}>{exam}</Link>
+          ) : null;
+        })}
+      </nav>
+      <nav aria-label="Deneme alanı" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {TRACKS.filter((t) => t.exam === track.exam).map((t) => (
+          <Link key={t.key} to="/deneme" search={{ alan: t.key }} resetScroll={false} aria-current={t.key === track.key ? "page" : undefined} className={tab(t.key === track.key)}>{t.label}</Link>
+        ))}
+      </nav>
+    </div>
   );
 }
 
 function TrialsPage() {
   const search = Route.useSearch();
-  const { user } = useAuth();
-  const coach = search.panel === "koc";
-  if (!user) return <LoadingState />;
-  return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Deneme Takibi</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{coach ? "Öğrencilerinin deneme tablosunu, hata dağılımını ve süresini incele." : "15 denemeni gir; netini, süreni ve en çok hata yaptığın konuları takip et."}</p>
-      </div>
-      <nav aria-label="Panel" className="grid max-w-sm grid-cols-2 gap-2">
-        <Link to="/deneme" search={search.alan ? { alan: search.alan } : {}} aria-current={coach ? undefined : "page"} className={tab(!coach)}>Öğrenci paneli</Link>
-        <Link to="/deneme" search={{ panel: "koc", ...(search.alan ? { alan: search.alan } : {}) }} aria-current={coach ? "page" : undefined} className={tab(coach)}>Koç paneli</Link>
-      </nav>
-      {coach ? <CoachPanel userId={user.id} search={search} /> : <StudentPanel userId={user.id} search={search} />}
-    </div>
-  );
-}
-
-function StudentPanel({ userId, search }: { userId: string; search: Search }) {
+  const { user, profile } = useAuth();
   const navigate = Route.useNavigate();
+  const userId = user?.id ?? "";
   const track = trackOf(search.alan ?? "ayt-fen");
-  const trials = useQuery({ queryKey: ["trials", userId, track.key], queryFn: () => fetchTrials(userId, track.key) });
+  const trials = useQuery({ queryKey: ["trials", userId, track.key], queryFn: () => fetchTrials(userId, track.key), enabled: !!userId });
   const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
-  const links = useQuery({ queryKey: ["coach", "links", userId], queryFn: fetchCoachLinks });
-  if (trials.isPending) return <><TrackTabs track={track} search={search} /><LoadingState /></>;
-  if (trials.isError) return <ErrorState message={trials.error.message} onRetry={() => void trials.refetch()} />;
+  const links = useQuery({ queryKey: ["coach", "links", userId], queryFn: fetchCoachLinks, enabled: !!userId });
+  const study = useQuery({ queryKey: ["study", userId], queryFn: () => fetchStudySessions(userId), enabled: !!userId });
+  if (!user) return <LoadingState />;
+  const header = <PageHeader icon={LineChartIcon} title="Öğrenci Takip" subtitle={`${TRIAL_COUNT} denemeni gir; netini, süreni ve eksik konularını tek ekranda gör.`} />;
+  if (trials.isPending) return <div className="space-y-4">{header}<TrackTabs track={track} /><LoadingState /></div>;
+  if (trials.isError) return <div className="space-y-4">{header}<ErrorState message={trials.error.message} onRetry={() => void trials.refetch()} /></div>;
   const list = trials.data;
   const filled = new Set(list.map((t) => t.position));
   // Opens the first empty slot unless the student picked one.
@@ -83,58 +80,28 @@ function StudentPanel({ userId, search }: { userId: string; search: Search }) {
   const position = search.deneme ?? firstEmpty;
   const current = list.find((t) => t.position === position);
   const pick = (no: number) => void navigate({ to: ".", search: (prev) => ({ ...prev, deneme: no }), resetScroll: false });
+  const myLinks = (links.data ?? []).filter((l) => l.student_id === userId);
   return (
-    <>
-      <TrackTabs track={track} search={search} />
+    <div className="space-y-4">
+      {header}
+      <TrackTabs track={track} />
       <SummaryCards track={track} trials={list} />
+      <NetChart track={track} trials={list} />
       <nav aria-label="Deneme seç" className="flex flex-wrap gap-1.5">
         {Array.from({ length: TRIAL_COUNT }, (_, i) => i + 1).map((no) => (
-          <button key={no} type="button" aria-pressed={no === position} aria-label={`${no}. deneme${filled.has(no) ? " (girildi)" : ""}`} onClick={() => pick(no)} className={`relative size-10 rounded-xl border text-sm font-bold tabular-nums transition-colors ${no === position ? "border-primary bg-primary text-primary-foreground" : filled.has(no) ? "border-primary/40 bg-accent" : "border-border bg-card hover:border-primary/50"}`}>
+          <button key={no} type="button" aria-pressed={no === position} aria-label={`${no}. deneme${filled.has(no) ? " (girildi)" : ""}`} onClick={() => pick(no)} className={`relative size-10 cursor-pointer rounded-xl border text-sm font-bold tabular-nums transition-colors ${no === position ? "border-primary bg-primary text-primary-foreground" : filled.has(no) ? "border-primary/40 bg-accent" : "border-border bg-card hover:border-primary/50"}`}>
             {no}
           </button>
         ))}
       </nav>
       <TrialEntry key={`${track.key}-${position}-${current ? "saved" : "new"}`} track={track} position={position} trial={current} topics={topics.data ?? []} userId={userId} />
       <TrialTable track={track} trials={list} selected={position} onPick={pick} fileName={`denemeler-${track.key}`} />
+      <Distribution track={track} trials={list} />
       <TopTopics track={track} trials={list} topics={topics.data ?? []} />
+      <StudyOverview sessions={study.data ?? []} today={istanbulDate()} {...(profile ? { dailyGoal: profile.daily_goal_minutes, weeklyGoal: profile.weekly_goal_minutes } : {})} />
       <TacticBoxes key={track.key} track={track} trials={list} position={position} />
-      <MyCoaches links={(links.data ?? []).filter((l) => l.student_id === userId)} />
-    </>
-  );
-}
-
-function CoachPanel({ userId, search }: { userId: string; search: Search }) {
-  const navigate = Route.useNavigate();
-  const track = trackOf(search.alan ?? "ayt-fen");
-  const code = useQuery({ queryKey: ["coach", "code", userId], queryFn: () => fetchCoachCode(userId) });
-  const links = useQuery({ queryKey: ["coach", "links", userId], queryFn: fetchCoachLinks });
-  const students = (links.data ?? []).filter((l) => l.coach_id === userId);
-  const student = students.find((l) => l.student_id === search.ogrenci);
-  const studentId = student?.student_id;
-  const trials = useQuery({ queryKey: ["trials", studentId, track.key], queryFn: () => fetchTrials(studentId ?? "", track.key), enabled: !!studentId });
-  const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
-  if (code.isPending || links.isPending) return <LoadingState />;
-  if (code.isError || links.isError) return <ErrorState message={(code.error ?? links.error)?.message ?? "Veriler yüklenemedi."} onRetry={() => { void code.refetch(); void links.refetch(); }} />;
-  return (
-    <>
-      <CoachRoster code={code.data} students={students} selectedId={studentId} onPick={(id) => void navigate({ to: ".", search: (prev) => ({ ...prev, ogrenci: id }), resetScroll: false })} />
-      {!student ? (
-        students.length ? <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">Tablosunu görmek için listeden bir öğrenci seç.</p> : null
-      ) : (
-        <>
-          <h2 className="pt-2 text-lg font-bold tracking-tight">{student.student_name}</h2>
-          <TrackTabs track={track} search={search} />
-          {trials.isPending ? <LoadingState /> : trials.isError ? <ErrorState message={trials.error.message} onRetry={() => void trials.refetch()} /> : (
-            <>
-              <SummaryCards track={track} trials={trials.data} />
-              <TrialTable track={track} trials={trials.data} fileName={`denemeler-${track.key}-ogrenci`} />
-              <Distribution track={track} trials={trials.data} />
-              <TopTopics track={track} trials={trials.data} topics={topics.data ?? []} />
-              <TacticBoxes key={`${student.student_id}-${track.key}`} track={track} trials={trials.data} studentId={student.student_id} coachFirst />
-            </>
-          )}
-        </>
-      )}
-    </>
+      {myLinks.length ? <CoachNotes studentId={userId} userId={userId} links={myLinks} /> : null}
+      <MyCoaches links={myLinks} />
+    </div>
   );
 }

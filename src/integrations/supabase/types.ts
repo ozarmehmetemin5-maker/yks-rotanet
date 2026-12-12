@@ -57,6 +57,55 @@ export type Database = {
           },
         ]
       }
+      arena_participants: {
+        Row: {
+          joined_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          user_id?: string
+        }
+        Update: {
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_samples: {
+        Row: {
+          display_name: string
+          id: number
+          today_minutes: number
+          total_minutes: number
+          week_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          display_name: string
+          id: number
+          today_minutes: number
+          total_minutes: number
+          week_minutes: number
+        }
+        Update: {
+          display_name?: string
+          id?: number
+          today_minutes?: number
+          total_minutes?: number
+          week_minutes?: number
+        }
+        Relationships: []
+      }
       bookmarks: {
         Row: {
           created_at: string
@@ -154,6 +203,46 @@ export type Database = {
           },
           {
             foreignKeyName: "coach_links_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_notes: {
+        Row: {
+          coach_id: string
+          content: string
+          created_at: string
+          id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id?: string
+          content: string
+          created_at?: string
+          id?: string
+          student_id: string
+        }
+        Update: {
+          coach_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_notes_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_notes_student_id_fkey"
             columns: ["student_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -268,6 +357,109 @@ export type Database = {
           },
           {
             foreignKeyName: "comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      discussion_messages: {
+        Row: {
+          author_name: string
+          content: string
+          created_at: string
+          exam_type: string
+          id: string
+          parent_id: string | null
+          subject: string
+          topic: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name?: string
+          content: string
+          created_at?: string
+          exam_type: string
+          id?: string
+          parent_id?: string | null
+          subject: string
+          topic?: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string
+          content?: string
+          created_at?: string
+          exam_type?: string
+          id?: string
+          parent_id?: string | null
+          subject?: string
+          topic?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discussion_messages_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "discussion_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discussion_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      focus_sessions: {
+        Row: {
+          created_at: string
+          distraction_count: number
+          elapsed_seconds: number
+          ended_at: string
+          events: NonNullable<Json>
+          focused_seconds: number
+          id: string
+          mode: string
+          started_at: string
+          target_minutes: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          distraction_count?: number
+          elapsed_seconds: number
+          ended_at: string
+          events?: NonNullable<Json>
+          focused_seconds: number
+          id?: string
+          mode: string
+          started_at: string
+          target_minutes?: number | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          distraction_count?: number
+          elapsed_seconds?: number
+          ended_at?: string
+          events?: NonNullable<Json>
+          focused_seconds?: number
+          id?: string
+          mode?: string
+          started_at?: string
+          target_minutes?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "focus_sessions_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -401,35 +593,44 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
+          daily_goal_minutes: number
           display_name: string | null
           follower_count: number
           following_count: number
           id: string
           is_blocked: boolean
+          package: string | null
           username: string
+          weekly_goal_minutes: number
         }
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          daily_goal_minutes?: number
           display_name?: string | null
           follower_count?: number
           following_count?: number
           id: string
           is_blocked?: boolean
+          package?: string | null
           username: string
+          weekly_goal_minutes?: number
         }
         Update: {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          daily_goal_minutes?: number
           display_name?: string | null
           follower_count?: number
           following_count?: number
           id?: string
           is_blocked?: boolean
+          package?: string | null
           username?: string
+          weekly_goal_minutes?: number
         }
         Relationships: []
       }
@@ -554,6 +755,7 @@ export type Database = {
           comment_id: string | null
           created_at: string
           id: string
+          message_id: string | null
           question_id: string | null
           reason: string
           reporter_id: string
@@ -564,6 +766,7 @@ export type Database = {
           comment_id?: string | null
           created_at?: string
           id?: string
+          message_id?: string | null
           question_id?: string | null
           reason: string
           reporter_id: string
@@ -573,6 +776,7 @@ export type Database = {
           comment_id?: string | null
           created_at?: string
           id?: string
+          message_id?: string | null
           question_id?: string | null
           reason?: string
           reporter_id?: string
@@ -584,6 +788,13 @@ export type Database = {
             columns: ["comment_id"]
             isOneToOne: false
             referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "discussion_messages"
             referencedColumns: ["id"]
           },
           {
@@ -668,6 +879,55 @@ export type Database = {
           },
           {
             foreignKeyName: "solutions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_sessions: {
+        Row: {
+          created_at: string
+          focus_session_id: string | null
+          id: string
+          minutes: number
+          note: string
+          source: string
+          study_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          focus_session_id?: string | null
+          id?: string
+          minutes: number
+          note?: string
+          source?: string
+          study_date?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          focus_session_id?: string | null
+          id?: string
+          minutes?: number
+          note?: string
+          source?: string
+          study_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_sessions_focus_session_id_fkey"
+            columns: ["focus_session_id"]
+            isOneToOne: true
+            referencedRelation: "focus_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_sessions_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -772,8 +1032,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_assign_student: {
+        Args: { _coach_id: string; _student_id: string }
+        Returns: string
+      }
+      admin_list_coaches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          student_names: string[]
+          user_id: string
+          username: string
+        }[]
+      }
       admin_set_blocked: {
         Args: { _blocked: boolean; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_coach: {
+        Args: { _coach: boolean; _user_id: string }
         Returns: undefined
       }
       admin_set_official: {
@@ -781,6 +1058,17 @@ export type Database = {
         Returns: undefined
       }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          is_sample: boolean
+          today_minutes: number
+          total_minutes: number
+          user_id: string
+          week_minutes: number
+        }[]
+      }
       can_post: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
@@ -792,7 +1080,7 @@ export type Database = {
       join_coach: { Args: { _code: string }; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "coach"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -920,7 +1208,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "coach"],
     },
   },
 } as const

@@ -15,10 +15,15 @@ import { Route as AtolyeRouteImport } from './routes/atolye'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as KesfetRouteImport } from './routes/kesfet'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/arsiv'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
 import { Route as AuthenticatedDenemeRouteImport } from './routes/_authenticated/deneme'
+import { Route as AuthenticatedKocRouteImport } from './routes/_authenticated/koc'
+import { Route as AuthenticatedOdakRouteImport } from './routes/_authenticated/odak'
 import { Route as AuthenticatedPaylasRouteImport } from './routes/_authenticated/paylas'
+import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedSohbetRouteImport } from './routes/_authenticated/sohbet'
 import { Route as AuthenticatedYonetimRouteImport } from './routes/_authenticated/yonetim'
 import { Route as ApiDenemeAnaliziRouteImport } from './routes/api/deneme-analizi'
 import { Route as ApiSoruAsistaniRouteImport } from './routes/api/soru-asistani'
@@ -54,6 +59,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedArenaRoute = AuthenticatedArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedArsivRoute = AuthenticatedArsivRouteImport.update({
   id: '/arsiv',
   path: '/arsiv',
@@ -70,9 +80,29 @@ const AuthenticatedDenemeRoute = AuthenticatedDenemeRouteImport.update({
   path: '/deneme',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKocRoute = AuthenticatedKocRouteImport.update({
+  id: '/koc',
+  path: '/koc',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOdakRoute = AuthenticatedOdakRouteImport.update({
+  id: '/odak',
+  path: '/odak',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPaylasRoute = AuthenticatedPaylasRouteImport.update({
   id: '/paylas',
   path: '/paylas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSohbetRoute = AuthenticatedSohbetRouteImport.update({
+  id: '/sohbet',
+  path: '/sohbet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedYonetimRoute = AuthenticatedYonetimRouteImport.update({
@@ -107,10 +137,15 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/deneme': typeof AuthenticatedDenemeRoute
+  '/koc': typeof AuthenticatedKocRoute
+  '/odak': typeof AuthenticatedOdakRoute
   '/paylas': typeof AuthenticatedPaylasRoute
+  '/profil': typeof AuthenticatedProfilRoute
+  '/sohbet': typeof AuthenticatedSohbetRoute
   '/yonetim': typeof AuthenticatedYonetimRoute
   '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
@@ -123,10 +158,15 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/deneme': typeof AuthenticatedDenemeRoute
+  '/koc': typeof AuthenticatedKocRoute
+  '/odak': typeof AuthenticatedOdakRoute
   '/paylas': typeof AuthenticatedPaylasRoute
+  '/profil': typeof AuthenticatedProfilRoute
+  '/sohbet': typeof AuthenticatedSohbetRoute
   '/yonetim': typeof AuthenticatedYonetimRoute
   '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
@@ -141,10 +181,15 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/arsiv': typeof AuthenticatedArsivRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/_authenticated/deneme': typeof AuthenticatedDenemeRoute
+  '/_authenticated/koc': typeof AuthenticatedKocRoute
+  '/_authenticated/odak': typeof AuthenticatedOdakRoute
   '/_authenticated/paylas': typeof AuthenticatedPaylasRoute
+  '/_authenticated/profil': typeof AuthenticatedProfilRoute
+  '/_authenticated/sohbet': typeof AuthenticatedSohbetRoute
   '/_authenticated/yonetim': typeof AuthenticatedYonetimRoute
   '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
@@ -159,10 +204,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/kesfet'
     | '/reset-password'
+    | '/arena'
     | '/arsiv'
     | '/bildirimler'
     | '/deneme'
+    | '/koc'
+    | '/odak'
     | '/paylas'
+    | '/profil'
+    | '/sohbet'
     | '/yonetim'
     | '/api/deneme-analizi'
     | '/api/soru-asistani'
@@ -175,10 +225,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/kesfet'
     | '/reset-password'
+    | '/arena'
     | '/arsiv'
     | '/bildirimler'
     | '/deneme'
+    | '/koc'
+    | '/odak'
     | '/paylas'
+    | '/profil'
+    | '/sohbet'
     | '/yonetim'
     | '/api/deneme-analizi'
     | '/api/soru-asistani'
@@ -192,10 +247,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/kesfet'
     | '/reset-password'
+    | '/_authenticated/arena'
     | '/_authenticated/arsiv'
     | '/_authenticated/bildirimler'
     | '/_authenticated/deneme'
+    | '/_authenticated/koc'
+    | '/_authenticated/odak'
     | '/_authenticated/paylas'
+    | '/_authenticated/profil'
+    | '/_authenticated/sohbet'
     | '/_authenticated/yonetim'
     | '/api/deneme-analizi'
     | '/api/soru-asistani'
@@ -260,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/arena': {
+      id: '/_authenticated/arena'
+      path: '/arena'
+      fullPath: '/arena'
+      preLoaderRoute: typeof AuthenticatedArenaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/arsiv': {
       id: '/_authenticated/arsiv'
       path: '/arsiv'
@@ -281,11 +348,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDenemeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/koc': {
+      id: '/_authenticated/koc'
+      path: '/koc'
+      fullPath: '/koc'
+      preLoaderRoute: typeof AuthenticatedKocRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/odak': {
+      id: '/_authenticated/odak'
+      path: '/odak'
+      fullPath: '/odak'
+      preLoaderRoute: typeof AuthenticatedOdakRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/paylas': {
       id: '/_authenticated/paylas'
       path: '/paylas'
       fullPath: '/paylas'
       preLoaderRoute: typeof AuthenticatedPaylasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profil': {
+      id: '/_authenticated/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AuthenticatedProfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sohbet': {
+      id: '/_authenticated/sohbet'
+      path: '/sohbet'
+      fullPath: '/sohbet'
+      preLoaderRoute: typeof AuthenticatedSohbetRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/yonetim': {
@@ -327,18 +422,28 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedArenaRoute: typeof AuthenticatedArenaRoute
   AuthenticatedArsivRoute: typeof AuthenticatedArsivRoute
   AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
   AuthenticatedDenemeRoute: typeof AuthenticatedDenemeRoute
+  AuthenticatedKocRoute: typeof AuthenticatedKocRoute
+  AuthenticatedOdakRoute: typeof AuthenticatedOdakRoute
   AuthenticatedPaylasRoute: typeof AuthenticatedPaylasRoute
+  AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
+  AuthenticatedSohbetRoute: typeof AuthenticatedSohbetRoute
   AuthenticatedYonetimRoute: typeof AuthenticatedYonetimRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedArenaRoute: AuthenticatedArenaRoute,
   AuthenticatedArsivRoute: AuthenticatedArsivRoute,
   AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
   AuthenticatedDenemeRoute: AuthenticatedDenemeRoute,
+  AuthenticatedKocRoute: AuthenticatedKocRoute,
+  AuthenticatedOdakRoute: AuthenticatedOdakRoute,
   AuthenticatedPaylasRoute: AuthenticatedPaylasRoute,
+  AuthenticatedProfilRoute: AuthenticatedProfilRoute,
+  AuthenticatedSohbetRoute: AuthenticatedSohbetRoute,
   AuthenticatedYonetimRoute: AuthenticatedYonetimRoute,
 }
 

@@ -54,7 +54,7 @@ export function SummaryCards({ track, trials }: { track: TrialTrack; trials: Tri
   );
 }
 
-/** The 15-row sheet; it scrolls sideways inside its own box so the page never does. */
+/** The trial sheet (TRIAL_COUNT rows); it scrolls sideways inside its own box so the page never does. */
 export function TrialTable({ track, trials, selected, onPick, fileName }: { track: TrialTrack; trials: Trial[]; selected?: number; onPick?: (position: number) => void; fileName: string }) {
   const head = tableHead(track);
   const byPosition = new Map(trials.map((t) => [t.position, t]));
@@ -371,7 +371,7 @@ export function MyCoaches({ links }: { links: CoachLink[] }) {
       const { error } = await supabase.rpc("join_coach", { _code: code });
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => { setCode(""); toast.success("Koçuna bağlandın. Artık denemelerini görebilir."); return qc.invalidateQueries({ queryKey: ["coach"] }); },
+    onSuccess: () => { setCode(""); toast.success("Koçuna bağlandın. Artık denemelerini ve çalışma süreni görebilir."); return qc.invalidateQueries({ queryKey: ["coach"] }); },
     onError: (e) => toast.error(e.message),
   });
   return (
@@ -382,12 +382,12 @@ export function MyCoaches({ links }: { links: CoachLink[] }) {
           {links.map((l) => (
             <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
               <span className="truncate font-semibold">{l.coach_name}</span>
-              <Button type="button" variant="ghost" size="sm" disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Koçtan ayrılmak istiyor musun?", description: `${l.coach_name} artık denemelerini göremeyecek. Kayıtların silinmez.`, danger: true, confirmLabel: "Evet, ayrıl", onConfirm: () => remove.mutateAsync(l.id) })}>Ayrıl</Button>
+              <Button type="button" variant="ghost" size="sm" disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Koçtan ayrılmak istiyor musun?", description: `${l.coach_name} artık denemelerini ve çalışma süreni göremeyecek. Kayıtların silinmez.`, danger: true, confirmLabel: "Evet, ayrıl", onConfirm: () => remove.mutateAsync(l.id) })}>Ayrıl</Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mb-3 text-sm text-muted-foreground">Koçunun verdiği kodu yaz; koçun yalnızca deneme tablolarını görür, değiştiremez.</p>
+        <p className="mb-3 text-sm text-muted-foreground">Koçunun verdiği kodu yaz; koçun deneme tablolarını ve çalışma süreni görür, değiştiremez.</p>
       )}
       <form className="grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={(e) => { e.preventDefault(); if (code.trim()) join.mutate(); }}>
         <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 12))} placeholder="Koç kodu" aria-label="Koç kodu" autoCapitalize="characters" autoComplete="off" className="text-base" />
@@ -421,7 +421,7 @@ export function CoachRoster({ code, students, selectedId, onPick }: { code: stri
       ) : (
         <Button type="button" onClick={() => create.mutate()} disabled={create.isPending}>Koç kodu oluştur</Button>
       )}
-      <p className="mt-2 text-sm text-muted-foreground">{code ? "Bu kodu öğrencilerine ver; Deneme Takibi'ndeki “Koçum” kutusuna yazınca listene eklenirler." : "Kod oluştur ve öğrencilerine ver; kodu yazan her öğrenci listene eklenir."}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{code ? "Bu kodu öğrencilerine ver; Öğrenci Takip’teki “Koçum” kutusuna yazınca listene eklenirler. Yönetici de sana öğrenci atayabilir." : "Kod oluştur ve öğrencilerine ver; kodu yazan her öğrenci listene eklenir."}</p>
       {students.length ? (
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {students.map((l) => {

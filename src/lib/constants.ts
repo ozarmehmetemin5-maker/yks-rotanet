@@ -59,3 +59,49 @@ export type Difficulty = (typeof DIFFICULTIES)[number]["key"];
 export function isDifficulty(value: unknown): value is Difficulty {
   return DIFFICULTIES.some((d) => d.key === value);
 }
+
+/** Free packages a student picks on first sign-in; stored on the profile, must match the `package` check constraint. */
+export const PACKAGES = [
+  { key: "soru", name: "Soru Çözüm", tagline: "Soru odaklı çalışanlar için", popular: false, features: ["Soru çözme", "Soru paylaşma", "Çözümleri görüntüleme", "Soru tartışmalarına katılma"] },
+  { key: "soru_koc", name: "Soru Çözüm + Koçluk", tagline: "Hem soru hem koç desteği", popular: true, features: ["Soru Çözüm paketindeki bütün özellikler", "Koç desteği", "Öğrenci takip sistemi", "Koçla çalışma planı"] },
+  { key: "koc", name: "Sadece Koçluk", tagline: "Takip ve plan odaklı", popular: false, features: ["Koçluk hizmetleri", "Öğrenci takip ekranı", "Çalışma planı", "Deneme analizi"] },
+] as const;
+export type PackageKey = (typeof PACKAGES)[number]["key"];
+export function isPackage(v: unknown): v is PackageKey {
+  return PACKAGES.some((p) => p.key === v);
+}
+export function packageName(v: unknown): string {
+  return PACKAGES.find((p) => p.key === v)?.name ?? "Paket seçilmedi";
+}
+export type PackageArea = "sorular" | "sohbet" | "takip";
+const PACKAGE_AREAS: Record<PackageKey, PackageArea[]> = { soru: ["sorular", "sohbet"], soru_koc: ["sorular", "sohbet", "takip"], koc: ["takip"] };
+/** Which menu areas a package opens. Packages are a free preference, not a permission: the database rules never depend on them. */
+export function packageAllows(pkg: unknown, area: PackageArea): boolean {
+  return isPackage(pkg) ? PACKAGE_AREAS[pkg].includes(area) : true;
+}
+
+/** Subjects of Kampüs Sohbeti; keys must match the `subject` check constraint on `discussion_messages`. */
+export const CHAT_SUBJECTS = [
+  { key: "matematik", label: "Matematik" },
+  { key: "geometri", label: "Geometri" },
+  { key: "fizik", label: "Fizik" },
+  { key: "kimya", label: "Kimya" },
+  { key: "biyoloji", label: "Biyoloji" },
+  { key: "turkce", label: "Türkçe" },
+  { key: "tarih", label: "Tarih" },
+  { key: "cografya", label: "Coğrafya" },
+  { key: "felsefe", label: "Felsefe" },
+  { key: "din", label: "Din Kültürü" },
+] as const;
+export type ChatSubject = (typeof CHAT_SUBJECTS)[number]["key"];
+export const CHAT_EXAMS = ["TYT", "AYT"] as const;
+export type ChatExam = (typeof CHAT_EXAMS)[number];
+export function isChatSubject(v: unknown): v is ChatSubject {
+  return CHAT_SUBJECTS.some((s) => s.key === v);
+}
+export function isChatExam(v: unknown): v is ChatExam {
+  return CHAT_EXAMS.some((e) => e === v);
+}
+export function chatSubjectLabel(key: string): string {
+  return CHAT_SUBJECTS.find((s) => s.key === key)?.label ?? key;
+}

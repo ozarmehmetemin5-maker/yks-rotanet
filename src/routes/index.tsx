@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Shapes, Triangle, Users, type LucideIcon, ClipboardList } from "lucide-react";
+import { Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Timer, Triangle, Users, type LucideIcon } from "lucide-react";
 import { fetchProfiles, fetchQuestions, type SortKey } from "@/lib/data";
 import { EXAMS, examName, isExam, SUBJECTS, type Exam } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/common";
 import { QuestionGrid } from "@/components/question-card";
+import { HomeDashboard, QuickAccess } from "@/components/home-dashboard";
 
 // The home route ships no og:image, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
@@ -19,10 +20,10 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "SoruKampüs – YKS Soru Paylaşım Platformu" },
-      { name: "description", content: "TYT ve AYT sorularını fotoğrafla paylaş, çözüm ekle, başkalarının sorularını keşfet ve kendi soru arşivini oluştur." },
-      { property: "og:title", content: "SoruKampüs – YKS Soru Paylaşım Platformu" },
-      { property: "og:description", content: "TYT ve AYT sorularını fotoğrafla paylaş, çözüm ekle, keşfet ve arşivle." },
+      { title: "SoruKampüs – YKS soru paylaşım ve öğrenci topluluğu" },
+      { name: "description", content: "Çöz, paylaş, öğren, geliş. Soru paylaş, Kampüs Sohbeti’nde tartış, Odak Modu ve Çalışma Arenası ile YKS yolculuğunu yönet." },
+      { property: "og:title", content: "SoruKampüs – YKS soru paylaşım ve öğrenci topluluğu" },
+      { property: "og:description", content: "Çöz, paylaş, öğren, geliş. SoruKampüs ile YKS yolculuğunu birlikte yönet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -123,6 +124,7 @@ function HomePage() {
   const { sinav } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [term, setTerm] = useState("");
+  const { user, profile, isCoach } = useAuth();
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -132,25 +134,46 @@ function HomePage() {
 
   return (
     <div>
-      <section className="campus-hero bg-hero overflow-hidden rounded-3xl border border-border px-6 py-10 text-foreground sm:px-12 sm:py-16">
-        <p className="inline-flex rounded-full border border-primary/15 bg-card/70 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">YKS soru paylaşım topluluğu</p>
-        <h1 className="mt-5 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Takıldığın soruyu paylaş, çözümünü birlikte bulalım.</h1>
-        <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">TYT ve AYT sorularının fotoğrafını yükle, çözüm ekle, beğendiklerini kendi arşivine kaydet.</p>
-        <form onSubmit={onSearch} role="search" className="mt-8 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Soru başlığı ara…" aria-label="Soru başlığı ara" className="h-11 rounded-full border-transparent bg-background pl-9 text-foreground" />
+      <section className="bg-hero relative overflow-hidden rounded-3xl px-6 py-10 text-hero-foreground shadow-card sm:px-12 sm:py-14">
+        <span aria-hidden="true" className="breathe pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-violet/40 blur-3xl" />
+        <div className="relative">
+          <p className="inline-flex rounded-full border border-hero-foreground/20 bg-hero-foreground/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest backdrop-blur-sm">{profile ? `Hoş geldin, ${profile.display_name || profile.username}` : "YKS öğrenci topluluğu"}</p>
+          <h1 className="mt-5 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Hayalindeki Üniversiteye Giden Yol Burada Başlıyor!</h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-hero-foreground/85 sm:text-base">Çöz, paylaş, öğren, geliş. SoruKampüs ile YKS yolculuğunu birlikte yönet.</p>
+          <form onSubmit={onSearch} role="search" className="mt-7 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Soru başlığı ara…" aria-label="Soru başlığı ara" className="h-11 rounded-full border-transparent bg-background pl-9 text-base text-foreground sm:text-sm" />
+            </div>
+            <Button type="submit" variant="secondary" className="h-11 rounded-full px-5">
+              Ara
+            </Button>
+          </form>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {user ? (
+              <>
+                <Button asChild className="rounded-full bg-hero-foreground px-5 text-navy hover:bg-hero-foreground/90">
+                  <Link to="/odak">
+                    <Timer className="size-4" /> Odak Modu’nu başlat
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="rounded-full border-hero-foreground/40 bg-transparent px-5 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground">
+                  <Link to="/paylas">
+                    <Plus className="size-4" /> Soru paylaş
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <Button asChild className="rounded-full bg-hero-foreground px-6 text-navy hover:bg-hero-foreground/90">
+                <Link to="/auth">Ücretsiz başla</Link>
+              </Button>
+            )}
           </div>
-          <Button type="submit" variant="secondary" className="h-11 rounded-full px-5">
-            Ara
-          </Button>
-        </form>
-        <Button asChild className="mt-4 rounded-full px-5">
-          <Link to="/paylas">
-            <Plus className="size-4" /> Soru paylaş
-          </Link>
-        </Button>
+        </div>
       </section>
+
+      {profile ? <div className="mt-6"><HomeDashboard profile={profile} /></div> : null}
+      <div className="mt-8"><QuickAccess pkg={isCoach ? null : (profile?.package ?? null)} /></div>
 
       <section className="mt-8" aria-label="Sınav türü">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -193,28 +216,6 @@ function HomePage() {
           })}
         </div>
       </section>
-
-      <Link to="/atolye" className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/20 bg-accent/60 p-4 shadow-card transition-colors hover:border-primary/50">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <Shapes className="size-5" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-base font-bold tracking-tight">Görsel Atölye</span>
-          <span className="block text-sm text-muted-foreground">Kendi denklemini yaz; grafik, türev, integral alanı ve analitik geometriyi keşfet.</span>
-        </span>
-        <ArrowRight className="size-5 shrink-0 text-primary" />
-      </Link>
-
-      <Link to="/deneme" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/50">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <ClipboardList className="size-5" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-base font-bold tracking-tight">Deneme Takibi</span>
-          <span className="block text-sm text-muted-foreground">15 denemelik tablonu doldur; netini, süreni ve konu hatalarını koçunla takip et.</span>
-        </span>
-        <ArrowRight className="size-5 shrink-0 text-primary" />
-      </Link>
 
       <Section title="Yeni paylaşılan sorular" sort="yeni" exam={sinav} priorityFirst />
       <Section title="Popüler sorular" sort="begeni" exam={sinav} />
