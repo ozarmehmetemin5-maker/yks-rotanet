@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AtolyeRouteImport } from './routes/atolye'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as KesfetRouteImport } from './routes/kesfet'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtolyeRoute = AtolyeRouteImport.update({
+  id: '/atolye',
+  path: '/atolye',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -85,6 +91,7 @@ const UUsernameRoute = UUsernameRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/atolye': typeof AtolyeRoute
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/atolye': typeof AtolyeRoute
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/atolye': typeof AtolyeRoute
   '/auth': typeof AuthRoute
   '/kesfet': typeof KesfetRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/atolye'
     | '/auth'
     | '/kesfet'
     | '/reset-password'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/atolye'
     | '/auth'
     | '/kesfet'
     | '/reset-password'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/atolye'
     | '/auth'
     | '/kesfet'
     | '/reset-password'
@@ -170,6 +182,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AtolyeRoute: typeof AtolyeRoute
   AuthRoute: typeof AuthRoute
   KesfetRoute: typeof KesfetRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atolye': {
+      id: '/atolye'
+      path: '/atolye'
+      fullPath: '/atolye'
+      preLoaderRoute: typeof AtolyeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -287,6 +307,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AtolyeRoute: AtolyeRoute,
   AuthRoute: AuthRoute,
   KesfetRoute: KesfetRoute,
   ResetPasswordRoute: ResetPasswordRoute,

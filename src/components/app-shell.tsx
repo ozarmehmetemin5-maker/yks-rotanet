@@ -73,6 +73,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Button asChild variant="ghost" size="sm">
                 <Link to="/kesfet">Keşfet</Link>
               </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/atolye">Atölye</Link>
+              </Button>
               <Button asChild size="sm">
                 <Link to="/paylas">
                   <Plus className="size-4" /> Soru paylaş

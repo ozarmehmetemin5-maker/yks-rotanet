@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Triangle, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Shapes, Triangle, Users, type LucideIcon } from "lucide-react";
 import { fetchProfiles, fetchQuestions, type SortKey } from "@/lib/data";
 import { EXAMS, examName, isExam, SUBJECTS, type Exam } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
@@ -193,6 +193,17 @@ function HomePage() {
           })}
         </div>
       </section>
+
+      <Link to="/atolye" className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/20 bg-accent/60 p-4 shadow-card transition-colors hover:border-primary/50">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <Shapes className="size-5" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-base font-bold tracking-tight">Görsel Atölye</span>
+          <span className="block text-sm text-muted-foreground">Parabol, analitik geometri ve çember sahnelerini kaydırıcılarla keşfet.</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-primary" />
+      </Link>
 
       <Section title="Yeni paylaşılan sorular" sort="yeni" exam={sinav} priorityFirst />
       <Section title="Popüler sorular" sort="begeni" exam={sinav} />
