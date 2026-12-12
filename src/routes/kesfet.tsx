@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { SearchX } from "lucide-react";
 import { fetchQuestions, fetchTopics, PAGE_SIZE, type SortKey } from "@/lib/data";
-import { EXAMS, isExam, isSubject, SUBJECTS, type Exam, type SubjectKey } from "@/lib/constants";
+import { DIFFICULTIES, isDifficulty, type Difficulty, EXAMS, isExam, isSubject, SUBJECTS, type Exam, type SubjectKey } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ type Search = {
   sinav?: Exam;
   ders?: SubjectKey;
   konu?: string;
+  zorluk?: Difficulty;
   cozumlu?: boolean;
   sirala?: SortKey;
   sayfa?: number;
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/kesfet")({
     if (isExam(sinav)) out.sinav = sinav;
     const ders = s["ders"];
     if (isSubject(ders)) out.ders = ders;
+    if (isDifficulty(s["zorluk"])) out.zorluk = s["zorluk"];
     const konu = s["konu"];
     if (typeof konu === "string" && konu) out.konu = konu;
     if (s["cozumlu"] === true || s["cozumlu"] === "true") out.cozumlu = true;
@@ -76,6 +78,7 @@ function ExplorePage() {
         ...(search.kullanici ? { username: search.kullanici } : {}),
         ...(search.sinav ? { exam: search.sinav } : {}),
         ...(search.ders ? { subject: search.ders } : {}),
+        ...(search.zorluk ? { difficulty: search.zorluk } : {}),
         ...(search.konu ? { topicId: search.konu } : {}),
         ...(search.cozumlu ? { solved: true } : {}),
       }),
@@ -154,6 +157,13 @@ function ExplorePage() {
               <option value="yeni">En yeni</option>
               <option value="begeni">En çok beğenilen</option>
               <option value="kayit">En çok kaydedilen</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-difficulty">Zorluk derecesi</Label>
+            <select id="f-difficulty" className={selectClass} value={search.zorluk ?? ""} onChange={(e) => set({ zorluk: e.target.value })}>
+              <option value="">Tüm zorluklar</option>
+              {DIFFICULTIES.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
             </select>
           </div>
           <label className="flex items-center gap-2 self-end pb-2.5 text-sm">

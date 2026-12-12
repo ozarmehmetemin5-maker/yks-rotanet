@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Bookmark, CheckCircle2, Heart, ImageOff, Link2, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
 import type { QuestionItem } from "@/lib/data";
-import { googleSearchUrl, subjectLabel, timeAgo } from "@/lib/constants";
+import { DIFFICULTIES, googleSearchUrl, subjectLabel, timeAgo } from "@/lib/constants";
 import { useReactions, useToggleReaction } from "@/hooks/use-reactions";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "./common";
@@ -89,6 +89,7 @@ export function QuestionCard({
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">{q.exam_type}</span>
           <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
+          {q.difficulty ? <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{DIFFICULTIES.find((d) => d.key === q.difficulty)?.label ?? q.difficulty}</span> : null}
           {q.topic ? <span className="truncate rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{q.topic.name}</span> : null}
           {q.solution_count > 0 ? (
             <span className="inline-flex items-center gap-1 text-sky">

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, ErrorState, LoadingState, Pager } from "@/components/common";
 import { ExportButton } from "@/components/export-button";
+import { ArchiveRestore } from "@/components/archive-restore";
 import { QuestionGrid } from "@/components/question-card";
 
 const TABS = [
@@ -265,6 +266,7 @@ function ArchivePage() {
           <ExportButton label="Arşivimi ZIP olarak hazırla" icon={<FolderArchive className="size-4" />} build={() => buildArchiveZip(user.id)} />
           <ExportButton label="Verilerimi JSON olarak hazırla" icon={<FileJson className="size-4" />} build={() => buildArchiveJson(user.id)} />
         </div>
+        <ArchiveRestore userId={user.id} />
       </section>
 
       <nav aria-label="Arşiv bölümleri" className="mt-5 flex gap-1 overflow-x-auto border-b border-border">

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchQuestion, fetchTopics } from "@/lib/data";
-import { EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
+import { DIFFICULTIES, isDifficulty, type Difficulty, EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
 import { MAX_IMAGES_PER_QUESTION } from "@/lib/image-rules";
 import { removeImages, uploadImage } from "@/lib/storage";
 import { useAuth } from "@/hooks/use-auth";
@@ -47,6 +47,7 @@ function SharePage() {
 
   const [exam, setExam] = useState<Exam>("TYT");
   const [subject, setSubject] = useState<SubjectKey>("matematik");
+  const [difficulty, setDifficulty] = useState<Difficulty | "">("");
   const [topicId, setTopicId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -61,6 +62,7 @@ function SharePage() {
     setLoadedId(q.id);
     if (isExam(q.exam_type)) setExam(q.exam_type);
     if (isSubject(q.subject)) setSubject(q.subject);
+    setDifficulty(isDifficulty(q.difficulty) ? q.difficulty : "");
     setTopicId(q.topic?.id ?? "");
     setTitle(q.title);
     setDescription(q.description ?? "");
@@ -88,7 +90,7 @@ function SharePage() {
     const uploaded: string[] = [];
     let createdId: string | null = null;
     try {
-      const fields = { exam_type: exam, subject, topic_id: topicId || null, title: title.trim(), description: description.trim() || null, status };
+      const fields = { difficulty: difficulty || null, exam_type: exam, subject, topic_id: topicId || null, title: title.trim(), description: description.trim() || null, status };
       let questionId: string;
       if (duzenle) {
         const { error } = await supabase.from("questions").update(fields).eq("id", duzenle);
@@ -194,6 +196,13 @@ function SharePage() {
                 ))}
               </select>
             </div>
+          </div>
+          <div className="max-w-sm space-y-1.5">
+            <Label htmlFor="q-difficulty">Zorluk derecesi (isteğe bağlı)</Label>
+            <select id="q-difficulty" className={selectClass} value={difficulty} onChange={(e) => setDifficulty(isDifficulty(e.target.value) ? e.target.value : "")}>
+              <option value="">Belirtilmedi</option>
+              {DIFFICULTIES.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
+            </select>
           </div>
         </section>
 

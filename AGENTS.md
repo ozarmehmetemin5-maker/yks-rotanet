@@ -41,3 +41,5 @@ use the editor.
 - The archive JSON carries `format` and `version`. Why: a future import must recognise old backups.
 - Route paths and URL search keys are Turkish (`/kesfet`, `/paylas`, `/arsiv`, `sinav`, `ders`). Why: links are user-facing.
 - Every embedded relation in a select names its foreign key (`profiles!questions_user_id_fkey`). Why: likes, bookmarks, notifications and reports also link questions/comments to profiles, so an unhinted embed fails as ambiguous.
+- JSON restore uses a validated versioned schema and additive RLS-protected writes, merging collection names and ignoring duplicate links. Why: repeat imports must preserve existing data and never recreate other users' questions.
+- Difficulty is nullable and shared across create/edit, reads, filters and archive exports. Why: existing questions and old version-one backups remain compatible.

@@ -181,6 +181,7 @@ export async function buildQuestionsPdf(questions: QuestionItem[], name: string)
 }
 
 type ArchiveQuestion = {
+  difficulty: string | null;
   id: string;
   exam_type: string;
   subject: string;
@@ -231,6 +232,7 @@ async function collectArchive(userId: string, withImages: boolean) {
       solutions.push({ created_at: s.created_at, steps });
     }
     outQuestions.push({
+      difficulty: q.difficulty,
       id: q.id,
       exam_type: q.exam_type,
       subject: q.subject,

@@ -38,3 +38,13 @@ export function googleSearchUrl(title: string, description?: string | null): str
   const q = [title, description ?? ""].join(" ").replace(/\s+/g, " ").trim().slice(0, 300);
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 }
+
+export const DIFFICULTIES = [
+  { key: "easy", label: "Kolay" },
+  { key: "medium", label: "Orta" },
+  { key: "hard", label: "Zor" },
+] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number]["key"];
+export function isDifficulty(value: unknown): value is Difficulty {
+  return DIFFICULTIES.some((d) => d.key === value);
+}

@@ -19,6 +19,7 @@ export type QuestionItem = {
   title: string;
   description: string | null;
   status: string;
+  difficulty: string | null;
   like_count: number;
   bookmark_count: number;
   comment_count: number;
@@ -36,7 +37,7 @@ type RawQuestion = Omit<QuestionItem, "author" | "images"> & {
 };
 
 const AUTHOR = "id,username,display_name,avatar_url";
-const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
+const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
 
 async function hydrate(rows: RawQuestion[]): Promise<QuestionItem[]> {
   const paths: Array<string | null> = [];
@@ -63,6 +64,7 @@ export type QuestionFilters = {
   exam?: string;
   subject?: string;
   topicId?: string;
+  difficulty?: string;
   q?: string;
   username?: string;
   userId?: string;
@@ -83,6 +85,7 @@ export async function fetchQuestions(f: QuestionFilters): Promise<{ items: Quest
   if (status !== "all") query = query.eq("status", status);
   if (f.exam) query = query.eq("exam_type", f.exam);
   if (f.subject) query = query.eq("subject", f.subject);
+  if (f.difficulty) query = query.eq("difficulty", f.difficulty);
   if (f.topicId) query = query.eq("topic_id", f.topicId);
   if (f.userId) query = query.eq("user_id", f.userId);
   if (f.solved) query = query.gt("solution_count", 0);

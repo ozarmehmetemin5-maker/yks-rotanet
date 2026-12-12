@@ -1,5 +1,6 @@
-# Yol haritası
+# Current tasks
 
-- [ ] İlk yönetici hesabının atanması — kullanıcının hangi hesabın yönetici olacağını söylemesi bekleniyor.
-- [ ] Dışa aktarılan yedeği siteye geri yükleme (altyapı hazır: arsiv.json içinde `format` ve `version`).
-- [ ] Zorluk derecesi seçeneği soru paylaşma ekranında yok — kullanıcı isterse eklenecek.
+- [ ] Populate and verify TYT/AYT topics.
+- [ ] Assign first admin to mehmeteminozar6365@gmail.com — requires the matching signed-up account.
+- [ ] Add optional question difficulty and Keşfet filter; verify persistence and filtering.
+- [ ] Add JSON archive restore — default to saved lists and collections while scope answer is pending.

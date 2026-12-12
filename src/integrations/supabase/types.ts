@@ -369,6 +369,7 @@ export type Database = {
           comment_count: number
           created_at: string
           description: string | null
+          difficulty: string | null
           exam_type: string
           id: string
           like_count: number
@@ -386,6 +387,7 @@ export type Database = {
           comment_count?: number
           created_at?: string
           description?: string | null
+          difficulty?: string | null
           exam_type: string
           id?: string
           like_count?: number
@@ -402,6 +404,7 @@ export type Database = {
           comment_count?: number
           created_at?: string
           description?: string | null
+          difficulty?: string | null
           exam_type?: string
           id?: string
           like_count?: number
