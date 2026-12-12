@@ -55,4 +55,12 @@ use the editor.
 - Görsel Atölye (`/atolye`) scenes are client-only SVG driven by values the student types (polynomials up to degree 5, no sliders; `Field` supplies the on-screen equation keys): maths and scene texts/links in `src/lib/atelier.ts`, drawing in `src/components/atelier-scenes.tsx`; it reads only the topic list and writes nothing. Why: the interactive section must not touch question data or permissions.
 - Deneme Takibi (`/deneme`): rules and maths in `src/lib/trials.ts` (`TRACKS` keys must match the `track` check constraint on `trial_exams`), screens in `src/components/trial-panels.tsx`; only the owner writes `trial_exams`, a coach reads a student's rows through `coach_links`, created only by the `join_coach` RPC with the coach's code. Why: profiles are private, so the link carries display names and coaches never get write access.
 - AI trial analysis (`src/routes/api/deneme-analizi.ts` + `src/lib/trial-analysis.server.ts`) is the second server endpoint: it verifies the bearer token, reads saved trials through the caller's own client and returns strict JSON with `student` and `coach` lists; it runs only from the button. Why: the summary must come from rows the caller may read, not from client-sent text.
-- Query keys also start with `trials` and `coach`.
+- Query keys also start with `trials`, `coach`, `study`, `arena`, `focus`, `chat`, `roles`.
+- Study/arena/focus maths: `src/lib/study.ts`. Arena reads only via `arena_leaderboard()`; `arena_samples` rows come as `is_sample`. Why: samples never mix with real students.
+- Arena's 50 seats: `tg_arena_limit` trigger.
+- Coach = `coach` role via `admin_set_coach` only; `/koc` redirects in `beforeLoad`, RLS decides data.
+- Packages (`packageAllows`) only filter menus, never permissions.
+- Profile updates need an explicit column grant.
+- `discussion_messages` trigger writes `author_name`. Why: profiles are private.
+- Focus minutes reach `study_sessions` only after confirmation (`focus_session_id` unique).
+- Archive JSON v2 (v1 restores).

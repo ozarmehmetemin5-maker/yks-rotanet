@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Eye, Hourglass, Pause, Play, Square, Timer, Trophy } from "lucide-react";
@@ -256,7 +257,8 @@ function FocusPage() {
         )}
       </section>
 
-      {phase !== "setup" ? (
+      {/* Rendered on the body so the plain study screen covers the menus too. */}
+      {phase !== "setup" ? createPortal(
         <div role="dialog" aria-modal="true" aria-label="Odak oturumu" className="bg-hero fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto px-5 py-8 text-hero-foreground">
           <span aria-hidden="true" className="breathe pointer-events-none absolute size-[28rem] max-w-full rounded-full bg-violet/30 blur-3xl" />
           <div className="relative flex w-full max-w-md flex-col items-center text-center">
@@ -283,7 +285,8 @@ function FocusPage() {
             </div>
             <p className="mt-4 text-xs text-hero-foreground/65">Sekmeden ya da pencereden ayrıldığın süre gerçek odaktan düşülür.</p>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

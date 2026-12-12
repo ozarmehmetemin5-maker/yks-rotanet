@@ -39,9 +39,9 @@ describe("trial exam rules", () => {
     expect(analysisBrief(aytFen, [])).toBeNull();
   });
 
-  it("exports fifteen rows and an average row for Excel", () => {
+  it("exports twenty rows and an average row for Excel", () => {
     const lines = trialsCsv(aytFen, [trial(1, 45, { fizik: { Optik: [4, 2] } })]).split("\r\n");
-    expect(lines).toHaveLength(17);
+    expect(lines).toHaveLength(22);
     expect(lines[1]).toBe("1;Yayın;;45;4;2;7;0;0;13;0;0;13;4;2;6;33");
   });
 });

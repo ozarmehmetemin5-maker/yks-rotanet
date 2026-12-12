@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { archiveIds, availableIds, type RestoreArchive } from "./archive-schema";
 import { fetchCollections } from "./data";
+import { parseMarks } from "./trials";
+import type { Json } from "@/integrations/supabase/types";
 
 /** Additive restore, under the current user's RLS; never overwrite or recreate questions. */
 export async function restoreArchive(archive: RestoreArchive, userId: string) {
@@ -41,5 +43,16 @@ export async function restoreArchive(archive: RestoreArchive, userId: string) {
       check(error);
     }
   }
-  return { available: available.size, skipped: ids.length - available.size, collections: new Set(archive.collections.map((c) => c.name)).size };
+  // Study time, focus sessions and trials: rows keep their own ids, so a repeated restore adds nothing twice,
+  // and a trial slot that is already filled is left as it is.
+  const batches = async <T,>(rows: T[], write: (part: T[]) => PromiseLike<{ error: { message: string } | null }>) => {
+    for (let offset = 0; offset < rows.length; offset += 100) check((await write(rows.slice(offset, offset + 100))).error);
+  };
+  await batches(archive.focus_sessions.map((s) => ({ ...s, events: s.events as Json[], user_id: userId })), (part) => supabase.from("focus_sessions").upsert(part, { onConflict: "id", ignoreDuplicates: true }));
+  const { data: ownFocus, error: focusError } = await supabase.from("focus_sessions").select("id").eq("user_id", userId).limit(5000);
+  check(focusError);
+  const focusIds = new Set((ownFocus ?? []).map((f) => f.id));
+  await batches(archive.study_sessions.map((s) => ({ ...s, focus_session_id: s.focus_session_id && focusIds.has(s.focus_session_id) ? s.focus_session_id : null, user_id: userId })), (part) => supabase.from("study_sessions").upsert(part, { onConflict: "id", ignoreDuplicates: true }));
+  await batches(archive.trial_exams.map((t) => ({ ...t, errors: parseMarks(t.errors), user_id: userId })), (part) => supabase.from("trial_exams").upsert(part, { onConflict: "user_id,track,position", ignoreDuplicates: true }));
+  return { available: available.size, skipped: ids.length - available.size, collections: new Set(archive.collections.map((c) => c.name)).size, study: archive.study_sessions.length, focus: archive.focus_sessions.length, trials: archive.trial_exams.length };
 }

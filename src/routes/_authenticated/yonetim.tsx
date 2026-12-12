@@ -16,6 +16,7 @@ const TABS = [
   { key: "istatistik", label: "İstatistikler" },
   { key: "bildirilenler", label: "Bildirilenler" },
   { key: "kullanicilar", label: "Kullanıcılar" },
+  { key: "koclar", label: "Koçlar" },
   { key: "konular", label: "Dersler ve konular" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
@@ -84,6 +85,8 @@ type ReportRow = {
   reporter: { username: string } | null;
   question: { id: string; title: string } | null;
   comment: { id: string; content: string; question_id: string } | null;
+  message_id: string | null;
+  message: { id: string; content: string; author_name: string } | null;
 };
 
 function Reports() {
@@ -94,7 +97,7 @@ function Reports() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("reports")
-        .select("id,reason,created_at,question_id,comment_id,reporter:profiles(username),question:questions(id,title),comment:comments(id,content,question_id)")
+        .select("id,reason,created_at,question_id,comment_id,message_id,reporter:profiles!reports_reporter_id_fkey(username),question:questions!reports_question_id_fkey(id,title),comment:comments!reports_comment_id_fkey(id,content,question_id),message:discussion_messages!reports_message_id_fkey(id,content,author_name)")
         .eq("status", "open")
         .order("created_at", { ascending: false })
         .limit(100);
@@ -105,7 +108,7 @@ function Reports() {
   const act = useMutation({
     mutationFn: async ({ r, action }: { r: ReportRow; action: "kapat" | "sil" }) => {
       if (action === "sil") {
-        const res = r.comment_id ? await supabase.from("comments").delete().eq("id", r.comment_id) : await supabase.from("questions").delete().eq("id", r.question_id ?? "");
+        const res = r.message_id ? await supabase.from("discussion_messages").delete().eq("id", r.message_id) : r.comment_id ? await supabase.from("comments").delete().eq("id", r.comment_id) : await supabase.from("questions").delete().eq("id", r.question_id ?? "");
         if (res.error) throw new Error(res.error.message);
         return;
       }
@@ -114,7 +117,7 @@ function Reports() {
     },
     onSuccess: async (_d, v) => {
       toast.success(v.action === "sil" ? "İçerik kaldırıldı." : "Bildirim kapatıldı.");
-      await Promise.all([qc.invalidateQueries({ queryKey: ["admin"] }), qc.invalidateQueries({ queryKey: ["questions"] })]);
+      await Promise.all([qc.invalidateQueries({ queryKey: ["admin"] }), qc.invalidateQueries({ queryKey: ["questions"] }), qc.invalidateQueries({ queryKey: ["chat"] })]);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -130,9 +133,9 @@ function Reports() {
         return (
           <li key={r.id} className="rounded-2xl border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground">
-              @{r.reporter?.username ?? "kullanıcı"} · {timeAgo(r.created_at)} · {r.comment_id ? "Yorum" : "Soru"}
+              @{r.reporter?.username ?? "kullanıcı"} · {timeAgo(r.created_at)} · {r.message_id ? "Sohbet mesajı" : r.comment_id ? "Yorum" : "Soru"}
             </p>
-            <p className="mt-1 break-words text-sm font-medium">{r.comment ? `“${r.comment.content}”` : (r.question?.title ?? "İçerik silinmiş")}</p>
+            <p className="mt-1 break-words text-sm font-medium">{r.message ? `${r.message.author_name}: “${r.message.content}”` : r.comment ? `“${r.comment.content}”` : (r.question?.title ?? "İçerik silinmiş")}</p>
             <p className="mt-1 break-words text-sm text-muted-foreground">Neden: {r.reason}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {qid ? (
@@ -142,8 +145,8 @@ function Reports() {
                   </Link>
                 </Button>
               ) : null}
-              <Button variant="destructive" size="sm" disabled={act.isPending} onClick={() => confirmation.ask({ title: "Bildirilen içerik silinsin mi?", description: `“${r.comment?.content ?? r.question?.title ?? "İçerik"}” kalıcı olarak kaldırılacak. Bu işlem geri alınamaz.`, confirmLabel: "Evet, sil", danger: true, onConfirm: () => act.mutateAsync({ r, action: "sil" }) })}>
-                <Trash2 className="size-4" /> {r.comment_id ? "Yorumu kaldır" : "Soruyu sil"}
+              <Button variant="destructive" size="sm" disabled={act.isPending} onClick={() => confirmation.ask({ title: "Bildirilen içerik silinsin mi?", description: `“${r.message?.content ?? r.comment?.content ?? r.question?.title ?? "İçerik"}” kalıcı olarak kaldırılacak. Bu işlem geri alınamaz.`, confirmLabel: "Evet, sil", danger: true, onConfirm: () => act.mutateAsync({ r, action: "sil" }) })}>
+                <Trash2 className="size-4" /> {r.message_id ? "Mesajı kaldır" : r.comment_id ? "Yorumu kaldır" : "Soruyu sil"}
               </Button>
               <Button variant="ghost" size="sm" disabled={act.isPending} onClick={() => confirmation.ask({ title: "Bildirim kapatılsın mı?", description: `“${r.reason}” bildirimi çözüldü olarak işaretlenecek. İçerik silinmeyecek.`, onConfirm: () => act.mutateAsync({ r, action: "kapat" }) })}>
                 Bildirimi kapat
@@ -345,6 +348,74 @@ function Topics() {
   );
 }
 
+/** Only these RPCs can grant or remove coach access; each one checks the administrator role in the database. */
+function Coaches() {
+  const confirmation = useConfirmation();
+  const qc = useQueryClient();
+  const [newCoach, setNewCoach] = useState("");
+  const [assign, setAssign] = useState<Record<string, string>>({});
+  const coaches = useQuery({
+    queryKey: ["admin", "coaches"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_list_coaches");
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+  const idOf = async (username: string) => {
+    const uname = username.trim().replace(/^@/, "").toLowerCase();
+    const { data, error } = await supabase.from("profiles").select("id").eq("username", uname).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error(`@${uname} adında bir kullanıcı bulunamadı.`);
+    return data.id;
+  };
+  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["admin"] }), qc.invalidateQueries({ queryKey: ["coach"] })]);
+  const setCoach = useMutation({
+    mutationFn: async ({ username, userId, on }: { username?: string; userId?: string; on: boolean }) => {
+      const { error } = await supabase.rpc("admin_set_coach", { _user_id: userId ?? (await idOf(username ?? "")), _coach: on });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async (_d, v) => { setNewCoach(""); toast.success(v.on ? "Koç yetkisi verildi." : "Koç yetkisi kaldırıldı."); await refresh(); },
+  });
+  const assignStudent = useMutation({
+    mutationFn: async ({ coachId, username }: { coachId: string; username: string }) => {
+      const { error } = await supabase.rpc("admin_assign_student", { _coach_id: coachId, _student_id: await idOf(username) });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async (_d, v) => { setAssign((prev) => ({ ...prev, [v.coachId]: "" })); toast.success("Öğrenci koça atandı."); await refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <div>
+      {confirmation.dialog}
+      <form className="grid max-w-md grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); const username = newCoach.trim(); if (username) confirmation.ask({ title: "Koç yetkisi verilsin mi?", description: `${username} Koç Paneli’ne girebilecek, koç kodu oluşturabilecek ve kendisine bağlanan öğrencilerin denemelerini ve çalışma süresini görebilecek.`, confirmLabel: "Evet, koç yap", onConfirm: () => setCoach.mutateAsync({ username, on: true }) }); }}>
+        <Input value={newCoach} onChange={(e) => setNewCoach(e.target.value)} placeholder="Kullanıcı adı" aria-label="Koç yapılacak kullanıcı adı" autoCapitalize="none" />
+        <Button type="submit" disabled={!newCoach.trim()}>Koç ekle</Button>
+      </form>
+      <p className="mt-2 text-xs text-muted-foreground">Koç Paneli’ne yalnızca sen ve burada yetki verdiğin koçlar girebilir.</p>
+      <div className="mt-4">
+        {coaches.isPending ? <LoadingState /> : coaches.isError ? <ErrorState message={coaches.error.message} onRetry={() => void coaches.refetch()} /> : coaches.data.length === 0 ? <EmptyState icon={Users} title="Henüz yetkili koç yok" text="Bir kullanıcı adını yazıp koç olarak ekleyebilirsin." /> : (
+          <ul className="space-y-3">
+            {coaches.data.map((c) => (
+              <li key={c.user_id} className="rounded-2xl border border-border bg-card p-4">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                  <p className="min-w-0 truncate text-sm font-semibold">{c.display_name || c.username} <span className="font-normal text-muted-foreground">@{c.username}</span></p>
+                  <Button size="sm" variant="destructive" onClick={() => confirmation.ask({ title: "Koç yetkisi kaldırılsın mı?", description: `@${c.username} Koç Paneli’ne giremeyecek; koç kodu ve ${c.student_names.length} öğrenci bağlantısı kapatılacak. Öğrencilerin kayıtları silinmez.`, danger: true, confirmLabel: "Evet, kaldır", onConfirm: () => setCoach.mutateAsync({ userId: c.user_id, on: false }) })}>Yetkiyi kaldır</Button>
+                </div>
+                <p className="mt-1 break-words text-sm text-muted-foreground">{c.student_names.length ? `Öğrencileri: ${c.student_names.join(", ")}` : "Henüz öğrencisi yok."}</p>
+                <form className="mt-3 grid max-w-md grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); const username = (assign[c.user_id] ?? "").trim(); if (username) assignStudent.mutate({ coachId: c.user_id, username }); }}>
+                  <Input value={assign[c.user_id] ?? ""} onChange={(e) => setAssign((prev) => ({ ...prev, [c.user_id]: e.target.value }))} placeholder="Öğrencinin kullanıcı adı" aria-label={`@${c.username} için öğrenci kullanıcı adı`} autoCapitalize="none" />
+                  <Button type="submit" variant="outline" disabled={assignStudent.isPending || !(assign[c.user_id] ?? "").trim()}>Öğrenci ata</Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function AdminPage() {
   const { sekme } = Route.useSearch();
   const { user, isAdmin } = useAuth();
@@ -379,7 +450,7 @@ function AdminPage() {
           </Link>
         ))}
       </nav>
-      <div className="mt-5">{tab === "istatistik" ? <Stats /> : tab === "bildirilenler" ? <Reports /> : tab === "kullanicilar" ? <UsersTab /> : <Topics />}</div>
+      <div className="mt-5">{tab === "istatistik" ? <Stats /> : tab === "bildirilenler" ? <Reports /> : tab === "kullanicilar" ? <UsersTab /> : tab === "koclar" ? <Coaches /> : <Topics />}</div>
     </div>
   );
 }

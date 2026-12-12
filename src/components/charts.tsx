@@ -75,7 +75,7 @@ export type Point = { label: string; value: number };
 /** A line over evenly spaced points with a soft area beneath it. */
 export function LineChart({ points, max, unit = "" }: { points: Point[]; max?: number; unit?: string }) {
   const id = useId();
-  const W = 600, H = 180, PAD = 24;
+  const W = 600, H = 220, PAD = 34;
   const top = Math.max(1, max ?? 0, ...points.map((p) => p.value));
   const low = Math.min(0, ...points.map((p) => p.value));
   const x = (i: number) => (points.length === 1 ? W / 2 : PAD + (i * (W - PAD * 2)) / (points.length - 1));
@@ -95,8 +95,8 @@ export function LineChart({ points, max, unit = "" }: { points: Point[]; max?: n
       {points.map((p, i) => (
         <g key={p.label}>
           <circle cx={x(i)} cy={y(p.value)} r="4.5" fill="var(--card)" stroke="var(--violet)" strokeWidth="2.5" />
-          <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">{p.label}</text>
-          {points.length <= 12 ? <text x={x(i)} y={y(p.value) - 9} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--foreground)">{p.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</text> : null}
+          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="17" fill="var(--muted-foreground)">{p.label}</text>
+          {points.length <= 12 ? <text x={x(i)} y={y(p.value) - 11} textAnchor="middle" fontSize="17" fontWeight="700" fill="var(--foreground)">{p.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</text> : null}
         </g>
       ))}
     </svg>

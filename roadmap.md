@@ -31,14 +31,12 @@
 - [x] Deneme takibi: TYT Genel ve AYT Genel deneme alanları
 
 ## Premium platform expansion
-- [ ] Database: packages, goals, 20 trials, study/focus sessions, arena (max 50), chat, coach role and notes
-- [ ] Premium theme, desktop sidebar, phone bottom menu
-- [ ] Package welcome screen, Beni Hatırla, profile settings
-- [ ] Home dashboard
-- [ ] Çalışma Arenası
-- [ ] Odak Modu
-- [ ] Kampüs Sohbeti (live, replies, report, admin removal)
-- [ ] Koç Paneli (authorised only), admin coach management, coach notes
-- [ ] Öğrenci Takip: TYT/AYT tabs, charts, goals
-- [ ] AI analysis prompt, JSON backup/restore of new data
-- [ ] Tests and browser checks
+- [x] Database: packages, goals, 20 trials, study/focus sessions, arena (max 50), chat, coach role and notes; profile updates limited to own fields
+- [x] Premium theme, desktop sidebar, phone bottom menu
+- [x] Package welcome screen, Beni Hatırla, profile settings
+- [x] Home dashboard
+- [x] Çalışma Arenası, Odak Modu, Kampüs Sohbeti (live, replies, report, removal)
+- [x] Koç Paneli (authorised only), admin coach management, coach notes
+- [x] Öğrenci Takip: TYT/AYT tabs, charts, goals; AI analysis prompt; JSON backup/restore v2
+- [x] Checked in the browser as a temporary student (phone and desktop) and with database probes
+- [ ] Not exercised live: password sign-in with "Beni Hatırla" unticked, the 51st arena join, admin removing another member's chat message, admin assigning a real student to a coach, coach notes between two accounts

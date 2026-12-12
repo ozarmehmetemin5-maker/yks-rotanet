@@ -5,7 +5,7 @@ import { subjectLabel } from "./constants";
 
 export type ExportFile = { blob: Blob; filename: string };
 
-export const ARCHIVE_FORMAT_VERSION = 1;
+export const ARCHIVE_FORMAT_VERSION = 2;
 
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -199,14 +199,17 @@ async function collectArchive(userId: string, withImages: boolean) {
   const { data: session } = await supabase.auth.getUser();
   if (session.user?.id !== userId) throw new Error("Yalnızca kendi verilerini dışa aktarabilirsin.");
 
-  const [profile, own, likes, bookmarks, collections] = await Promise.all([
-    supabase.from("profiles").select("username,display_name,bio,created_at").eq("id", userId).single(),
+  const [profile, own, likes, bookmarks, collections, study, focus, trials] = await Promise.all([
+    supabase.from("profiles").select("username,display_name,bio,created_at,package,daily_goal_minutes,weekly_goal_minutes").eq("id", userId).single(),
     supabase.from("questions").select("id").eq("user_id", userId).order("created_at", { ascending: false }),
     fetchReactionIds("likes", userId),
     fetchReactionIds("bookmarks", userId),
     fetchCollections(userId),
+    supabase.from("study_sessions").select("id,study_date,minutes,source,note,focus_session_id").eq("user_id", userId).order("study_date").limit(5000),
+    supabase.from("focus_sessions").select("id,mode,target_minutes,started_at,ended_at,elapsed_seconds,focused_seconds,distraction_count,events").eq("user_id", userId).order("started_at").limit(2000),
+    supabase.from("trial_exams").select("track,position,publisher,exam_date,duration_minutes,errors").eq("user_id", userId).order("track").order("position"),
   ]);
-  if (profile.error || own.error) throw new Error("Arşiv verileri okunamadı.");
+  if (profile.error || own.error || study.error || focus.error || trials.error) throw new Error("Arşiv verileri okunamadı.");
   const questions = await fetchQuestionsByIds(own.data.map((r) => r.id));
   const files = new Map<string, Blob>();
   const outQuestions: ArchiveQuestion[] = [];
@@ -255,6 +258,9 @@ async function collectArchive(userId: string, withImages: boolean) {
     liked_question_ids: likes,
     saved_question_ids: bookmarks,
     collections: collections.map((c) => ({ name: c.name, created_at: c.created_at, question_ids: c.questionIds })),
+    study_sessions: study.data,
+    focus_sessions: focus.data,
+    trial_exams: trials.data,
   };
   return { json, files };
 }
