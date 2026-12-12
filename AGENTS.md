@@ -31,7 +31,8 @@ use the editor.
 
 ## Project rules
 
-- Data access: pages read and write through the browser Supabase client under RLS; there are no server functions. Why: every permission is enforced by database policies, so no service-role code is needed.
+- Data access: pages read and write through the browser Supabase client under RLS; the only server code is the question assistant (`src/routes/api/soru-asistani.ts` + `src/lib/assistant.server.ts`), which verifies the bearer token and works through a client scoped to that user. Why: every permission is enforced by database policies, so no service-role code is needed.
+- The question assistant streams NDJSON lines defined in `src/lib/assistant.ts`, saves the user and assistant messages together only after text was produced, and its chat UI is lazy-loaded from AI Elements. Why: failed replies must not leave half exchanges, and the chat bundle must stay off the first page load.
 - Reads go through `src/lib/data.ts`; storage images are downloaded under current RLS and rendered as browser-local object URLs, never signed bearer links. Why: withdrawn content must not retain shareable access tokens.
 - Image paths are `<userId>/<folder>/<uuid>.<ext>`; shared reads require the actual storage uploader and a visible question/solution or profile reference owner to match the first folder; owners retain read-own-folder access. Why: a foreign reference must never publish another user's private file.
 - Counters (`like_count`, `follower_count`, …) and notifications are written only by database triggers; clients have no column grant for them. Why: prevents forged counts.

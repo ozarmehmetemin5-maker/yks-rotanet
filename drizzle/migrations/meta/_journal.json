@@ -57,6 +57,13 @@
       "when": 1797069004806,
       "tag": "0007_bind_visible_images_to_storage_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797071580440,
+      "tag": "0008_add_ai_chat_messages",
+      "breakpoints": true
     }
   ]
 }

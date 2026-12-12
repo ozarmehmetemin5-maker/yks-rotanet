@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, ChevronDown, FileDown, Flag, FolderPlus, Heart, ImageDown, Link2, MessageCircle, Pencil, Search, Share2, Trash2 } from "lucide-react";
@@ -21,6 +21,9 @@ import { ExportButton } from "@/components/export-button";
 import { MathText } from "@/components/math-text";
 import { copyQuestionLink } from "@/components/question-card";
 import { filledSteps, newStep, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
+
+// Loaded only when a student opens the assistant, so the chat code stays off the first page load.
+const QuestionAssistant = lazy(() => import("@/components/question-assistant"));
 
 export const Route = createFileRoute("/soru/$id")({
   // Only feeds the share title; the page itself loads in the browser so owners can open their drafts.
@@ -282,6 +285,41 @@ function Solutions({ q }: { q: QuestionItem }) {
           </div>
         </CollapsibleContent>
       </Collapsible>
+    </section>
+  );
+}
+
+function Assistant({ questionId }: { questionId: string }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="mt-6 rounded-2xl border border-border bg-card">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5">
+        <div className="min-w-0">
+          <h2 className="text-lg font-bold">Yapay Zeka Asistanı</h2>
+          <p className="text-sm text-muted-foreground">Soruyu adım adım anlatır, takıldığın yeri sorabilirsin.</p>
+        </div>
+        <Button variant={open ? "outline" : "default"} size="sm" aria-expanded={open} onClick={() => setOpen((prev) => !prev)}>
+          {open ? "Asistanı gizle" : "Asistana sor"}
+        </Button>
+      </div>
+      {open ? (
+        <div className="border-t border-border px-4 py-4">
+          {user ? (
+            <Suspense fallback={<LoadingState />}>
+              <QuestionAssistant questionId={questionId} userId={user.id} />
+            </Suspense>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Asistanı kullanmak için{" "}
+              <Link to="/auth" className="font-medium text-primary underline">
+                giriş yap
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -612,6 +650,7 @@ function QuestionPage() {
       </div>
 
       <Solutions key={q.id} q={q} />
+      <Assistant key={`asistan-${q.id}`} questionId={q.id} />
       <Comments q={q} />
     </article>
   );

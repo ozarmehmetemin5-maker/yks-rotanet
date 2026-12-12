@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths } from "./storage";
+import type { AssistantMessage } from "./assistant";
 
 export type Author = {
   id: string;
@@ -268,4 +269,11 @@ export async function fetchCollections(userId: string): Promise<Collection[]> {
   if (error) throw new Error(error.message);
   const rows = data as unknown as Array<{ id: string; name: string; created_at: string; items: Array<{ question_id: string }> | null }>;
   return rows.map((r) => ({ id: r.id, name: r.name, created_at: r.created_at, questionIds: (r.items ?? []).map((i) => i.question_id) }));
+}
+
+/** The signed-in student's own assistant chat for one question, oldest first. */
+export async function fetchAssistantChat(questionId: string, userId: string): Promise<AssistantMessage[]> {
+  const { data, error } = await supabase.from("ai_chat_messages").select("id,role,content,created_at").eq("question_id", questionId).eq("user_id", userId).order("created_at", { ascending: true }).limit(200);
+  if (error) throw new Error(error.message);
+  return data.map((m) => ({ ...m, role: m.role === "assistant" ? "assistant" : "user" }));
 }

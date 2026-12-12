@@ -18,6 +18,7 @@ import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
 import { Route as AuthenticatedPaylasRouteImport } from './routes/_authenticated/paylas'
 import { Route as AuthenticatedYonetimRouteImport } from './routes/_authenticated/yonetim'
+import { Route as ApiSoruAsistaniRouteImport } from './routes/api/soru-asistani'
 import { Route as SoruIdRouteImport } from './routes/soru.$id'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 
@@ -66,6 +67,11 @@ const AuthenticatedYonetimRoute = AuthenticatedYonetimRouteImport.update({
   path: '/yonetim',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiSoruAsistaniRoute = ApiSoruAsistaniRouteImport.update({
+  id: '/api/soru-asistani',
+  path: '/api/soru-asistani',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SoruIdRoute = SoruIdRouteImport.update({
   id: '/soru/$id',
   path: '/soru/$id',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/paylas': typeof AuthenticatedPaylasRoute
   '/yonetim': typeof AuthenticatedYonetimRoute
+  '/api/soru-asistani': typeof ApiSoruAsistaniRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/paylas': typeof AuthenticatedPaylasRoute
   '/yonetim': typeof AuthenticatedYonetimRoute
+  '/api/soru-asistani': typeof ApiSoruAsistaniRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/_authenticated/paylas': typeof AuthenticatedPaylasRoute
   '/_authenticated/yonetim': typeof AuthenticatedYonetimRoute
+  '/api/soru-asistani': typeof ApiSoruAsistaniRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
 }
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/bildirimler'
     | '/paylas'
     | '/yonetim'
+    | '/api/soru-asistani'
     | '/soru/$id'
     | '/u/$username'
   fileRoutesByTo: FileRoutesByTo
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/bildirimler'
     | '/paylas'
     | '/yonetim'
+    | '/api/soru-asistani'
     | '/soru/$id'
     | '/u/$username'
   id:
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bildirimler'
     | '/_authenticated/paylas'
     | '/_authenticated/yonetim'
+    | '/api/soru-asistani'
     | '/soru/$id'
     | '/u/$username'
   fileRoutesById: FileRoutesById
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   KesfetRoute: typeof KesfetRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiSoruAsistaniRoute: typeof ApiSoruAsistaniRoute
   SoruIdRoute: typeof SoruIdRoute
   UUsernameRoute: typeof UUsernameRoute
 }
@@ -230,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedYonetimRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/soru-asistani': {
+      id: '/api/soru-asistani'
+      path: '/api/soru-asistani'
+      fullPath: '/api/soru-asistani'
+      preLoaderRoute: typeof ApiSoruAsistaniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/soru/$id': {
       id: '/soru/$id'
       path: '/soru/$id'
@@ -270,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   KesfetRoute: KesfetRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiSoruAsistaniRoute: ApiSoruAsistaniRoute,
   SoruIdRoute: SoruIdRoute,
   UUsernameRoute: UUsernameRoute,
 }
