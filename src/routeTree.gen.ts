@@ -17,8 +17,10 @@ import { Route as KesfetRouteImport } from './routes/kesfet'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/arsiv'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
+import { Route as AuthenticatedDenemeRouteImport } from './routes/_authenticated/deneme'
 import { Route as AuthenticatedPaylasRouteImport } from './routes/_authenticated/paylas'
 import { Route as AuthenticatedYonetimRouteImport } from './routes/_authenticated/yonetim'
+import { Route as ApiDenemeAnaliziRouteImport } from './routes/api/deneme-analizi'
 import { Route as ApiSoruAsistaniRouteImport } from './routes/api/soru-asistani'
 import { Route as SoruIdRouteImport } from './routes/soru.$id'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
@@ -63,6 +65,11 @@ const AuthenticatedBildirimlerRoute =
     path: '/bildirimler',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDenemeRoute = AuthenticatedDenemeRouteImport.update({
+  id: '/deneme',
+  path: '/deneme',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPaylasRoute = AuthenticatedPaylasRouteImport.update({
   id: '/paylas',
   path: '/paylas',
@@ -72,6 +79,11 @@ const AuthenticatedYonetimRoute = AuthenticatedYonetimRouteImport.update({
   id: '/yonetim',
   path: '/yonetim',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiDenemeAnaliziRoute = ApiDenemeAnaliziRouteImport.update({
+  id: '/api/deneme-analizi',
+  path: '/api/deneme-analizi',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSoruAsistaniRoute = ApiSoruAsistaniRouteImport.update({
   id: '/api/soru-asistani',
@@ -97,8 +109,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/arsiv': typeof AuthenticatedArsivRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
+  '/deneme': typeof AuthenticatedDenemeRoute
   '/paylas': typeof AuthenticatedPaylasRoute
   '/yonetim': typeof AuthenticatedYonetimRoute
+  '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -111,8 +125,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/arsiv': typeof AuthenticatedArsivRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
+  '/deneme': typeof AuthenticatedDenemeRoute
   '/paylas': typeof AuthenticatedPaylasRoute
   '/yonetim': typeof AuthenticatedYonetimRoute
+  '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -127,8 +143,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/arsiv': typeof AuthenticatedArsivRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
+  '/_authenticated/deneme': typeof AuthenticatedDenemeRoute
   '/_authenticated/paylas': typeof AuthenticatedPaylasRoute
   '/_authenticated/yonetim': typeof AuthenticatedYonetimRoute
+  '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
@@ -143,8 +161,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/arsiv'
     | '/bildirimler'
+    | '/deneme'
     | '/paylas'
     | '/yonetim'
+    | '/api/deneme-analizi'
     | '/api/soru-asistani'
     | '/soru/$id'
     | '/u/$username'
@@ -157,8 +177,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/arsiv'
     | '/bildirimler'
+    | '/deneme'
     | '/paylas'
     | '/yonetim'
+    | '/api/deneme-analizi'
     | '/api/soru-asistani'
     | '/soru/$id'
     | '/u/$username'
@@ -172,8 +194,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/arsiv'
     | '/_authenticated/bildirimler'
+    | '/_authenticated/deneme'
     | '/_authenticated/paylas'
     | '/_authenticated/yonetim'
+    | '/api/deneme-analizi'
     | '/api/soru-asistani'
     | '/soru/$id'
     | '/u/$username'
@@ -186,6 +210,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   KesfetRoute: typeof KesfetRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiDenemeAnaliziRoute: typeof ApiDenemeAnaliziRoute
   ApiSoruAsistaniRoute: typeof ApiSoruAsistaniRoute
   SoruIdRoute: typeof SoruIdRoute
   UUsernameRoute: typeof UUsernameRoute
@@ -249,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBildirimlerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/deneme': {
+      id: '/_authenticated/deneme'
+      path: '/deneme'
+      fullPath: '/deneme'
+      preLoaderRoute: typeof AuthenticatedDenemeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/paylas': {
       id: '/_authenticated/paylas'
       path: '/paylas'
@@ -262,6 +294,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/yonetim'
       preLoaderRoute: typeof AuthenticatedYonetimRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/deneme-analizi': {
+      id: '/api/deneme-analizi'
+      path: '/api/deneme-analizi'
+      fullPath: '/api/deneme-analizi'
+      preLoaderRoute: typeof ApiDenemeAnaliziRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/soru-asistani': {
       id: '/api/soru-asistani'
@@ -290,6 +329,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedArsivRoute: typeof AuthenticatedArsivRoute
   AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
+  AuthenticatedDenemeRoute: typeof AuthenticatedDenemeRoute
   AuthenticatedPaylasRoute: typeof AuthenticatedPaylasRoute
   AuthenticatedYonetimRoute: typeof AuthenticatedYonetimRoute
 }
@@ -297,6 +337,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArsivRoute: AuthenticatedArsivRoute,
   AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
+  AuthenticatedDenemeRoute: AuthenticatedDenemeRoute,
   AuthenticatedPaylasRoute: AuthenticatedPaylasRoute,
   AuthenticatedYonetimRoute: AuthenticatedYonetimRoute,
 }
@@ -311,6 +352,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   KesfetRoute: KesfetRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiDenemeAnaliziRoute: ApiDenemeAnaliziRoute,
   ApiSoruAsistaniRoute: ApiSoruAsistaniRoute,
   SoruIdRoute: SoruIdRoute,
   UUsernameRoute: UUsernameRoute,

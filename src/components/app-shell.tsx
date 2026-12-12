@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Bookmark, Compass, Home, Moon, Plus, Search, Shapes, Shield, Sun, User as UserIcon } from "lucide-react";
+import { Bell, Bookmark, ClipboardList, Compass, Home, Moon, Plus, Search, Shapes, Shield, Sun, User as UserIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -76,6 +76,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Button asChild variant="ghost" size="sm">
                 <Link to="/atolye">Atölye</Link>
               </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/deneme">Denemeler</Link>
+              </Button>
               <Button asChild size="sm">
                 <Link to="/paylas">
                   <Plus className="size-4" /> Soru paylaş
@@ -86,6 +89,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Button asChild variant="ghost" size="icon" aria-label="Yönetim paneli">
                 <Link to="/yonetim">
                   <Shield className="size-5" />
+                </Link>
+              </Button>
+            ) : null}
+            {user ? (
+              <Button asChild variant="ghost" size="icon" aria-label="Deneme takibi" className="md:hidden">
+                <Link to="/deneme">
+                  <ClipboardList className="size-5" />
                 </Link>
               </Button>
             ) : null}

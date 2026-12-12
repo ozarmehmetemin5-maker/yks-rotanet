@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Shapes, Triangle, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Shapes, Triangle, Users, type LucideIcon, ClipboardList } from "lucide-react";
 import { fetchProfiles, fetchQuestions, type SortKey } from "@/lib/data";
 import { EXAMS, examName, isExam, SUBJECTS, type Exam } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
@@ -201,6 +201,17 @@ function HomePage() {
         <span className="min-w-0">
           <span className="block text-base font-bold tracking-tight">Görsel Atölye</span>
           <span className="block text-sm text-muted-foreground">Kendi denklemini yaz; grafik, türev, integral alanı ve analitik geometriyi keşfet.</span>
+        </span>
+        <ArrowRight className="size-5 shrink-0 text-primary" />
+      </Link>
+
+      <Link to="/deneme" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/50">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <ClipboardList className="size-5" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-base font-bold tracking-tight">Deneme Takibi</span>
+          <span className="block text-sm text-muted-foreground">15 denemelik tablonu doldur; netini, süreni ve konu hatalarını koçunla takip et.</span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-primary" />
       </Link>

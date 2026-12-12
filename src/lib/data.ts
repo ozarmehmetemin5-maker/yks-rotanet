@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths } from "./storage";
 import type { AssistantMessage } from "./assistant";
+import { parseMarks, type TrackKey, type Trial } from "./trials";
 
 export type Author = {
   id: string;
@@ -276,4 +277,25 @@ export async function fetchAssistantChat(questionId: string, userId: string): Pr
   const { data, error } = await supabase.from("ai_chat_messages").select("id,role,content,created_at").eq("question_id", questionId).eq("user_id", userId).order("created_at", { ascending: true }).limit(200);
   if (error) throw new Error(error.message);
   return data.map((m) => ({ ...m, role: m.role === "assistant" ? "assistant" : "user" }));
+}
+
+export async function fetchTrials(userId: string, track: TrackKey): Promise<Trial[]> {
+  const { data, error } = await supabase.from("trial_exams").select("position,publisher,exam_date,duration_minutes,errors").eq("user_id", userId).eq("track", track).order("position");
+  if (error) throw new Error(error.message);
+  return data.map((row) => ({ ...row, errors: parseMarks(row.errors) }));
+}
+
+export type CoachLink = { id: string; coach_id: string; student_id: string; coach_name: string; student_name: string };
+
+/** Links the signed-in user is part of, as coach or as student (the database hides all others). */
+export async function fetchCoachLinks(): Promise<CoachLink[]> {
+  const { data, error } = await supabase.from("coach_links").select("id,coach_id,student_id,coach_name,student_name").order("created_at");
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function fetchCoachCode(userId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("coach_codes").select("code").eq("coach_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.code ?? null;
 }

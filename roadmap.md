@@ -26,3 +26,6 @@
 
 - [x] Atölye: Türev ve İntegral sahnelerini ayır
 - [x] Atölye: Analitik Geometri için doğru denklemi yazma alanı (x + 3 gibi)
+- [x] Koç & Öğrenci deneme takibi (/deneme): tablo, analiz, AI taktik
+- [x] Deneme takibi: ayrı Koç paneli, koç koduyla öğrenci bağlama, koç tüm öğrencilerini görür
+- [x] Deneme takibi: TYT Genel ve AYT Genel deneme alanları

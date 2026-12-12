@@ -1,0 +1,2 @@
+ALTER TABLE public.trial_exams DROP CONSTRAINT trial_exams_track_check;
+ALTER TABLE public.trial_exams ADD CONSTRAINT trial_exams_track_check CHECK (track IN ('ayt-fen', 'tyt-fen', 'tyt-geometri', 'tyt-genel', 'ayt-genel'));

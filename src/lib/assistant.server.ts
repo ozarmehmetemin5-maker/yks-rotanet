@@ -21,7 +21,7 @@ function fail(status: number, message: string): Response {
   return Response.json({ error: message }, { status });
 }
 
-function userClient(token: string): SupabaseClient<Database> | null {
+export function userClient(token: string): SupabaseClient<Database> | null {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) return null;

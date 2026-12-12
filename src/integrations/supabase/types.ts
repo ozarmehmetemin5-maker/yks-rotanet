@@ -91,6 +91,76 @@ export type Database = {
           },
         ]
       }
+      coach_codes: {
+        Row: {
+          coach_id: string
+          code: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id?: string
+          code?: string
+          created_at?: string
+        }
+        Update: {
+          coach_id?: string
+          code?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_codes_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coach_links: {
+        Row: {
+          coach_id: string
+          coach_name: string
+          created_at: string
+          id: string
+          student_id: string
+          student_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id: string
+          coach_name: string
+          created_at?: string
+          id?: string
+          student_id: string
+          student_name: string
+        }
+        Update: {
+          coach_id?: string
+          coach_name?: string
+          created_at?: string
+          id?: string
+          student_id?: string
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coach_links_coach_id_fkey"
+            columns: ["coach_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coach_links_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       collection_questions: {
         Row: {
           added_at: string
@@ -630,6 +700,54 @@ export type Database = {
         }
         Relationships: []
       }
+      trial_exams: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          errors: NonNullable<Json>
+          exam_date: string | null
+          id: string
+          position: number
+          publisher: string
+          track: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          errors?: NonNullable<Json>
+          exam_date?: string | null
+          id?: string
+          position: number
+          publisher?: string
+          track: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          errors?: NonNullable<Json>
+          exam_date?: string | null
+          id?: string
+          position?: number
+          publisher?: string
+          track?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trial_exams_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -671,6 +789,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      join_coach: { Args: { _code: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
