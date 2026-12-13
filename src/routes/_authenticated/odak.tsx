@@ -351,7 +351,7 @@ function FocusPage() {
             <p className="mt-6 text-xs text-muted-foreground">Bu sayfadan ayrılırsan sayaç durur ve ihlal yazılır.</p>
           </div>
           {phase === "violation" ? (
-            <div role="alertdialog" aria-modal="true" aria-labelledby="focus-violation" className="animate-pop fixed inset-0 z-10 flex flex-col items-center justify-center bg-destructive px-6 text-center text-destructive-foreground">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="focus-violation" className="fixed inset-0 z-10 flex flex-col items-center justify-center bg-destructive px-6 text-center text-destructive-foreground">
               <AlertTriangle className="size-16" aria-hidden="true" />
               <h2 id="focus-violation" className="mt-4 text-3xl font-extrabold tracking-tight">Odaktan Çıktın!</h2>
               <p className="mt-2 text-lg font-semibold">İzin Verilmeyen Alan Algılandı</p>

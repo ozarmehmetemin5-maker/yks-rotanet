@@ -52,9 +52,9 @@ use the editor.
 
 - Visual styling stays in shared semantic tokens and presentation classes; do not alter data flows for a redesign. Why: keep the existing security and interaction rules intact.
 - Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
-- Görsel Atölye (`/atolye`) scenes are client-only SVG driven by values the student types (polynomials up to degree 5, no sliders; `Field` supplies the on-screen equation keys): maths and scene texts/links in `src/lib/atelier.ts`, drawing in `src/components/atelier-scenes.tsx`; it reads only the topic list and writes nothing. Why: the interactive section must not touch question data or permissions.
-- Deneme Takibi (`/deneme`): rules and maths in `src/lib/trials.ts` (`TRACKS` keys must match the `track` check constraint on `trial_exams`), screens in `src/components/trial-panels.tsx`; only the owner writes `trial_exams`, a coach reads a student's rows through `coach_links`, created only by the `join_coach` RPC with the coach's code. Why: profiles are private, so the link carries display names and coaches never get write access.
-- AI trial analysis (`src/routes/api/deneme-analizi.ts` + `src/lib/trial-analysis.server.ts`) is the second server endpoint: it verifies the bearer token, reads saved trials through the caller's own client and returns strict JSON with `student` and `coach` lists; it runs only from the button. Why: the summary must come from rows the caller may read, not from client-sent text.
+- Görsel Atölye (`/atolye`): client-only SVG from typed values (polynomials up to degree 5, no sliders); maths in `src/lib/atelier.ts`, drawing in `atelier-scenes.tsx`; reads only topics, writes nothing. Why: must not touch question data.
+- Deneme Takibi (`/deneme`): rules in `src/lib/trials.ts` (`TRACKS` keys match the `track` check on `trial_exams`), screens in `trial-panels.tsx`; only the owner writes, a coach reads via `coach_links` made by the `join_coach` RPC. Why: profiles are private; coaches never write.
+- AI trial analysis (`api/deneme-analizi.ts` + `trial-analysis.server.ts`): verifies the bearer token, reads trials through the caller's client, returns strict JSON (`student`, `coach`); runs only from the button. Why: summary must come from rows the caller may read.
 - Query keys also start with `trials`, `coach`, `study`, `arena`, `focus`, `chat`, `roles`.
 - Study/arena/focus maths: `src/lib/study.ts`. Arena reads only via `arena_leaderboard()`; `arena_samples` rows come as `is_sample`. Why: samples never mix with real students.
 - Arena's 50 seats: `tg_arena_limit` trigger.
@@ -64,3 +64,6 @@ use the editor.
 - `discussion_messages` trigger writes `author_name`. Why: profiles are private.
 - Focus minutes reach `study_sessions` only after confirmation (`focus_session_id` unique).
 - Archive JSON v2 (v1 restores).
+- Odak Modu: `src/lib/focus.ts` + `focus-panels.tsx`; `theme-focus` on `<html>` only on that page; own subjects/tools in one `focus_settings` row, sessions copy the subject name.
+- Study group reads only via `focus_group()`; `focus_status` heartbeat expires after 90 s. Leaving while running = violation (`isViolation`); never claim apps are blocked.
+- `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.

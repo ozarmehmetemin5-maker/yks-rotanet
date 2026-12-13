@@ -42,6 +42,7 @@
 - [ ] Not exercised live: password sign-in with "Beni Hatırla" unticked, the 51st arena join, admin removing another member's chat message, admin assigning a real student to a coach, coach notes between two accounts
 
 ## Açık işler
-- [ ] Odak Modu: koyu YPT görünümü, ders bazlı sayaçlar, izinli araçlar, ihlal uyarısı, canlı çalışma grubu
-- [ ] 15 öğrenciyle sistemin yavaşlayıp yavaşlamayacağını kontrol et
-- [ ] Ödeme yöntemleri kısmı: fiyatlar 0 TL, tahsilat yok; fiyatlar sonra belirlenecek
+- [x] Odak Modu: koyu YPT görünümü, ders bazlı sayaçlar, izinli araçlar, ihlal uyarısı, canlı çalışma grubu
+- [x] 15 öğrenciyle sistemin yavaşlayıp yavaşlamayacağını kontrol et
+- [x] Ödeme yöntemleri kısmı (profil): fiyatlar 0 TL, tahsilat yok
+- [ ] Gerçek tahsilat: kullanıcı fiyatları belirleyince açılacak
