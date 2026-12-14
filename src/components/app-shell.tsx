@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Bookmark, Compass, GraduationCap, Home, LineChart, MessagesSquare, Moon, Plus, Search, Shapes, Shield, Sun, Timer, Trophy, User as UserIcon, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, Compass, GraduationCap, Home, LineChart, MessagesSquare, Moon, Plus, Search, Shapes, Shield, Sun, Trophy, User as UserIcon, type LucideIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { packageAllows, packageName, type PackageArea } from "@/lib/constants";
@@ -42,7 +42,7 @@ function useUnreadCount(userId: string | undefined) {
   });
 }
 
-type NavTo = "/" | "/kesfet" | "/sohbet" | "/arena" | "/odak" | "/deneme" | "/koc" | "/atolye" | "/arsiv" | "/profil";
+type NavTo = "/" | "/kesfet" | "/sohbet" | "/arena" | "/deneme" | "/koc" | "/atolye" | "/arsiv" | "/profil";
 type NavItem = { to: NavTo; label: string; short: string; icon: LucideIcon; area?: PackageArea; coach?: boolean; extra?: boolean };
 
 /** The menu order the owner asked for, then the extras. */
@@ -51,7 +51,6 @@ const NAV: NavItem[] = [
   { to: "/kesfet", label: "Sorular", short: "Sorular", icon: Compass, area: "sorular" },
   { to: "/sohbet", label: "Kampüs Sohbeti", short: "Sohbet", icon: MessagesSquare, area: "sohbet" },
   { to: "/arena", label: "Çalışma Arenası", short: "Arena", icon: Trophy },
-  { to: "/odak", label: "Odak Modu", short: "Odak", icon: Timer },
   { to: "/deneme", label: "Öğrenci Takip", short: "Takip", icon: LineChart, area: "takip" },
   { to: "/koc", label: "Koç Paneli", short: "Koç", icon: GraduationCap, coach: true },
   { to: "/atolye", label: "Görsel Atölye", short: "Atölye", icon: Shapes, area: "sorular", extra: true },

@@ -3,7 +3,6 @@
 export const ARENA_LIMIT = 50;
 
 export type StudySession = { id: string; study_date: string; minutes: number; source: string; note: string; focus_session_id: string | null; created_at: string };
-export type FocusSession = { id: string; mode: string; target_minutes: number | null; started_at: string; ended_at: string; elapsed_seconds: number; focused_seconds: number; distraction_count: number; events: unknown; subject_name: string; subject_color: string };
 export type ArenaRow = { user_id: string | null; display_name: string; is_sample: boolean; today_minutes: number; week_minutes: number; total_minutes: number };
 
 /** Today's date in Turkey as YYYY-MM-DD; study days follow Turkish time like the database. */
@@ -95,13 +94,6 @@ export function rankArena(rows: ArenaRow[], period: Period, withSamples: boolean
 }
 
 export const realCount = (rows: ArenaRow[]) => rows.filter((r) => !r.is_sample).length;
-
-/** Total running time against real focus time (time away from the tab is taken out). */
-export function focusResult(elapsedMs: number, awayMs: number): { elapsed_seconds: number; focused_seconds: number; minutes: number } {
-  const elapsed = Math.max(0, Math.floor(elapsedMs / 1000));
-  const focused = Math.max(0, Math.min(elapsed, Math.floor((elapsedMs - awayMs) / 1000)));
-  return { elapsed_seconds: elapsed, focused_seconds: focused, minutes: Math.floor(focused / 60) };
-}
 
 /** 3725 -> "1:02:05", 125 -> "02:05". */
 export function clock(seconds: number): string {

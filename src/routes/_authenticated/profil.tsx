@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, CheckCircle2, CreditCard, Flame, LogOut, Pencil, Timer, Trophy } from "lucide-react";
+import { Archive, CheckCircle2, CreditCard, Flame, LogOut, Pencil, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { fetchFocusSessions, fetchSolvedCount, fetchStudySessions } from "@/lib/data";
+import { fetchSolvedCount, fetchStudySessions } from "@/lib/data";
 import { packageName, PACKAGE_PRICE_TL, PAYMENT_METHODS } from "@/lib/constants";
 import { formatMinutes, istanbulDate, streak, totalMinutes } from "@/lib/study";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,6 @@ function SettingsPage() {
   const confirmation = useConfirmation();
   const userId = user?.id ?? "";
   const study = useQuery({ queryKey: ["study", userId], queryFn: () => fetchStudySessions(userId), enabled: !!userId });
-  const focus = useQuery({ queryKey: ["focus", userId], queryFn: () => fetchFocusSessions(userId), enabled: !!userId });
   const solved = useQuery({ queryKey: ["study", "solved", userId], queryFn: () => fetchSolvedCount(userId), enabled: !!userId });
   if (!user || !profile) return <LoadingState />;
   const sessions = study.data ?? [];
@@ -93,11 +92,10 @@ function SettingsPage() {
         </dl>
       </section>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard icon={Timer} label="Toplam çalışma" value={<CountUp value={totalMinutes(sessions)} format={formatMinutes} />} />
         <StatCard icon={Flame} label="Çalışma serisi" value={<><CountUp value={streak(sessions, istanbulDate())} /> gün</>} tone="gold" />
         <StatCard icon={CheckCircle2} label="Çözdüğün soru" value={<CountUp value={solved.data ?? 0} />} tone="success" />
-        <StatCard icon={Trophy} label="Odak oturumu" value={<CountUp value={focus.data?.length ?? 0} />} tone="violet" />
       </dl>
 
       <Goals key={`${profile.daily_goal_minutes}-${profile.weekly_goal_minutes}`} userId={user.id} daily={profile.daily_goal_minutes} weekly={profile.weekly_goal_minutes} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { packageAllows, PACKAGES, CHAT_SUBJECTS, PACKAGE_PRICE_TL } from "@/lib/constants";
-import { addDays, ARENA_LIMIT, clock, focusResult, formatMinutes, goalDays, rankArena, realCount, streak, weekBars, weekStart, type ArenaRow } from "@/lib/study";
+import { addDays, ARENA_LIMIT, clock, formatMinutes, goalDays, rankArena, realCount, streak, weekBars, weekStart, type ArenaRow } from "@/lib/study";
 import { TRIAL_COUNT } from "@/lib/trials";
 
 const s = (study_date: string, minutes: number) => ({ study_date, minutes });
@@ -59,14 +59,6 @@ describe("arena ranking", () => {
     expect(realCount(rows)).toBe(2);
     const mixed = rankArena(rows, "gunluk", true);
     expect(mixed.map((r) => [r.display_name, r.is_sample])).toEqual([["Ece", false], ["Örnek 01", true], ["Ali", false]]);
-  });
-});
-
-describe("focus sessions", () => {
-  it("separates total time from real focus time", () => {
-    expect(focusResult(25 * 60_000, 4 * 60_000 + 30_000)).toEqual({ elapsed_seconds: 1500, focused_seconds: 1230, minutes: 20 });
-    expect(focusResult(50_000, 0).minutes).toBe(0);
-    expect(focusResult(10_000, 20_000).focused_seconds).toBe(0);
   });
 });
 

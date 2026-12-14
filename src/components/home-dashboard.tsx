@@ -8,12 +8,11 @@ import { BarChart, CountUp, ProgressRing, StatCard } from "./charts";
 import { UserAvatar } from "./common";
 import { CARD } from "./study-panels";
 
-type Quick = { to: "/kesfet" | "/sohbet" | "/arena" | "/odak" | "/deneme" | "/atolye"; title: string; text: string; icon: LucideIcon; area?: PackageArea };
+type Quick = { to: "/kesfet" | "/sohbet" | "/arena" | "/deneme" | "/atolye"; title: string; text: string; icon: LucideIcon; area?: PackageArea };
 const QUICK: Quick[] = [
   { to: "/kesfet", title: "Sorular", text: "Soruları keşfet, çözümünü ekle.", icon: Compass, area: "sorular" },
   { to: "/sohbet", title: "Kampüs Sohbeti", text: "Takıldığın soruyu birlikte çözelim.", icon: MessagesSquare, area: "sohbet" },
   { to: "/arena", title: "Çalışma Arenası", text: "Bugün kim daha çok çalıştı?", icon: Trophy },
-  { to: "/odak", title: "Odak Modu", text: "Kronometreyi başlat, odaklan.", icon: Timer },
   { to: "/deneme", title: "Öğrenci Takip", text: "20 denemelik tablon ve analizin.", icon: LineChart, area: "takip" },
   { to: "/atolye", title: "Görsel Atölye", text: "Grafik, türev ve integrali keşfet.", icon: Shapes, area: "sorular" },
 ];
@@ -76,7 +75,7 @@ export function HomeDashboard({ profile }: { profile: ProfileItem }) {
             </ProgressRing>
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{todayMinutes >= goal ? "Bugünkü hedefini tamamladın. Harikasın!" : `Hedefe ${formatMinutes(goal - todayMinutes)} kaldı.`}</p>
-          <Link to="/odak" className="mt-3 text-sm font-semibold text-primary hover:underline">Odak Modu’nu başlat</Link>
+          <Link to="/arena" className="mt-3 text-sm font-semibold text-primary hover:underline">Çalışma süresi ekle</Link>
         </section>
       </div>
 

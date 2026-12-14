@@ -2,8 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { signPaths } from "./storage";
 import type { AssistantMessage } from "./assistant";
 import { parseMarks, type TrackKey, type Trial } from "./trials";
-import type { ArenaRow, FocusSession, StudySession } from "./study";
-import { groupStatus, parseSettings, type FocusSettings, type GroupRow } from "./focus";
+import type { ArenaRow, StudySession } from "./study";
 
 export type Author = {
   id: string;
@@ -317,26 +316,6 @@ export async function fetchStudySessions(userId: string): Promise<StudySession[]
   const { data, error } = await supabase.from("study_sessions").select(STUDY).eq("user_id", userId).order("study_date", { ascending: false }).order("created_at", { ascending: false }).limit(1000);
   if (error) throw new Error(error.message);
   return data;
-}
-
-export async function fetchFocusSessions(userId: string): Promise<FocusSession[]> {
-  const { data, error } = await supabase.from("focus_sessions").select("id,mode,target_minutes,started_at,ended_at,elapsed_seconds,focused_seconds,distraction_count,events,subject_name,subject_color").eq("user_id", userId).order("started_at", { ascending: false }).limit(200);
-  if (error) throw new Error(error.message);
-  return data;
-}
-
-/** The student's own subjects, allowed tools, shortcuts and summary note. */
-export async function fetchFocusSettings(userId: string): Promise<FocusSettings> {
-  const { data, error } = await supabase.from("focus_settings").select("subjects,links,tools,note").eq("user_id", userId).maybeSingle();
-  if (error) throw new Error(error.message);
-  return parseSettings(data);
-}
-
-/** Arena members with today's focus time and their live status; names come from the database function because profiles are private. */
-export async function fetchFocusGroup(): Promise<GroupRow[]> {
-  const { data, error } = await supabase.rpc("focus_group");
-  if (error) throw new Error(error.message);
-  return data.map((r) => ({ ...r, status: groupStatus(r.status) }));
 }
 
 export async function fetchLeaderboard(): Promise<ArenaRow[]> {

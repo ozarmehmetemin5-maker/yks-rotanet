@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Timer, Triangle, Users, type LucideIcon } from "lucide-react";
+import { Atom, Calculator, FlaskConical, ImagePlus, Leaf, Plus, Search, Triangle, Trophy, Users, type LucideIcon } from "lucide-react";
 import { fetchProfiles, fetchQuestions, type SortKey } from "@/lib/data";
 import { EXAMS, examName, isExam, SUBJECTS, type Exam } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "SoruKampüs – YKS soru paylaşım ve öğrenci topluluğu" },
-      { name: "description", content: "Çöz, paylaş, öğren, geliş. Soru paylaş, Kampüs Sohbeti’nde tartış, Odak Modu ve Çalışma Arenası ile YKS yolculuğunu yönet." },
+      { name: "description", content: "Çöz, paylaş, öğren, geliş. Soru paylaş, Kampüs Sohbeti’nde tartış, Çalışma Arenası ve deneme takibi ile YKS yolculuğunu yönet." },
       { property: "og:title", content: "SoruKampüs – YKS soru paylaşım ve öğrenci topluluğu" },
       { property: "og:description", content: "Çöz, paylaş, öğren, geliş. SoruKampüs ile YKS yolculuğunu birlikte yönet." },
       { property: "og:type", content: "website" },
@@ -153,8 +153,8 @@ function HomePage() {
             {user ? (
               <>
                 <Button asChild className="rounded-full bg-hero-foreground px-5 text-navy hover:bg-hero-foreground/90">
-                  <Link to="/odak">
-                    <Timer className="size-4" /> Odak Modu’nu başlat
+                  <Link to="/arena">
+                    <Trophy className="size-4" /> Çalışma Arenası’na git
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="rounded-full border-hero-foreground/40 bg-transparent px-5 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground">

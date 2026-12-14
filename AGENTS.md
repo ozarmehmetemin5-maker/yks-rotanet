@@ -64,6 +64,5 @@ use the editor.
 - `discussion_messages` trigger writes `author_name`. Why: profiles are private.
 - Focus minutes reach `study_sessions` only after confirmation (`focus_session_id` unique).
 - Archive JSON v2 (v1 restores).
-- Odak Modu: `src/lib/focus.ts` + `focus-panels.tsx`; `theme-focus` on `<html>` only on that page; own subjects/tools in one `focus_settings` row, sessions copy the subject name.
-- Study group reads only via `focus_group()`; `focus_status` heartbeat expires after 90 s. Leaving while running = violation (`isViolation`); never claim apps are blocked.
+- Odak Modu is removed: `/odak` only redirects to `/arena`; its tables stay and `focus_sessions` remain in the archive JSON. Why: no data loss, old backups still restore.
 - `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.
