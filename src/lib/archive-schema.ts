@@ -51,7 +51,7 @@ export function parseArchive(text: string): RestoreArchive {
   try {
     return archiveSchema.parse(JSON.parse(text));
   } catch {
-    throw new Error("Geçerli bir SoruKampüs JSON yedeği seçmelisin.");
+    throw new Error("Geçerli bir Rotanet JSON yedeği seçmelisin.");
   }
 }
 

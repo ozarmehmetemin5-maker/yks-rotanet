@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside aria-label="Ana menü" className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <Link to="/" className="flex h-16 shrink-0 items-center gap-2.5 px-5">
           <Logo className="size-9" />
-          <span className="text-lg font-extrabold tracking-tight text-sidebar-accent-foreground">SoruKampüs</span>
+          <span className="text-lg font-extrabold tracking-tight text-sidebar-accent-foreground">Rotanet</span>
         </Link>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {main.map(sideLink)}
@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto grid h-16 w-full max-w-6xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4">
             <Link to="/" className="flex items-center gap-2 lg:hidden">
               <Logo className="size-8" />
-              <span className="text-lg font-extrabold tracking-tight">SoruKampüs</span>
+              <span className="text-lg font-extrabold tracking-tight">Rotanet</span>
             </Link>
             <form onSubmit={onSearch} role="search" className="col-start-2 hidden min-w-0 md:block md:w-full md:max-w-md lg:col-start-1 lg:col-span-2">
               <div className="relative">

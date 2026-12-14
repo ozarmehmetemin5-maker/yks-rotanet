@@ -20,9 +20,9 @@ import { QuestionGrid } from "@/components/question-card";
 export const Route = createFileRoute("/u/$username")({
   head: ({ params }) => ({
     meta: [
-      { title: `@${params.username} – SoruKampüs` },
-      { name: "description", content: `@${params.username} kullanıcısının SoruKampüs'te paylaştığı TYT ve AYT soruları.` },
-      { property: "og:title", content: `@${params.username} – SoruKampüs` },
+      { title: `@${params.username} – Rotanet` },
+      { name: "description", content: `@${params.username} kullanıcısının Rotanet'te paylaştığı TYT ve AYT soruları.` },
+      { property: "og:title", content: `@${params.username} – Rotanet` },
       { property: "og:description", content: `@${params.username} kullanıcısının paylaştığı sorular.` },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },

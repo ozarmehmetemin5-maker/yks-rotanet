@@ -12,9 +12,9 @@ export const Route = createFileRoute("/atolye")({
   },
   head: () => ({
     meta: [
-      { title: "Görsel Atölye – Etkileşimli YKS sahneleri | SoruKampüs" },
+      { title: "Görsel Atölye – Etkileşimli YKS sahneleri | Rotanet" },
       { name: "description", content: "Kendi denklemini yazarak fonksiyon grafiklerini, türevi, integral alanını ve analitik geometriyi görsel olarak keşfet." },
-      { property: "og:title", content: "Görsel Atölye – SoruKampüs" },
+      { property: "og:title", content: "Görsel Atölye – Rotanet" },
       { property: "og:description", content: "Kendi denklemini yaz; fonksiyon grafiği, türev, integral alanı ve analitik geometri sahnelerini keşfet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

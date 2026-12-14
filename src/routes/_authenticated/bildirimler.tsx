@@ -11,10 +11,10 @@ import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/c
 export const Route = createFileRoute("/_authenticated/bildirimler")({
   head: () => ({
     meta: [
-      { title: "Bildirimler – SoruKampüs" },
+      { title: "Bildirimler – Rotanet" },
       { name: "description", content: "Sorularına gelen beğeniler, yorumlar, çözümler ve yeni takipçilerin." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Bildirimler – SoruKampüs" },
+      { property: "og:title", content: "Bildirimler – Rotanet" },
       { property: "og:description", content: "Sorularına gelen beğeniler, yorumlar ve çözümler." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

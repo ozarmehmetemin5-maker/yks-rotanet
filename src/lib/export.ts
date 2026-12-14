@@ -126,7 +126,7 @@ export async function buildQuestionsPdf(questions: QuestionItem[], name: string)
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   pdf.setTitle(name);
-  pdf.setCreator("SoruKampüs");
+  pdf.setCreator("Rotanet");
   const W = 595;
   const H = 842;
   const M = 40;
@@ -267,7 +267,7 @@ async function collectArchive(userId: string, withImages: boolean) {
 
 export async function buildArchiveJson(userId: string): Promise<ExportFile> {
   const { json } = await collectArchive(userId, false);
-  return { blob: new Blob([JSON.stringify(json, null, 2)], { type: "application/json" }), filename: "sorukampus-arsiv.json" };
+  return { blob: new Blob([JSON.stringify(json, null, 2)], { type: "application/json" }), filename: "rotanet-arsiv.json" };
 }
 
 export async function buildArchiveZip(userId: string): Promise<ExportFile> {
@@ -277,7 +277,7 @@ export async function buildArchiveZip(userId: string): Promise<ExportFile> {
   zip.file("arsiv.json", JSON.stringify(json, null, 2));
   for (const [name, blob] of files) zip.file(name, blob);
   const blob = await zip.generateAsync({ type: "blob" });
-  return { blob: new Blob([blob], { type: "application/zip" }), filename: "sorukampus-arsiv.zip" };
+  return { blob: new Blob([blob], { type: "application/zip" }), filename: "rotanet-arsiv.zip" };
 }
 
 export async function buildImagesZip(q: QuestionItem, solutions: Solution[]): Promise<ExportFile> {

@@ -65,4 +65,5 @@ use the editor.
 - Focus minutes reach `study_sessions` only after confirmation (`focus_session_id` unique).
 - Archive JSON v2 (v1 restores).
 - Odak Modu is removed: `/odak` only redirects to `/arena`; its tables stay and `focus_sessions` remain in the archive JSON. Why: no data loss, old backups still restore.
+- Brand is "Rotanet", but the archive `format` literal stays `sorukampus-arsiv`. Why: backups made before the rename must still restore.
 - `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.

@@ -48,9 +48,9 @@ export const Route = createFileRoute("/kesfet")({
   },
   head: () => ({
     meta: [
-      { title: "Keşfet – TYT ve AYT sorularında ara | SoruKampüs" },
+      { title: "Keşfet – TYT ve AYT sorularında ara | Rotanet" },
       { name: "description", content: "TYT ve AYT sorularını derse, konuya, kullanıcıya ve çözüm durumuna göre filtrele; en yeni ve en çok beğenilen soruları keşfet." },
-      { property: "og:title", content: "Keşfet – SoruKampüs" },
+      { property: "og:title", content: "Keşfet – Rotanet" },
       { property: "og:description", content: "TYT ve AYT sorularını derse, konuya ve çözüm durumuna göre filtrele." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

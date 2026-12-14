@@ -14,10 +14,10 @@ import { Logo } from "@/components/common";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Giriş yap veya kayıt ol – SoruKampüs" },
-      { name: "description", content: "SoruKampüs hesabına giriş yap ya da ücretsiz kayıt ol; TYT ve AYT sorularını paylaşmaya başla." },
-      { property: "og:title", content: "Giriş yap veya kayıt ol – SoruKampüs" },
-      { property: "og:description", content: "SoruKampüs hesabına giriş yap ya da ücretsiz kayıt ol." },
+      { title: "Giriş yap veya kayıt ol – Rotanet" },
+      { name: "description", content: "Rotanet hesabına giriş yap ya da ücretsiz kayıt ol; TYT ve AYT sorularını paylaşmaya başla." },
+      { property: "og:title", content: "Giriş yap veya kayıt ol – Rotanet" },
+      { property: "og:description", content: "Rotanet hesabına giriş yap ya da ücretsiz kayıt ol." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -161,7 +161,7 @@ function AuthPage() {
     <div className="mx-auto max-w-sm">
       <div className="mb-6 flex flex-col items-center text-center">
         <Logo className="size-12" />
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{mode === "giris" ? "Tekrar hoş geldin" : mode === "kayit" ? "SoruKampüs'e katıl" : "Şifreni yenile"}</h1>
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{mode === "giris" ? "Tekrar hoş geldin" : mode === "kayit" ? "Rotanet'e katıl" : "Şifreni yenile"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "sifre" ? "E-postanı yaz, sana yenileme bağlantısı gönderelim." : "Çöz, paylaş, öğren, geliş."}
         </p>

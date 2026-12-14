@@ -20,9 +20,9 @@ import { CARD } from "@/components/study-panels";
 export const Route = createFileRoute("/_authenticated/profil")({
   head: () => ({
     meta: [
-      { title: "Profil ve ayarlar – SoruKampüs" },
+      { title: "Profil ve ayarlar – Rotanet" },
       { name: "description", content: "Paketini, çalışma hedeflerini ve hesap ayarlarını yönet." },
-      { property: "og:title", content: "Profil ve ayarlar – SoruKampüs" },
+      { property: "og:title", content: "Profil ve ayarlar – Rotanet" },
       { property: "og:description", content: "Paket, hedef ve hesap ayarları." },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },

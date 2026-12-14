@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/arena")({
   validateSearch: (s: Record<string, unknown>): { donem?: Period } => (isPeriod(s["donem"]) && s["donem"] !== "gunluk" ? { donem: s["donem"] } : {}),
   head: () => ({
     meta: [
-      { title: "Çalışma Arenası – Bugün kim daha çok çalıştı? | SoruKampüs" },
+      { title: "Çalışma Arenası – Bugün kim daha çok çalıştı? | Rotanet" },
       { name: "description", content: "Çalışma süreni ekle, günlük, haftalık ve genel sıralamada yerini gör." },
-      { property: "og:title", content: "Çalışma Arenası – SoruKampüs" },
+      { property: "og:title", content: "Çalışma Arenası – Rotanet" },
       { property: "og:description", content: "Günlük, haftalık ve genel çalışma sıralaması." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

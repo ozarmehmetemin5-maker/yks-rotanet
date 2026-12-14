@@ -30,9 +30,9 @@ export const Route = createFileRoute("/_authenticated/koc")({
   },
   head: () => ({
     meta: [
-      { title: "Koç Paneli – Öğrenci takibi | SoruKampüs" },
+      { title: "Koç Paneli – Öğrenci takibi | Rotanet" },
       { name: "description", content: "Yetkili koçlar için öğrenci deneme tablosu, çalışma takibi ve AI analiz." },
-      { property: "og:title", content: "Koç Paneli – SoruKampüs" },
+      { property: "og:title", content: "Koç Paneli – Rotanet" },
       { property: "og:description", content: "Yetkili koçlar için öğrenci takibi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -30,7 +30,7 @@ export function ArchiveRestore({ userId }: { userId: string }) {
       {confirmation.dialog}
       <h3 className="font-semibold">JSON yedeğini geri yükle</h3>
       <p className="mt-1 text-sm text-muted-foreground">Beğeniler, kayıtlar, koleksiyonlar, çalışma süreleri, odak oturumları ve denemeler mevcut verilerine eklenir. Aynı adlı koleksiyonlar birleştirilir; dolu deneme satırları ve var olan kayıtlar değiştirilmez. Erişilemeyen sorular atlanır; sorular, görseller, profil ve paket geri yüklenmez.</p>
-      <Label htmlFor="archive-json" className="mt-3 block">SoruKampüs JSON yedeği</Label>
+      <Label htmlFor="archive-json" className="mt-3 block">Rotanet JSON yedeği</Label>
       <Input id="archive-json" type="file" accept=".json,application/json" disabled={restore.isPending} className="mt-2 max-w-md" onChange={async (e) => {
         const file = e.target.files?.[0];
         setArchive(null); setError(""); setResult("");

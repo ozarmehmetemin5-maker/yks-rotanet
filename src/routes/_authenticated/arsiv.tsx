@@ -32,10 +32,10 @@ export const Route = createFileRoute("/_authenticated/arsiv")({
   },
   head: () => ({
     meta: [
-      { title: "Arşivim – SoruKampüs" },
+      { title: "Arşivim – Rotanet" },
       { name: "description", content: "Kaydettiğin, beğendiğin ve paylaştığın sorular, taslakların ve özel koleksiyonların." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Arşivim – SoruKampüs" },
+      { property: "og:title", content: "Arşivim – Rotanet" },
       { property: "og:description", content: "Kişisel soru arşivin ve koleksiyonların." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

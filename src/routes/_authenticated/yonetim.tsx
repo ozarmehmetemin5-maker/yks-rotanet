@@ -28,11 +28,11 @@ export const Route = createFileRoute("/_authenticated/yonetim")({
   },
   head: () => ({
     meta: [
-      { title: "Yönetim paneli – SoruKampüs" },
-      { name: "description", content: "SoruKampüs yönetim paneli." },
+      { title: "Yönetim paneli – Rotanet" },
+      { name: "description", content: "Rotanet yönetim paneli." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Yönetim paneli – SoruKampüs" },
-      { property: "og:description", content: "SoruKampüs yönetim paneli." },
+      { property: "og:title", content: "Yönetim paneli – Rotanet" },
+      { property: "og:description", content: "Rotanet yönetim paneli." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

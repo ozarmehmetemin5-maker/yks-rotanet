@@ -20,10 +20,10 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "SoruKampüs – YKS soru paylaşım ve öğrenci topluluğu" },
+      { title: "Rotanet – YKS soru paylaşım ve öğrenci topluluğu" },
       { name: "description", content: "Çöz, paylaş, öğren, geliş. Soru paylaş, Kampüs Sohbeti’nde tartış, Çalışma Arenası ve deneme takibi ile YKS yolculuğunu yönet." },
-      { property: "og:title", content: "SoruKampüs – YKS soru paylaşım ve öğrenci topluluğu" },
-      { property: "og:description", content: "Çöz, paylaş, öğren, geliş. SoruKampüs ile YKS yolculuğunu birlikte yönet." },
+      { property: "og:title", content: "Rotanet – YKS soru paylaşım ve öğrenci topluluğu" },
+      { property: "og:description", content: "Çöz, paylaş, öğren, geliş. Rotanet ile YKS yolculuğunu birlikte yönet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -139,7 +139,7 @@ function HomePage() {
         <div className="relative">
           <p className="inline-flex rounded-full border border-hero-foreground/20 bg-hero-foreground/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-widest backdrop-blur-sm">{profile ? `Hoş geldin, ${profile.display_name || profile.username}` : "YKS öğrenci topluluğu"}</p>
           <h1 className="mt-5 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Hayalindeki Üniversiteye Giden Yol Burada Başlıyor!</h1>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-hero-foreground/85 sm:text-base">Çöz, paylaş, öğren, geliş. SoruKampüs ile YKS yolculuğunu birlikte yönet.</p>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-hero-foreground/85 sm:text-base">Çöz, paylaş, öğren, geliş. Rotanet ile YKS yolculuğunu birlikte yönet.</p>
           <form onSubmit={onSearch} role="search" className="mt-7 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] gap-2">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

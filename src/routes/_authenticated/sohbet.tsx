@@ -22,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/sohbet")({
   validateSearch: (s: Record<string, unknown>): Search => ({ ...(isChatExam(s["sinav"]) ? { sinav: s["sinav"] } : {}), ...(isChatSubject(s["ders"]) ? { ders: s["ders"] } : {}) }),
   head: () => ({
     meta: [
-      { title: "Kampüs Sohbeti – Takıldığın soruyu birlikte çözelim | SoruKampüs" },
+      { title: "Kampüs Sohbeti – Takıldığın soruyu birlikte çözelim | Rotanet" },
       { name: "description", content: "TYT ve AYT derslerinde takıldığın soruyu yaz, diğer öğrencilerle tartış." },
-      { property: "og:title", content: "Kampüs Sohbeti – SoruKampüs" },
+      { property: "og:title", content: "Kampüs Sohbeti – Rotanet" },
       { property: "og:description", content: "Takıldığın soruyu paylaş, birlikte çözelim." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

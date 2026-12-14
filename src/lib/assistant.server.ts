@@ -9,7 +9,7 @@ const BUCKET = "soru-gorselleri";
 const SUBJECTS: Record<string, string> = { matematik: "Matematik", geometri: "Geometri", fizik: "Fizik", kimya: "Kimya", biyoloji: "Biyoloji" };
 const DIFFICULTY: Record<string, string> = { easy: "1/5 yıldız · Kolay", slightly_easy: "2/5 yıldız · Kolay–Orta", medium: "3/5 yıldız · Orta", slightly_hard: "4/5 yıldız · Orta–Zor", hard: "5/5 yıldız · Zor" };
 
-const INSTRUCTIONS = `Sen SoruKampüs'ün soru asistanısın: YKS'ye (TYT/AYT) hazırlanan lise öğrencilerine özel ders veren sabırlı bir öğretmensin.
+const INSTRUCTIONS = `Sen Rotanet'in soru asistanısın: YKS'ye (TYT/AYT) hazırlanan lise öğrencilerine özel ders veren sabırlı bir öğretmensin.
 - Yalnızca Türkçe yaz, sade ve samimi bir dil kullan.
 - Soruyu çözerken numaralı adımlarla ilerle ("1. adım", "2. adım" …); her adımda ne yaptığını ve nedenini kısaca açıkla, en sonda cevabı net olarak belirt.
 - Öğrenci bir adımı sorarsa yalnızca o adımı daha basit anlat, gerekirse küçük bir örnek ver.

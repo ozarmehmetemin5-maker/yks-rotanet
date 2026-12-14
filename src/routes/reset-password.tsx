@@ -10,11 +10,11 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Yeni şifre belirle – SoruKampüs" },
-      { name: "description", content: "SoruKampüs hesabın için yeni bir şifre belirle." },
+      { title: "Yeni şifre belirle – Rotanet" },
+      { name: "description", content: "Rotanet hesabın için yeni bir şifre belirle." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Yeni şifre belirle – SoruKampüs" },
-      { property: "og:description", content: "SoruKampüs hesabın için yeni bir şifre belirle." },
+      { property: "og:title", content: "Yeni şifre belirle – Rotanet" },
+      { property: "og:description", content: "Rotanet hesabın için yeni bir şifre belirle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

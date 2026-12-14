@@ -84,10 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SoruKampüs – YKS Soru Paylaşım Platformu" },
+      { title: "Rotanet – YKS Soru Paylaşım Platformu" },
       { name: "description", content: "TYT ve AYT sorularını görsel olarak paylaş, çözüm ekle, keşfet ve kendi soru arşivini oluştur." },
-      { name: "author", content: "SoruKampüs" },
-      { property: "og:title", content: "SoruKampüs – YKS Soru Paylaşım Platformu" },
+      { name: "author", content: "Rotanet" },
+      { property: "og:title", content: "Rotanet – YKS Soru Paylaşım Platformu" },
       { property: "og:description", content: "TYT ve AYT sorularını görsel olarak paylaş, çözüm ekle, keşfet ve kendi soru arşivini oluştur." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

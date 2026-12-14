@@ -37,8 +37,8 @@ export const Route = createFileRoute("/soru/$id")({
     }
   },
   head: ({ loaderData }) => {
-    const title = loaderData ? `${loaderData.title} – ${loaderData.exam_type} ${subjectLabel(loaderData.subject)} | SoruKampüs` : "Soru – SoruKampüs";
-    const description = loaderData?.description?.slice(0, 155) || "SoruKampüs'te paylaşılan YKS sorusu ve çözümleri.";
+    const title = loaderData ? `${loaderData.title} – ${loaderData.exam_type} ${subjectLabel(loaderData.subject)} | Rotanet` : "Soru – Rotanet";
+    const description = loaderData?.description?.slice(0, 155) || "Rotanet'te paylaşılan YKS sorusu ve çözümleri.";
     return {
       meta: [
         { title },

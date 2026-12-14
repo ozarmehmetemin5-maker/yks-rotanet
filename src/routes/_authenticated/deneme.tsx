@@ -22,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/deneme")({
   },
   head: () => ({
     meta: [
-      { title: "Öğrenci Takip – Deneme ve çalışma analizi | SoruKampüs" },
+      { title: "Öğrenci Takip – Deneme ve çalışma analizi | Rotanet" },
       { name: "description", content: "20 denemelik tabloda netini, süreni ve konu hatalarını takip et; koçunla paylaş ve AI taktik analizi al." },
-      { property: "og:title", content: "Öğrenci Takip – SoruKampüs" },
+      { property: "og:title", content: "Öğrenci Takip – Rotanet" },
       { property: "og:description", content: "Deneme netlerini, süreni ve konu hatalarını takip et; koçunla paylaş." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
