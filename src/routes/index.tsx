@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Rotanet – YKS soru paylaşım ve öğrenci topluluğu" },
-      { name: "description", content: "Çöz, paylaş, öğren, geliş. Soru paylaş, Kampüs Sohbeti’nde tartış, Çalışma Arenası ve deneme takibi ile YKS yolculuğunu yönet." },
+      { name: "description", content: "Çöz, paylaş, öğren, geliş. Soru paylaş, Rotanet Sohbet’te tartış, Çalışma Arenası ve deneme takibi ile YKS yolculuğunu yönet." },
       { property: "og:title", content: "Rotanet – YKS soru paylaşım ve öğrenci topluluğu" },
       { property: "og:description", content: "Çöz, paylaş, öğren, geliş. Rotanet ile YKS yolculuğunu birlikte yönet." },
       { property: "og:type", content: "website" },

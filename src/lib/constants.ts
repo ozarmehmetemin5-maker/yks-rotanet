@@ -84,7 +84,7 @@ export function packageAllows(pkg: unknown, area: PackageArea): boolean {
   return isPackage(pkg) ? PACKAGE_AREAS[pkg].includes(area) : true;
 }
 
-/** Subjects of Kampüs Sohbeti; keys must match the `subject` check constraint on `discussion_messages`. */
+/** Subjects of Rotanet Sohbet; keys must match the `subject` check constraint on `discussion_messages`. */
 export const CHAT_SUBJECTS = [
   { key: "matematik", label: "Matematik" },
   { key: "geometri", label: "Geometri" },

@@ -49,7 +49,7 @@ type NavItem = { to: NavTo; label: string; short: string; icon: LucideIcon; area
 const NAV: NavItem[] = [
   { to: "/", label: "Ana Sayfa", short: "Ana Sayfa", icon: Home },
   { to: "/kesfet", label: "Sorular", short: "Sorular", icon: Compass, area: "sorular" },
-  { to: "/sohbet", label: "Kampüs Sohbeti", short: "Sohbet", icon: MessagesSquare, area: "sohbet" },
+  { to: "/sohbet", label: "Rotanet Sohbet", short: "Sohbet", icon: MessagesSquare, area: "sohbet" },
   { to: "/arena", label: "Çalışma Arenası", short: "Arena", icon: Trophy },
   { to: "/deneme", label: "Öğrenci Takip", short: "Takip", icon: LineChart, area: "takip" },
   { to: "/koc", label: "Koç Paneli", short: "Koç", icon: GraduationCap, coach: true },

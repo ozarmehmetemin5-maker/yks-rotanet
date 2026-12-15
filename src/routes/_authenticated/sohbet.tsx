@@ -22,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/sohbet")({
   validateSearch: (s: Record<string, unknown>): Search => ({ ...(isChatExam(s["sinav"]) ? { sinav: s["sinav"] } : {}), ...(isChatSubject(s["ders"]) ? { ders: s["ders"] } : {}) }),
   head: () => ({
     meta: [
-      { title: "Kampüs Sohbeti – Takıldığın soruyu birlikte çözelim | Rotanet" },
+      { title: "Rotanet Sohbet – Takıldığın soruyu birlikte çözelim" },
       { name: "description", content: "TYT ve AYT derslerinde takıldığın soruyu yaz, diğer öğrencilerle tartış." },
-      { property: "og:title", content: "Kampüs Sohbeti – Rotanet" },
+      { property: "og:title", content: "Rotanet Sohbet" },
       { property: "og:description", content: "Takıldığın soruyu paylaş, birlikte çözelim." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -164,7 +164,7 @@ function ChatPage() {
   return (
     <div className="space-y-5">
       {confirmation.dialog}
-      <PageHeader icon={MessagesSquare} title="Kampüs Sohbeti" subtitle="Takıldığın soruyu paylaş, birlikte çözelim." />
+      <PageHeader icon={MessagesSquare} title="Rotanet Sohbet" subtitle="Takıldığın soruyu paylaş, birlikte çözelim." />
 
       <form onSubmit={onSend} className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
         <h2 className="text-base font-bold tracking-tight">Yeni mesaj</h2>
