@@ -160,7 +160,7 @@ function AuthPage() {
   return (
     <div className="mx-auto max-w-sm">
       <div className="mb-6 flex flex-col items-center text-center">
-        <Logo className="size-12" />
+        <Logo variant="horizontal" className="w-60" />
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{mode === "giris" ? "Tekrar hoş geldin" : mode === "kayit" ? "Rotanet'e katıl" : "Şifreni yenile"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "sifre" ? "E-postanı yaz, sana yenileme bağlantısı gönderelim." : "Çöz, paylaş, öğren, geliş."}

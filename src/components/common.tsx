@@ -1,14 +1,19 @@
 import type { ReactNode } from "react";
 import { Loader2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import summitLight from "@/assets/rotanet-summit-light.webp.asset.json";
+import summitDark from "@/assets/rotanet-summit-dark.webp.asset.json";
+import summitIcon from "@/assets/rotanet-summit-icon-full.webp.asset.json";
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, variant = "icon", dark = false }: { className?: string; variant?: "icon" | "horizontal"; dark?: boolean }) {
+  if (variant === "icon") {
+    return <img src={summitIcon.url} alt="Rotanet" width={720} height={720} fetchPriority="high" className={`shrink-0 rounded-lg object-contain ${className ?? "size-9"}`} />;
+  }
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="#1b2f6b" />
-      <path d="M22 25a10 10 0 1 1 15 8.6c-3.2 1.8-5 3.6-5 7.4" stroke="#fff" strokeWidth="5.5" fill="none" strokeLinecap="round" />
-      <circle cx="32" cy="49.5" r="3.4" fill="#9fd3ff" />
-    </svg>
+    <span role="img" aria-label="Rotanet" className={`block shrink-0 overflow-hidden rounded-lg ${className ?? "w-48"}`}>
+      {!dark ? <img src={summitLight.url} alt="" width={1245} height={363} fetchPriority="high" className="h-auto w-full object-contain dark:hidden" /> : null}
+      <img src={summitDark.url} alt="" width={1245} height={363} fetchPriority={dark ? "high" : "low"} className={`h-auto w-full object-contain ${dark ? "" : "hidden dark:block"}`} />
+    </span>
   );
 }
 

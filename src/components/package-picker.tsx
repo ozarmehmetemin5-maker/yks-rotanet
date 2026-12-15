@@ -61,7 +61,7 @@ export function PackageWelcome({ userId }: { userId: string }) {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="welcome-title" className="fixed inset-0 z-[60] overflow-y-auto bg-background">
       <div className="bg-hero px-5 pb-24 pt-10 text-center text-hero-foreground sm:pt-14">
-        <Logo className="mx-auto size-14" />
+        <Logo variant="horizontal" dark className="mx-auto w-full max-w-xs sm:max-w-sm" />
         <h1 id="welcome-title" className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Rotanet’e Hoş Geldin!</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-hero-foreground/85 sm:text-base">YKS yolculuğunda sana en uygun çalışma modelini seç.</p>
       </div>
