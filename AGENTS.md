@@ -70,4 +70,4 @@ use the editor.
 - Solution videos: `solutions.youtube_id` and/or `video_path` (private `cozum-videolari` bucket); rules in `video-rules.ts`; loaded on tap; not in archive JSON.
 - Points, streak, badges, arena groups: database functions only (`my_progress`, `log_solved`); no client writes.
 - Units = `topics`, topics = `subtopics`; `SUBJECTS` matches the `subject` checks.
-- Like/save/follow are optimistic; the refetch decides.
+- Like/save/follow: optimistic; refetch decides.
