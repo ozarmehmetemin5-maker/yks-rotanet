@@ -4,6 +4,8 @@ import type { AssistantMessage } from "./assistant";
 import { parseMarks, type TrackKey, type Trial } from "./trials";
 import type { ArenaRow, StudySession } from "./study";
 import { parseProgress, type ServerProgress } from "./progress";
+import { z } from "zod";
+import type { PomodoroAction } from "./study";
 
 export type Author = {
   id: string;
@@ -330,6 +332,17 @@ export async function fetchRoles(userId: string): Promise<string[]> {
 }
 
 const STUDY = "id,study_date,minutes,source,note,focus_session_id,created_at";
+const pomodoroSchema = z.object({
+  session_id: z.string(), phase: z.enum(["work", "break"]), status: z.enum(["idle", "running", "paused", "done"]),
+  duration_seconds: z.number(), elapsed_seconds: z.number(), running_since: z.string().nullable(), server_now: z.string(),
+});
+
+export async function runPomodoro(action: PomodoroAction = "sync", minutes = 25, phase: "work" | "break" = "work") {
+  const { data, error } = await supabase.rpc("pomodoro_action", { p_action: action, p_minutes: minutes, p_phase: phase });
+  if (error) throw new Error(error.message);
+  return pomodoroSchema.parse(data);
+}
+
 /** A student's study minutes; the database also lets their linked coach read them. */
 export async function fetchStudySessions(userId: string): Promise<StudySession[]> {
   const { data, error } = await supabase.from("study_sessions").select(STUDY).eq("user_id", userId).order("study_date", { ascending: false }).order("created_at", { ascending: false }).limit(1000);

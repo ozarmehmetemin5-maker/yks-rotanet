@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/charts";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common";
 import { useConfirmation } from "@/components/confirmation";
 import { ArenaGroups } from "@/components/arena-groups";
+import { Pomodoro } from "@/components/pomodoro";
 import { CARD, Podium, RankList, StudyLogger, useStudyRefresh } from "@/components/study-panels";
 
 export const Route = createFileRoute("/_authenticated/arena")({
@@ -93,6 +94,7 @@ function ArenaPage() {
         <label className="flex items-center gap-2 text-sm"><Switch checked={withSamples} onCheckedChange={setSamples} aria-label="Örnek veriyi göster" /> Örnek veriyi göster</label>
       </div>
 
+      <Pomodoro userId={user.id} />
       <StudyLogger today={today} sessions={sessions.data ?? []} />
 
       <nav aria-label="Dönem" className="grid max-w-md grid-cols-3 gap-1 rounded-2xl bg-muted p-1">

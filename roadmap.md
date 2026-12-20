@@ -53,7 +53,7 @@
 
 ## Eksik özellikler (20 Aralık isteği)
 - [x] Küfür filtresi, kayıtta kural onayı, ünite > konu ve sözel dersler, "Çözdü", sunucuda puan/rozet, günlük soru hedefi ve seri, yeni bildirim türleri, arkadaş grupları, haftalık ilk 3 rozeti, deneme hedefi ve ders bazlı net, haftalık soru özeti
-- [ ] Pomodoro sayacı: sahibin cevabını bekliyor (Odak sayacı 14 Aralık'ta onun isteğiyle kaldırılmıştı)
+- [x] Arena Pomodoro: 25/50 dk çalışma, 5/10 dk mola, duraklat/devam et, onaylı sıfırlama; yenilemede korunur, tamamlanan çalışma bir kez otomatik kaydedilir. Test öğrencisiyle telefon/masaüstü, çalışma bitişi, mola ve güvenlik denendi.
 - [ ] Sahibine sor: öğrencinin öğrenciyi engellemesi isteniyor mu (şimdilik yalnızca yönetici engelliyor)
 
 ## YouTube/Instagram'dan gelenler (20 Aralık, ikinci istek)

@@ -827,6 +827,48 @@ export type Database = {
           },
         ]
       }
+      pomodoro_timers: {
+        Row: {
+          duration_seconds: number
+          elapsed_seconds: number
+          phase: string
+          running_since: string | null
+          session_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          duration_seconds?: number
+          elapsed_seconds?: number
+          phase?: string
+          running_since?: string | null
+          session_id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          duration_seconds?: number
+          elapsed_seconds?: number
+          phase?: string
+          running_since?: string | null
+          session_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pomodoro_timers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1567,6 +1609,10 @@ export type Database = {
       log_solved: { Args: { _delta: number }; Returns: Json }
       my_progress: { Args: Record<PropertyKey, never>; Returns: Json }
       norm_email: { Args: { _e: string }; Returns: string }
+      pomodoro_action: {
+        Args: { p_action?: string; p_minutes?: number; p_phase?: string }
+        Returns: Json
+      }
       progress_of: { Args: { _uid: string }; Returns: Json }
       record_signup_source: {
         Args: { _campaign: string; _source: string }

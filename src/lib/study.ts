@@ -110,3 +110,19 @@ export function clock(seconds: number): string {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${pad(m)}:${pad(s % 60)}`;
 }
+
+export type PomodoroTimer = {
+  session_id: string; phase: "work" | "break"; status: "idle" | "running" | "paused" | "done";
+  duration_seconds: number; elapsed_seconds: number; running_since: string | null; server_now: string;
+};
+export type PomodoroAction = "sync" | "start" | "pause" | "resume" | "reset";
+export const POMODORO_WORK = [25, 50] as const;
+export const POMODORO_BREAK = [5, 10] as const;
+
+/** Uses server time; paused time and background timer throttling never add extra minutes. */
+export function pomodoroRemaining(timer: PomodoroTimer, now: number): number {
+  if (timer.status === "done") return 0;
+  const running = timer.status === "running" && timer.running_since
+    ? Math.max(0, (now - Date.parse(timer.running_since)) / 1000) : 0;
+  return Math.max(0, Math.ceil(timer.duration_seconds - timer.elapsed_seconds - running));
+}

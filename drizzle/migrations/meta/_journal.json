@@ -155,6 +155,20 @@
       "when": 1797769417091,
       "tag": "0021_growth_video_daily_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797771207123,
+      "tag": "0022_arena_pomodoro",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797771332231,
+      "tag": "0023_pomodoro_explicit_grants",
+      "breakpoints": true
     }
   ]
 }
