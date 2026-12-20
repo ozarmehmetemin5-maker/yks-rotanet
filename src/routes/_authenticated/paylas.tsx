@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { showPoints } from "@/components/points-float";
+import { POINTS } from "@/lib/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchQuestion, fetchTopics } from "@/lib/data";
 import { isDifficulty, type Difficulty, EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
@@ -134,6 +136,8 @@ function SharePage() {
       }
       await Promise.all([qc.invalidateQueries({ queryKey: ["questions"] }), qc.invalidateQueries({ queryKey: ["question"] }), qc.invalidateQueries({ queryKey: ["archive"] })]);
       toast.success(status === "draft" ? "Taslak kaydedildi." : duzenle ? "Soru güncellendi." : "Sorun paylaşıldı.");
+      if (!duzenle && status !== "draft") showPoints(POINTS.question);
+      void qc.invalidateQueries({ queryKey: ["study", "progress"] });
       await navigate({ to: "/soru/$id", params: { id: questionId } });
     } catch (e) {
       if (createdId) await supabase.from("questions").delete().eq("id", createdId);

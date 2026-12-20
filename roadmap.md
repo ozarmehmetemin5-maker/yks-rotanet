@@ -46,3 +46,7 @@
 - [x] 15 öğrenciyle sistemin yavaşlayıp yavaşlamayacağını kontrol et
 - [x] Ödeme yöntemleri kısmı (profil): fiyatlar 0 TL, tahsilat yok
 - [ ] Gerçek tahsilat: kullanıcı fiyatları belirleyince açılacak
+
+## Arayüz yenilemesi (lacivert-amber)
+- [x] Tema, alt menü, ana sayfa, ilerleme/seviye/rozet, soru kartı, deneme farkları, alt bilgi sayfaları (telefon ve masaüstünde test öğrencisiyle denendi)
+- [ ] Sahibine hatırlat: İletişim adresi için ayrı bir site açmak istiyor (şimdilik İletişim sayfasında adres yok)

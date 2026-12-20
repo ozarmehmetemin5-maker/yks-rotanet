@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Crown, Pencil, Timer, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { showPoints } from "./points-float";
+import { POINTS } from "@/lib/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMinutes, type Period, type RankedRow, type StudySession } from "@/lib/study";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { UserAvatar } from "./common";
 import { useConfirmation } from "./confirmation";
 
-export const CARD = "min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5";
+export const CARD = "min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5";
 
 /** Every screen that shows study minutes or the ranking refreshes after a change. */
 export function useStudyRefresh() {
@@ -31,7 +33,7 @@ export function StudyLogger({ today, sessions }: { today: string; sessions: Stud
       const { error } = await supabase.from("study_sessions").insert({ minutes: value, note: note.trim().slice(0, 120), study_date: today });
       if (error) throw new Error(error.message);
     },
-    onSuccess: async (_d, value) => { setMinutes(""); setNote(""); toast.success(`${formatMinutes(value)} çalışma eklendi.`); await refresh(); },
+    onSuccess: async (_d, value) => { setMinutes(""); setNote(""); toast.success(`${formatMinutes(value)} çalışma eklendi.`); showPoints(Math.floor(value / POINTS.minutesPerPoint)); await refresh(); },
     onError: (e) => toast.error(e.message),
   });
   const update = useMutation({
@@ -82,7 +84,7 @@ export function StudyLogger({ today, sessions }: { today: string; sessions: Stud
                   <Button type="button" size="icon" variant="ghost" className="size-8" aria-label="Vazgeç" onClick={() => setEditing(null)}><X className="size-4" /></Button>
                 </form>
               ) : (
-                <span className="min-w-0 truncate"><strong className="tabular-nums">{formatMinutes(s.minutes)}</strong>{s.source === "focus" ? <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-violet/10 px-2 py-0.5 text-xs font-semibold text-violet"><Timer className="size-3" /> Odak</span> : null}{s.note ? <span className="ml-2 text-muted-foreground">{s.note}</span> : null}</span>
+                <span className="min-w-0 truncate"><strong className="tabular-nums">{formatMinutes(s.minutes)}</strong>{s.source === "focus" ? <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground"><Timer className="size-3" /> Odak</span> : null}{s.note ? <span className="ml-2 text-muted-foreground">{s.note}</span> : null}</span>
               )}
               {editing?.id === s.id ? null : (
                 <span className="flex gap-0.5">
@@ -145,7 +147,7 @@ export function RankList({ rows, period, meId }: { rows: RankedRow[]; period: Pe
       {rows.map((row) => {
         const mine = !!meId && row.user_id === meId;
         return (
-          <li key={`${row.rank}-${row.user_id ?? row.display_name}`} aria-current={mine ? "true" : undefined} className={`grid grid-cols-[2rem_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border px-3 py-2.5 ${mine ? "border-primary bg-primary/10 shadow-glow" : "border-border bg-card"}`}>
+          <li key={`${row.rank}-${row.user_id ?? row.display_name}`} aria-current={mine ? "true" : undefined} className={`grid grid-cols-[2rem_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border px-3 py-2.5 ${mine ? "border-primary bg-accent" : "border-border bg-card"}`}>
             <span className="text-center text-sm font-extrabold tabular-nums text-muted-foreground">{row.rank}</span>
             <UserAvatar src={null} name={row.display_name} />
             <span className="min-w-0">

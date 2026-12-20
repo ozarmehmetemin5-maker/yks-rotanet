@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bookmark, CheckCircle2, Heart, ImageOff, Link2, MessageCircle, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -38,6 +39,7 @@ export function QuestionCard({
   const liked = reactions.data?.likes.has(q.id) ?? false;
   const saved = reactions.data?.bookmarks.has(q.id) ?? false;
   const cover = q.images[0];
+  const [tapped, setTapped] = useState<"like" | "save" | null>(null);
   const name = q.author?.display_name || q.author?.username || "kullanıcı";
 
   const needLogin = (what: string) => {
@@ -46,8 +48,10 @@ export function QuestionCard({
     return true;
   };
 
+  const act = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-shadow hover:shadow-lg motion-reduce:transition-none">
+    <article className="lift flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3">
         {q.author ? (
           <Link to="/u/$username" params={{ username: q.author.username }} className="flex min-w-0 items-center gap-2">
@@ -61,7 +65,7 @@ export function QuestionCard({
           <span className="text-sm text-muted-foreground">Bilinmeyen kullanıcı</span>
         )}
         {onSelect ? (
-          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <label className="flex min-h-11 items-center gap-1.5 text-xs text-muted-foreground">
             <input type="checkbox" className="size-4 accent-primary" checked={selected ?? false} onChange={(e) => onSelect(q.id, e.target.checked)} />
             Seç
           </label>
@@ -70,7 +74,7 @@ export function QuestionCard({
         ) : null}
       </header>
 
-      <Link to="/soru/$id" params={{ id: q.id }} className="block bg-muted" aria-label={q.title}>
+      <Link to="/soru/$id" params={{ id: q.id }} className="block border-y border-border bg-muted" aria-label={q.title}>
         {cover?.url ? (
           <img
             src={cover.url}
@@ -88,62 +92,80 @@ export function QuestionCard({
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-3">
+      <div className="flex flex-1 flex-col gap-2 px-4 pb-2 pt-3">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {q.is_official ? <OfficialBadge /> : null}
-          <span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground">{q.exam_type}</span>
-          <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
+          <span className="rounded-md border border-primary/50 px-2 py-0.5 font-semibold text-primary">{subjectLabel(q.subject)}</span>
+          <span className="rounded-md bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{q.exam_type}</span>
           <DifficultyStars value={q.difficulty} />
-          {q.topic ? <span className="truncate rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{q.topic.name}</span> : null}
           {q.solution_count > 0 ? (
-            <span className="inline-flex items-center gap-1 text-sky">
+            <span className="inline-flex items-center gap-1 font-medium text-success">
               <CheckCircle2 className="size-3.5" /> Çözümlü
             </span>
           ) : null}
         </div>
-        <Link to="/soru/$id" params={{ id: q.id }} className="line-clamp-2 text-sm font-semibold leading-snug hover:underline">
+        {q.topic ? <p className="truncate text-xs text-muted-foreground">Konu: {q.topic.name}</p> : null}
+        <Link to="/soru/$id" params={{ id: q.id }} className="line-clamp-2 text-[15px] font-semibold leading-snug hover:underline">
           {q.title}
         </Link>
-        <div className="mt-auto flex items-center gap-1 pt-1 text-sm text-muted-foreground">
+        <div className="-mx-2 mt-auto flex items-center border-t border-border pt-1">
           <button
             type="button"
             aria-label={liked ? "Beğeniyi kaldır" : "Beğen"}
             aria-pressed={liked}
             disabled={like.isPending}
-            onClick={() => !needLogin("Beğenmek") && like.mutate({ questionId: q.id, active: liked })}
-            className="inline-flex items-center gap-1 rounded-full px-2 py-1.5 hover:bg-muted"
+            onClick={() => {
+              if (needLogin("Beğenmek")) return;
+              setTapped("like");
+              like.mutate({ questionId: q.id, active: liked });
+            }}
+            className={`${act} ${liked ? "text-like hover:text-like" : ""}`}
           >
-            <Heart className={`size-[18px] ${liked ? "fill-like text-like" : ""}`} /> {q.like_count}
+            <Heart className={`size-[18px] ${liked ? "fill-like" : ""} ${tapped === "like" && liked ? "animate-tap" : ""}`} /> {q.like_count}
           </button>
-          <Link to="/soru/$id" params={{ id: q.id }} hash="yorumlar" aria-label="Yorumlar" className="inline-flex items-center gap-1 rounded-full px-2 py-1.5 hover:bg-muted">
+          <Link to="/soru/$id" params={{ id: q.id }} hash="yorumlar" aria-label="Yorumlar" className={act}>
             <MessageCircle className="size-[18px]" /> {q.comment_count}
           </Link>
-          <button type="button" aria-label="Bağlantıyı kopyala" onClick={() => void copyQuestionLink(q.id)} className="rounded-full p-1.5 hover:bg-muted">
-            <Link2 className="size-[18px]" />
-          </button>
-          <a
-            href={googleSearchUrl(q.title, q.description)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Google'da ara"
-            className="rounded-full p-1.5 hover:bg-muted"
-          >
-            <Search className="size-[18px]" />
-          </a>
           <button
             type="button"
             aria-label={saved ? "Kaydedilenlerden çıkar" : "Kaydet"}
             aria-pressed={saved}
             disabled={save.isPending}
-            onClick={() => !needLogin("Kaydetmek") && save.mutate({ questionId: q.id, active: saved })}
-            className="ml-auto rounded-full p-1.5 hover:bg-muted"
+            onClick={() => {
+              if (needLogin("Kaydetmek")) return;
+              setTapped("save");
+              save.mutate({ questionId: q.id, active: saved });
+            }}
+            className={`${act} ${saved ? "text-primary hover:text-primary" : ""}`}
           >
-            <Bookmark className={`size-[18px] ${saved ? "fill-primary text-primary" : ""}`} />
+            <Bookmark className={`size-[18px] ${saved ? "fill-primary" : ""} ${tapped === "save" && saved ? "animate-tap" : ""}`} /> {q.bookmark_count}
           </button>
+          <button type="button" aria-label="Bağlantıyı kopyala" onClick={() => void copyQuestionLink(q.id)} className={`${act} ml-auto`}>
+            <Link2 className="size-[18px]" />
+          </button>
+          <a href={googleSearchUrl(q.title, q.description)} target="_blank" rel="noopener noreferrer" aria-label="Google'da ara" className={act}>
+            <Search className="size-[18px]" />
+          </a>
         </div>
         <CardSolutions questionId={q.id} />
       </div>
     </article>
+  );
+}
+
+/** Placeholder cards with the same shape as real ones, so the page does not jump. */
+export function QuestionGridSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div role="status" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <span className="sr-only">Sorular yükleniyor…</span>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} aria-hidden="true" className={`overflow-hidden rounded-2xl border border-border bg-card ${i ? "hidden sm:block" : ""}`}>
+          <div className="flex items-center gap-2 px-4 py-3"><div className="skeleton size-8 rounded-full" /><div className="skeleton h-3 w-28 rounded" /></div>
+          <div className="skeleton aspect-[4/3] w-full" />
+          <div className="space-y-2 p-4"><div className="skeleton h-3 w-1/2 rounded" /><div className="skeleton h-4 w-4/5 rounded" /><div className="skeleton h-8 w-full rounded-lg" /></div>
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Archive, CheckCircle2, CreditCard, Flame, LogOut, Pencil, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { fetchSolvedCount, fetchStudySessions } from "@/lib/data";
 import { packageName, PACKAGE_PRICE_TL, PAYMENT_METHODS } from "@/lib/constants";
 import { formatMinutes, istanbulDate, streak, totalMinutes } from "@/lib/study";
 import { Button } from "@/components/ui/button";
@@ -16,6 +15,7 @@ import { LoadingState, UserAvatar } from "@/components/common";
 import { useConfirmation } from "@/components/confirmation";
 import { PackagePicker } from "@/components/package-picker";
 import { CARD } from "@/components/study-panels";
+import { BadgeList, LevelCard, useProgress } from "@/components/progress-panels";
 
 export const Route = createFileRoute("/_authenticated/profil")({
   head: () => ({
@@ -68,35 +68,39 @@ function SettingsPage() {
   const { user, profile, isAdmin, isCoach, signOut } = useAuth();
   const confirmation = useConfirmation();
   const userId = user?.id ?? "";
-  const study = useQuery({ queryKey: ["study", userId], queryFn: () => fetchStudySessions(userId), enabled: !!userId });
-  const solved = useQuery({ queryKey: ["study", "solved", userId], queryFn: () => fetchSolvedCount(userId), enabled: !!userId });
+  const progress = useProgress(userId);
   if (!user || !profile) return <LoadingState />;
-  const sessions = study.data ?? [];
+  const sessions = progress.sessions;
   const name = profile.display_name || profile.username;
   return (
     <div className="space-y-5">
       {confirmation.dialog}
-      <section className="bg-hero relative overflow-hidden rounded-3xl px-5 py-6 text-hero-foreground shadow-card sm:px-8 sm:py-8">
+      <section className="bg-hero relative overflow-hidden rounded-2xl px-5 py-6 text-hero-foreground sm:px-8 sm:py-8">
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-          <UserAvatar src={profile.avatarSrc} name={name} className="size-20 text-2xl ring-4 ring-hero-foreground/30" />
+          <UserAvatar src={profile.avatarSrc} name={name} className="size-20 text-2xl ring-2 ring-hero-foreground/25" />
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-extrabold tracking-tight">{name}</h1>
+            <h1 className="truncate text-2xl font-bold tracking-tight">{name}</h1>
             <p className="truncate text-sm text-hero-foreground/80">@{profile.username}</p>
             <p className="truncate text-sm text-hero-foreground/80">{user.email}</p>
           </div>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-          <div className="rounded-2xl bg-hero-foreground/10 px-3 py-2.5"><dt className="text-xs text-hero-foreground/70">Seçili paket</dt><dd className="truncate font-bold">{packageName(profile.package)}</dd></div>
-          <div className="rounded-2xl bg-hero-foreground/10 px-3 py-2.5"><dt className="text-xs text-hero-foreground/70">Kayıt tarihi</dt><dd className="truncate font-bold">{new Date(profile.created_at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</dd></div>
-          <div className="col-span-2 rounded-2xl bg-hero-foreground/10 px-3 py-2.5 sm:col-span-1"><dt className="text-xs text-hero-foreground/70">Hesap türü</dt><dd className="truncate font-bold">{isAdmin ? "Yönetici" : isCoach ? "Yetkili koç" : "Öğrenci"}</dd></div>
+          <div className="rounded-xl bg-hero-foreground/10 px-3 py-2.5"><dt className="text-xs text-hero-foreground/70">Seçili paket</dt><dd className="truncate font-bold">{packageName(profile.package)}</dd></div>
+          <div className="rounded-xl bg-hero-foreground/10 px-3 py-2.5"><dt className="text-xs text-hero-foreground/70">Kayıt tarihi</dt><dd className="truncate font-bold">{new Date(profile.created_at).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</dd></div>
+          <div className="col-span-2 rounded-xl bg-hero-foreground/10 px-3 py-2.5 sm:col-span-1"><dt className="text-xs text-hero-foreground/70">Hesap türü</dt><dd className="truncate font-bold">{isAdmin ? "Yönetici" : isCoach ? "Yetkili koç" : "Öğrenci"}</dd></div>
         </dl>
       </section>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard icon={Timer} label="Toplam çalışma" value={<CountUp value={totalMinutes(sessions)} format={formatMinutes} />} />
         <StatCard icon={Flame} label="Çalışma serisi" value={<><CountUp value={streak(sessions, istanbulDate())} /> gün</>} tone="gold" />
-        <StatCard icon={CheckCircle2} label="Çözdüğün soru" value={<CountUp value={solved.data ?? 0} />} tone="success" />
+        <StatCard icon={CheckCircle2} label="Çözdüğün soru" value={<CountUp value={progress.totals.solved} />} tone="success" />
       </dl>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <LevelCard data={progress} />
+        <BadgeList data={progress} />
+      </div>
 
       <Goals key={`${profile.daily_goal_minutes}-${profile.weekly_goal_minutes}`} userId={user.id} daily={profile.daily_goal_minutes} weekly={profile.weekly_goal_minutes} />
 

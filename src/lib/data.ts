@@ -364,3 +364,19 @@ export async function fetchCoachNotes(studentId: string): Promise<CoachNote[]> {
   if (error) throw new Error(error.message);
   return data;
 }
+
+export type ProgressRead = { solved: number; solvedToday: number; questions: number; trials: number };
+
+/** Counts behind the student's points, level and badges; `today` is the Istanbul date (YYYY-MM-DD). */
+export async function fetchProgressCounts(userId: string, today: string): Promise<ProgressRead> {
+  const head = { count: "exact", head: true } as const;
+  const [solved, solvedToday, questions, trials] = await Promise.all([
+    supabase.from("solutions").select("id", head).eq("user_id", userId),
+    supabase.from("solutions").select("id", head).eq("user_id", userId).gte("created_at", `${today}T00:00:00+03:00`),
+    supabase.from("questions").select("id", head).eq("user_id", userId).eq("status", "published"),
+    supabase.from("trial_exams").select("position", head).eq("user_id", userId),
+  ]);
+  const error = solved.error ?? solvedToday.error ?? questions.error ?? trials.error;
+  if (error) throw new Error(error.message);
+  return { solved: solved.count ?? 0, solvedToday: solvedToday.count ?? 0, questions: questions.count ?? 0, trials: trials.count ?? 0 };
+}

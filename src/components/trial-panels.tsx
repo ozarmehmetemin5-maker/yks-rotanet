@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Copy, FileSpreadsheet, GraduationCap, Loader2, Sparkles, Trash2, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Copy, FileSpreadsheet, GraduationCap, Loader2, Sparkles, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { CoachLink, Topic } from "@/lib/data";
@@ -30,7 +30,8 @@ function Delta({ value, unit, lowerIsBetter }: { value: number | null; unit?: st
   if (value === null) return <span className="text-xs text-muted-foreground">Önceki deneme yok</span>;
   if (value === 0) return <span className="text-xs text-muted-foreground">Değişmedi</span>;
   const good = lowerIsBetter ? value < 0 : value > 0;
-  return <span className={`text-xs font-semibold ${good ? "text-primary" : "text-destructive"}`}>{signed(value)}{unit ? ` ${unit}` : ""} önceki denemeye göre</span>;
+  const Arrow = value > 0 ? ArrowUp : ArrowDown;
+  return <span className={`inline-flex flex-wrap items-center gap-x-1 text-xs font-semibold ${good ? "text-success" : "text-destructive"}`}><Arrow className="size-3.5" aria-hidden="true" />{signed(value)} {unit ?? "net"} <span className="font-normal text-muted-foreground">önceki denemeye göre</span></span>;
 }
 
 /** Net and time at a glance: the latest trial, its change, and the averages. */

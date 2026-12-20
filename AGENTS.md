@@ -52,7 +52,7 @@ use the editor.
 
 - Visual styling stays in shared semantic tokens and presentation classes; do not alter data flows for a redesign. Why: keep the existing security and interaction rules intact.
 - Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
-- Görsel Atölye (`/atolye`): client-only SVG (polynomials up to degree 5, no sliders); maths in `src/lib/atelier.ts`; reads only topics, writes nothing.
+- Görsel Atölye (`/atolye`): client-only SVG, maths in `src/lib/atelier.ts`; writes nothing.
 - Deneme Takibi (`/deneme`): rules in `src/lib/trials.ts` (`TRACKS` keys match the `track` check on `trial_exams`), screens in `trial-panels.tsx`; only the owner writes, a coach reads via `coach_links` made by the `join_coach` RPC. Why: profiles are private; coaches never write.
 - AI trial analysis (`api/deneme-analizi.ts` + `trial-analysis.server.ts`): verifies the bearer token, reads trials through the caller's client, returns strict JSON (`student`, `coach`); runs only from the button. Why: summary must come from rows the caller may read.
 - Query keys also start with `trials`, `coach`, `study`, `arena`, `focus`, `chat`, `roles`.
@@ -67,4 +67,6 @@ use the editor.
 - Odak Modu is removed: `/odak` only redirects to `/arena`; its tables stay and `focus_sessions` remain in the archive JSON. Why: no data loss, old backups still restore.
 - Brand is "Rotanet", but the archive `format` literal stays `sorukampus-arsiv`. Why: backups made before the rename must still restore.
 - `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.
-- Solution videos: `solutions.youtube_id` and/or `video_path` (private `cozum-videolari` bucket, `<userId>/video/…`), rules in `video-rules.ts`; loaded only on tap, files via RLS blob download; not in archive JSON.
+- Solution videos: `solutions.youtube_id` and/or `video_path` (private `cozum-videolari` bucket); rules in `video-rules.ts`; loaded on tap; not in archive JSON.
+- Points/levels/badges: derived in `src/lib/progress.ts`, never stored.
+- Like/save/follow are optimistic; the refetch decides.

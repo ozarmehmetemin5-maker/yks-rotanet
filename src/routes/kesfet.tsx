@@ -7,8 +7,8 @@ import { isDifficulty, type Difficulty, EXAMS, isExam, isSubject, SUBJECTS, type
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { EmptyState, ErrorState, LoadingState, Pager } from "@/components/common";
-import { QuestionGrid } from "@/components/question-card";
+import { EmptyState, ErrorState, Pager } from "@/components/common";
+import { QuestionGrid, QuestionGridSkeleton } from "@/components/question-card";
 import { DifficultyPicker } from "@/components/difficulty-stars";
 
 type Search = {
@@ -189,7 +189,7 @@ function ExplorePage() {
 
       <div className="mt-6">
         {query.isPending ? (
-          <LoadingState />
+          <QuestionGridSkeleton count={6} />
         ) : query.isError ? (
           <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />
         ) : query.data.items.length === 0 ? (

@@ -36,7 +36,7 @@ const TONES = {
 
 export function StatCard({ icon: Icon, label, value, hint, tone = "primary" }: { icon: LucideIcon; label: string; value: ReactNode; hint?: ReactNode; tone?: keyof typeof TONES }) {
   return (
-    <div className="lift min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card">
+    <div className="min-w-0 rounded-2xl border border-border bg-card p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
         <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${TONES[tone]}`}><Icon className="size-4.5" /></span>
@@ -55,11 +55,11 @@ export function BarChart({ bars, goal, unit = "dk", height = 140 }: { bars: Bar[
   return (
     <div role="img" aria-label={bars.map((b) => `${b.label}: ${b.value} ${unit}`).join(", ")}>
       <div className="relative flex items-end gap-1.5 sm:gap-3" style={{ height }}>
-        {goal ? <span className="pointer-events-none absolute inset-x-0 border-t border-dashed border-violet/60" style={{ bottom: `${(goal / top) * 100}%` }}><span className="absolute -top-4 right-0 text-[10px] font-semibold text-violet">Hedef {goal} {unit}</span></span> : null}
+        {goal ? <span className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/50" style={{ bottom: `${(goal / top) * 100}%` }}><span className="absolute -top-4 right-0 text-[10px] font-semibold text-muted-foreground">Hedef {goal} {unit}</span></span> : null}
         {bars.map((b) => (
           <div key={b.label} className="flex h-full min-w-0 flex-1 flex-col justify-end" title={b.title ?? `${b.value} ${unit}`}>
             <span className="mb-1 truncate text-center text-[10px] font-semibold tabular-nums text-muted-foreground">{b.value || ""}</span>
-            <span className={`block w-full rounded-t-lg transition-[height] duration-700 ease-out ${b.active ? "bg-brand" : "bg-primary/25"}`} style={{ height: `${Math.max(b.value ? 4 : 1.5, (b.value / top) * 82)}%` }} />
+            <span className={`block w-full rounded-t-lg transition-[height] duration-700 ease-out ${b.active ? "bg-primary" : "bg-muted-foreground/25"}`} style={{ height: `${Math.max(b.value ? 4 : 1.5, (b.value / top) * 82)}%` }} />
           </div>
         ))}
       </div>
@@ -85,16 +85,16 @@ export function LineChart({ points, max, unit = "" }: { points: Point[]; max?: n
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={points.map((p) => `${p.label}: ${p.value}${unit}`).join(", ")}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--primary)" stopOpacity="0.3" />
+          <stop offset="0" stopColor="var(--primary)" stopOpacity="0.18" />
           <stop offset="1" stopColor="var(--primary)" stopOpacity="0" />
         </linearGradient>
       </defs>
       {[0, 0.5, 1].map((t) => <line key={t} x1={PAD} x2={W - PAD} y1={PAD + t * (H - PAD * 2)} y2={PAD + t * (H - PAD * 2)} stroke="var(--border)" strokeDasharray="4 4" />)}
       {points.length > 1 ? <path d={`${line} L${x(points.length - 1)},${H - PAD} L${x(0)},${H - PAD} Z`} fill={`url(#${id})`} /> : null}
-      <path d={line} fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       {points.map((p, i) => (
         <g key={p.label}>
-          <circle cx={x(i)} cy={y(p.value)} r="4.5" fill="var(--card)" stroke="var(--violet)" strokeWidth="2.5" />
+          <circle cx={x(i)} cy={y(p.value)} r="4.5" fill="var(--card)" stroke="var(--primary)" strokeWidth="2.5" />
           <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="17" fill="var(--muted-foreground)">{p.label}</text>
           {points.length <= 12 ? <text x={x(i)} y={y(p.value) - 11} textAnchor="middle" fontSize="17" fontWeight="700" fill="var(--foreground)">{p.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</text> : null}
         </g>
@@ -103,39 +103,30 @@ export function LineChart({ points, max, unit = "" }: { points: Point[]; max?: n
   );
 }
 
-/** A circular gauge; `value` runs from 0 to 1. */
-export function ProgressRing({ value, size = 132, stroke = 10, children, label }: { value: number; size?: number; stroke?: number; children?: ReactNode; label: string }) {
-  const id = useId();
+/** A circular gauge; `value` runs from 0 to 1. Turns green with `done`. */
+export function ProgressRing({ value, size = 132, stroke = 10, children, label, done = false }: { value: number; size?: number; stroke?: number; children?: ReactNode; label: string; done?: boolean }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--primary)" />
-            <stop offset="1" stopColor="var(--violet)" />
-          </linearGradient>
-        </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--secondary)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${id})`} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: "stroke-dashoffset 0.8s ease" }} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={done ? "var(--success)" : "var(--primary)"} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: "stroke-dashoffset 0.6s ease, stroke 0.3s ease" }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
     </div>
   );
 }
 
+/** Plain page title: icon, heading, one line of context and an optional action. */
 export function PageHeader({ title, subtitle, icon: Icon, action }: { title: string; subtitle: string; icon: LucideIcon; action?: ReactNode }) {
   return (
-    <header className="bg-hero relative overflow-hidden rounded-3xl px-5 py-6 text-hero-foreground shadow-card sm:px-8 sm:py-8">
-      <span aria-hidden="true" className="breathe pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-violet/40 blur-3xl" />
-      <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-hero-foreground/15 backdrop-blur-sm sm:size-14"><Icon className="size-6 sm:size-7" /></span>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-          <p className="mt-1 text-sm text-hero-foreground/80 sm:text-base">{subtitle}</p>
-        </div>
-        {action ? <div className="col-span-2 sm:col-span-1">{action}</div> : null}
+    <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border pb-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary"><Icon className="size-5" /></span>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
       </div>
+      {action ? <div className="col-span-2 sm:col-span-1">{action}</div> : null}
     </header>
   );
 }

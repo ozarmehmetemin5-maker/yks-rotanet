@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Loader2, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import summitLight from "@/assets/rotanet-summit-light.webp.asset.json";
 import summitDark from "@/assets/rotanet-summit-dark.webp.asset.json";
@@ -28,9 +28,9 @@ export function UserAvatar({ src, name, className }: { src: string | null | unde
 
 export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-        <Icon className="size-6" />
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+      <span className="flex size-11 items-center justify-center rounded-xl border border-border bg-card text-primary">
+        <Icon className="size-5" />
       </span>
       <h3 className="mt-4 text-base font-semibold">{title}</h3>
       {text ? <p className="mt-1 max-w-sm text-sm text-muted-foreground">{text}</p> : null}
@@ -39,10 +39,14 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
   );
 }
 
+/** Skeleton blocks instead of a spinner; the label stays for screen readers. */
 export function LoadingState({ label = "Yükleniyor…" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin" /> {label}
+    <div role="status" className="space-y-3 py-1">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden="true" className="skeleton h-5 w-2/5 rounded-md" />
+      <div aria-hidden="true" className="skeleton h-20 rounded-2xl" />
+      <div aria-hidden="true" className="skeleton h-20 rounded-2xl opacity-60" />
     </div>
   );
 }

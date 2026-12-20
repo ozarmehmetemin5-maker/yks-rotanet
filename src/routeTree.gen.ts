@@ -13,7 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AtolyeRouteImport } from './routes/atolye'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as GizlilikRouteImport } from './routes/gizlilik'
+import { Route as HakkimizdaRouteImport } from './routes/hakkimizda'
+import { Route as IletisimRouteImport } from './routes/iletisim'
 import { Route as KesfetRouteImport } from './routes/kesfet'
+import { Route as KurallarRouteImport } from './routes/kurallar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/arsiv'
@@ -49,9 +53,29 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GizlilikRoute = GizlilikRouteImport.update({
+  id: '/gizlilik',
+  path: '/gizlilik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HakkimizdaRoute = HakkimizdaRouteImport.update({
+  id: '/hakkimizda',
+  path: '/hakkimizda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IletisimRoute = IletisimRouteImport.update({
+  id: '/iletisim',
+  path: '/iletisim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KesfetRoute = KesfetRouteImport.update({
   id: '/kesfet',
   path: '/kesfet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KurallarRoute = KurallarRouteImport.update({
+  id: '/kurallar',
+  path: '/kurallar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -135,7 +159,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/atolye': typeof AtolyeRoute
   '/auth': typeof AuthRoute
+  '/gizlilik': typeof GizlilikRoute
+  '/hakkimizda': typeof HakkimizdaRoute
+  '/iletisim': typeof IletisimRoute
   '/kesfet': typeof KesfetRoute
+  '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
@@ -156,7 +184,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/atolye': typeof AtolyeRoute
   '/auth': typeof AuthRoute
+  '/gizlilik': typeof GizlilikRoute
+  '/hakkimizda': typeof HakkimizdaRoute
+  '/iletisim': typeof IletisimRoute
   '/kesfet': typeof KesfetRoute
+  '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
@@ -179,7 +211,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/atolye': typeof AtolyeRoute
   '/auth': typeof AuthRoute
+  '/gizlilik': typeof GizlilikRoute
+  '/hakkimizda': typeof HakkimizdaRoute
+  '/iletisim': typeof IletisimRoute
   '/kesfet': typeof KesfetRoute
+  '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/arsiv': typeof AuthenticatedArsivRoute
@@ -202,7 +238,11 @@ export interface FileRouteTypes {
     | '/'
     | '/atolye'
     | '/auth'
+    | '/gizlilik'
+    | '/hakkimizda'
+    | '/iletisim'
     | '/kesfet'
+    | '/kurallar'
     | '/reset-password'
     | '/arena'
     | '/arsiv'
@@ -223,7 +263,11 @@ export interface FileRouteTypes {
     | '/'
     | '/atolye'
     | '/auth'
+    | '/gizlilik'
+    | '/hakkimizda'
+    | '/iletisim'
     | '/kesfet'
+    | '/kurallar'
     | '/reset-password'
     | '/arena'
     | '/arsiv'
@@ -245,7 +289,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/atolye'
     | '/auth'
+    | '/gizlilik'
+    | '/hakkimizda'
+    | '/iletisim'
     | '/kesfet'
+    | '/kurallar'
     | '/reset-password'
     | '/_authenticated/arena'
     | '/_authenticated/arsiv'
@@ -268,7 +316,11 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AtolyeRoute: typeof AtolyeRoute
   AuthRoute: typeof AuthRoute
+  GizlilikRoute: typeof GizlilikRoute
+  HakkimizdaRoute: typeof HakkimizdaRoute
+  IletisimRoute: typeof IletisimRoute
   KesfetRoute: typeof KesfetRoute
+  KurallarRoute: typeof KurallarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiDenemeAnaliziRoute: typeof ApiDenemeAnaliziRoute
   ApiSoruAsistaniRoute: typeof ApiSoruAsistaniRoute
@@ -306,11 +358,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gizlilik': {
+      id: '/gizlilik'
+      path: '/gizlilik'
+      fullPath: '/gizlilik'
+      preLoaderRoute: typeof GizlilikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hakkimizda': {
+      id: '/hakkimizda'
+      path: '/hakkimizda'
+      fullPath: '/hakkimizda'
+      preLoaderRoute: typeof HakkimizdaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/iletisim': {
+      id: '/iletisim'
+      path: '/iletisim'
+      fullPath: '/iletisim'
+      preLoaderRoute: typeof IletisimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kesfet': {
       id: '/kesfet'
       path: '/kesfet'
       fullPath: '/kesfet'
       preLoaderRoute: typeof KesfetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kurallar': {
+      id: '/kurallar'
+      path: '/kurallar'
+      fullPath: '/kurallar'
+      preLoaderRoute: typeof KurallarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -455,7 +535,11 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AtolyeRoute: AtolyeRoute,
   AuthRoute: AuthRoute,
+  GizlilikRoute: GizlilikRoute,
+  HakkimizdaRoute: HakkimizdaRoute,
+  IletisimRoute: IletisimRoute,
   KesfetRoute: KesfetRoute,
+  KurallarRoute: KurallarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiDenemeAnaliziRoute: ApiDenemeAnaliziRoute,
   ApiSoruAsistaniRoute: ApiSoruAsistaniRoute,

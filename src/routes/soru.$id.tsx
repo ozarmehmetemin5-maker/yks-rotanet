@@ -3,6 +3,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, ChevronDown, FileDown, Flag, FolderPlus, Heart, ImageDown, Link2, MessageCircle, Pencil, Search, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { showPoints } from "@/components/points-float";
+import { POINTS } from "@/lib/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchCollections, fetchComments, fetchQuestion, fetchSolutions, type CommentItem, type QuestionItem, type Solution } from "@/lib/data";
 import { googleSearchUrl, subjectLabel, timeAgo } from "@/lib/constants";
@@ -176,6 +178,8 @@ function Solutions({ q }: { q: QuestionItem }) {
     },
     onSuccess: async () => {
       toast.success("Çözümün eklendi.");
+      showPoints(POINTS.solution);
+      void qc.invalidateQueries({ queryKey: ["study", "progress"] });
       setSteps([newStep()]);
       setVideo(emptyVideo());
       setAdding(false);
