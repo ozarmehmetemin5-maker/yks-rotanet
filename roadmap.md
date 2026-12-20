@@ -68,4 +68,4 @@
 
 ## Gemini anahtarı (20 Aralık)
 - [x] İki AI özelliği sunucu tarafındaki GOOGLE_API_KEY ile Gemini’ye bağlı; akış, kayıt ve ayrı taktik testleri geçti. Ekran değişikliği yok.
-- [ ] Gerçek Gemini yanıtı ve asistan sohbetinin yenileme sonrası kaydını doğrula (test çağrıları devam ediyor).
+- [x] Test öğrencisiyle gerçek Gemini soru yanıtı, akış ve yenileme sonrası sohbet kaydı doğrulandı; iki AI adresi girişsiz isteği reddediyor. 124 test geçti. Deneme analizinin ayrı taktikleri otomatik testte doğrulandı; gerçek deneme verisiyle model çıktısı ayrıca denenmedi.
