@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { ExternalLink, Play, Trash2, Video } from "lucide-react";
 import { toast } from "sonner";
 import { fetchVideoBlob } from "@/lib/storage";
 import { formatMegabytes, parseYoutubeId, validateVideo, VIDEO_ACCEPT, youtubeEmbedUrl, youtubeWatchUrl } from "@/lib/video-rules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+const VideoPlayer = lazy(() => import("./video-player"));
 
 export type VideoDraft = { youtube: string; file: File | null };
 
@@ -53,41 +55,20 @@ export function YoutubePlayer({ id, title }: { id: string; title: string }) {
 }
 
 function UploadedPlayer({ path, title }: { path: string; title: string }) {
-  const [state, setState] = useState<{ status: "idle" | "loading" | "error" } | { status: "ready"; url: string }>({ status: "idle" });
-  const urlRef = useRef<string | null>(null);
-  useEffect(() => () => {
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-  }, []);
-
-  const load = async () => {
-    setState({ status: "loading" });
-    try {
-      const blob = await fetchVideoBlob(path);
-      const url = URL.createObjectURL(blob);
-      urlRef.current = url;
-      setState({ status: "ready", url });
-    } catch {
-      setState({ status: "error" });
-    }
-  };
-
-  if (state.status === "ready") {
-    return <video src={state.url} controls autoPlay playsInline aria-label={title} className="aspect-video w-full rounded-lg border border-border bg-muted" />;
+  const [started, setStarted] = useState(false);
+  const load = useCallback(async () => URL.createObjectURL(await fetchVideoBlob(path)), [path]);
+  if (started) {
+    return (
+      <Suspense fallback={<div role="status" className="skeleton aspect-video w-full rounded-lg"><span className="sr-only">Video hazırlanıyor…</span></div>}>
+        <VideoPlayer load={load} title={title} resumeKey={`cozum:${path}`} />
+      </Suspense>
+    );
   }
   return (
-    <div>
-      <button
-        type="button"
-        disabled={state.status === "loading"}
-        aria-label={`${title} videosunu oynat`}
-        onClick={() => void load()}
-        className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-border bg-muted text-sm font-medium text-muted-foreground"
-      >
-        <PlayBadge />
-        {state.status === "loading" ? "Video hazırlanıyor…" : "Çözüm videosunu oynat"}
-      </button>
-      {state.status === "error" ? <p role="alert" className="mt-1.5 text-sm text-destructive">Video açılamadı. Tekrar denemek için dokun.</p> : null}
-    </div>
+    <button type="button" aria-label={`${title} videosunu oynat`} onClick={() => setStarted(true)} className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-border bg-muted text-sm font-medium text-muted-foreground">
+      <PlayBadge />
+      Çözüm videosunu oynat
+    </button>
   );
 }
 
@@ -150,7 +131,7 @@ export function VideoField({ video, onChange }: { video: VideoDraft; onChange: (
           <Video className="size-4" /> Video dosyası yükle
         </Button>
       )}
-      <p className="mt-2 text-xs text-muted-foreground">MP4, WEBM veya MOV · en fazla 100 MB. Daha uzun çekimler için YouTube linki kullan.</p>
+      <p className="mt-2 text-xs text-muted-foreground">MP4, WEBM veya MOV · en fazla 200 MB. Daha uzun çekimler için YouTube linki kullan.</p>
     </div>
   );
 }

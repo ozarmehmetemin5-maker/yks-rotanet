@@ -52,7 +52,7 @@ use the editor.
 
 - Visual styling stays in shared semantic tokens and presentation classes; do not alter data flows for a redesign. Why: keep the existing security and interaction rules intact.
 - Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
-- Görsel Atölye (`/atolye`): client-only SVG, maths in `src/lib/atelier.ts`; writes nothing.
+- Görsel Atölye (`/atolye`): client-only SVG, `src/lib/atelier.ts`; writes nothing.
 - Deneme Takibi (`/deneme`): rules in `src/lib/trials.ts` (`TRACKS` keys match the `track` check on `trial_exams`), screens in `trial-panels.tsx`; only the owner writes, a coach reads via `coach_links` made by the `join_coach` RPC. Why: profiles are private; coaches never write.
 - AI trial analysis (`api/deneme-analizi.ts`): bearer-verified, reads through the caller's client, strict JSON; runs only from the button.
 - Query keys also start with `trials`, `coach`, `study`, `arena`, `focus`, `chat`, `roles`.
@@ -64,11 +64,11 @@ use the editor.
 - `discussion_messages` trigger writes `author_name`. Why: profiles are private.
 - Focus minutes reach `study_sessions` only after confirmation (`focus_session_id` unique).
 - Archive JSON v2 (v1 restores).
-- Odak Modu is removed: `/odak` redirects to `/arena`; its tables and archive `focus_sessions` stay. Why: old backups still restore.
+- Odak Modu is removed: `/odak` redirects to `/arena`; tables stay for old backups.
 - Brand is "Rotanet", but the archive `format` literal stays `sorukampus-arsiv`. Why: backups made before the rename must still restore.
 - `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.
-- Solution videos: `youtube_id`/`video_path` (private bucket), `video-rules.ts`; not in archive JSON.
+- Videos: solutions `youtube_id`/`video_path`; question `video_url`/`video_poster` only via `admin_set_question_video`, streamed by `api/public/soru-video/$id`. Not in archive.
 - Points, streak, badges, groups, invites, daily question, signup source: database functions only; no client writes.
-- `api/public/soru-gorsel/$id`: OG image read as anon under RLS.
+- `api/public/soru-gorsel/$id`: OG image as anon.
 - Units = `topics`, topics = `subtopics`.
 - Like/save/follow: optimistic; refetch decides.

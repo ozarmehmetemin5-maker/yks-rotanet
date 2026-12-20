@@ -103,14 +103,14 @@ export function LineChart({ points, max, unit = "" }: { points: Point[]; max?: n
   );
 }
 
-/** A circular gauge; `value` runs from 0 to 1. Turns green with `done`. */
-export function ProgressRing({ value, size = 132, stroke = 10, children, label, done = false }: { value: number; size?: number; stroke?: number; children?: ReactNode; label: string; done?: boolean }) {
+/** A circular gauge; `value` runs from 0 to 1 and the ring stays full beyond it. Green with `done`, gold with `over`. */
+export function ProgressRing({ value, size = 132, stroke = 10, children, label, done = false, over = false }: { value: number; size?: number; stroke?: number; children?: ReactNode; label: string; done?: boolean; over?: boolean }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--secondary)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={done ? "var(--success)" : "var(--primary)"} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: "stroke-dashoffset 0.6s ease, stroke 0.3s ease" }} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={over ? "var(--gold)" : done ? "var(--success)" : "var(--primary)"} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)} style={{ transition: "stroke-dashoffset 0.6s ease, stroke 0.3s ease" }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
     </div>

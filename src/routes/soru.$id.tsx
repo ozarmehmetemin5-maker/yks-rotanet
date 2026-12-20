@@ -26,6 +26,7 @@ import { copyQuestionLink } from "@/components/question-card";
 import { hasSolutionContent, newStep, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
 import { emptyVideo, SolutionVideos, type VideoDraft } from "@/components/solution-video";
 import { QuestionShareTools, QuestionVideo } from "@/components/growth";
+import { QuestionSolutionVideo, QuestionVideoManager } from "@/components/question-solution-video";
 import { askToJoin } from "@/components/join-dialog";
 import { SITE_URL } from "@/lib/growth";
 
@@ -624,6 +625,8 @@ function QuestionPage() {
       ) : null}
 
       <QuestionVideo q={q} />
+      <QuestionSolutionVideo q={q} />
+      {isAdmin ? <QuestionVideoManager q={q} /> : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button variant={liked ? "default" : "outline"} size="sm" aria-pressed={liked} disabled={like.isPending} onClick={() => !needLogin("Beğenmek") && like.mutate({ questionId: q.id, active: liked })}>

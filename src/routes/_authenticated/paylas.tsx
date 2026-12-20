@@ -22,6 +22,7 @@ import { ImagePicker, type PickedImage } from "@/components/image-picker";
 import { DifficultyPicker } from "@/components/difficulty-stars";
 import { hasSolutionContent, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
 import { emptyVideo, type VideoDraft } from "@/components/solution-video";
+import { emptyQuestionVideo, questionVideoChanged, questionVideoProblem, QuestionVideoField, saveQuestionVideo, type QuestionVideoDraft } from "@/components/question-solution-video";
 
 export const Route = createFileRoute("/_authenticated/paylas")({
   validateSearch: (s: Record<string, unknown>): { duzenle?: string } => {
@@ -46,7 +47,7 @@ const selectClass = "h-10 w-full rounded-lg border border-input bg-background px
 
 function SharePage() {
   const { duzenle } = Route.useSearch();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const confirmation = useConfirmation();
@@ -67,6 +68,8 @@ function SharePage() {
   const [images, setImages] = useState<PickedImage[]>([]);
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [video, setVideo] = useState<VideoDraft>(emptyVideo);
+  const [qVideo, setQVideo] = useState<QuestionVideoDraft>(emptyQuestionVideo);
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [loadedId, setLoadedId] = useState<string | null>(null);
 
@@ -108,6 +111,11 @@ function SharePage() {
       toast.error("En az bir soru görseli eklemelisin.");
       return;
     }
+    const videoProblem = isAdmin ? questionVideoProblem(qVideo, Boolean(existing.data?.video_url)) : null;
+    if (videoProblem) {
+      toast.error(videoProblem);
+      return;
+    }
     setBusy(true);
     const uploaded: string[] = [];
     let createdId: string | null = null;
@@ -141,6 +149,14 @@ function SharePage() {
       const ins = await supabase.from("question_images").insert(finalPaths.map((path, position) => ({ question_id: questionId, user_id: user.id, path, position })));
       if (ins.error) throw new Error(ins.error.message);
       await removeImages(before.filter((p) => !finalPaths.includes(p)));
+
+      if (isAdmin && questionVideoChanged(qVideo)) {
+        try {
+          await saveQuestionVideo(user.id, { id: questionId, video_url: existing.data?.video_url ?? null, video_poster: existing.data?.video_poster ?? null }, qVideo, setUploadPct);
+        } catch (e) {
+          toast.error(`Soru kaydedildi ama çözüm videosu eklenemedi: ${e instanceof Error ? e.message : "bilinmeyen hata"} Videoyu soru sayfasından tekrar ekleyebilirsin.`);
+        }
+      }
 
       if (!duzenle && hasSolutionContent(steps, video)) {
         try {
@@ -257,9 +273,17 @@ function SharePage() {
           </section>
         ) : null}
 
+        {isAdmin ? (
+          <section className="rounded-2xl border border-border bg-card p-4">
+            <h2 className="font-semibold">Çözüm videosu (isteğe bağlı)</h2>
+            <p className="mb-3 mt-1 text-sm text-muted-foreground">Yalnızca yönetici ekleyebilir. Video soru sayfasında, giriş yapmayanlar dahil herkese açık oynar.</p>
+            <QuestionVideoField draft={qVideo} onChange={setQVideo} current={existing.data?.video_url ?? null} progress={uploadPct} disabled={busy} allowRemove />
+          </section>
+        ) : null}
+
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>
-            {busy ? "Kaydediliyor…" : duzenle ? "Kaydet ve yayınla" : "Paylaş"}
+            {busy ? (uploadPct !== null ? `Video yükleniyor… %${uploadPct}` : "Kaydediliyor…") : duzenle ? "Kaydet ve yayınla" : "Paylaş"}
           </Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => requestSubmit("draft")}>
             Taslak olarak kaydet

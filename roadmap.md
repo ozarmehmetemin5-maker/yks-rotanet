@@ -58,3 +58,7 @@
 
 ## YouTube/Instagram'dan gelenler (20 Aralık, ikinci istek)
 - [x] Soruya video linki, /youtube ve /instagram, kayıt kaynağı listesi, üye ol penceresi ve soruya dönüş, 3 adımlı karşılama, günün sorusu, hikâye kartları, QR ve kısa link, davet sistemi, paylaşım görseli
+
+## Yönetici çözüm videosu ve sınırsız günlük hedef (20 Aralık, üçüncü istek)
+- [x] Soruya yönetici çözüm videosu (dosya ya da YouTube/Vimeo), kapak, ilerleme çubuğu, değiştir/sil; izleme oynatıcısı (hız, 10 sn, kaldığın yerden devam, tekrar dene); günlük soru sayısında ve yüzdede üst sınır kaldırıldı. Test hesabıyla telefonda denendi.
+- [ ] Denenmedi: gerçek 200 MB'a yakın dosya, iPhone Safari'de tam ekran, YouTube/Vimeo videosunun kendisinin oynaması

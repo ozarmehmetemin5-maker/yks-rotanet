@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchCoachNotes, type CoachLink } from "@/lib/data";
 import { timeAgo } from "@/lib/constants";
+import { goalPercent } from "@/lib/progress";
 import { formatMinutes, goalDays, minutesOn, streak, weekBars, weekMinutes, type StudySession } from "@/lib/study";
 import { num, trialTotals, type Trial, type TrialTrack } from "@/lib/trials";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export function StudyOverview({ sessions, today, dailyGoal, weeklyGoal }: { sess
     <Panel title="Çalışma süresi ve hedefler">
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={Timer} label="Bugün" value={formatMinutes(minutesOn(sessions, today))} {...(dailyGoal ? { hint: `Günlük hedef ${formatMinutes(dailyGoal)}` } : {})} />
-        <StatCard icon={Target} label="Bu hafta" value={formatMinutes(week)} tone="violet" {...(weeklyGoal ? { hint: `Haftalık hedefin %${Math.min(100, Math.round((week / weeklyGoal) * 100))}’i` } : {})} />
+        <StatCard icon={Target} label="Bu hafta" value={formatMinutes(week)} tone="violet" {...(weeklyGoal ? { hint: `Haftalık hedefin %${goalPercent(week, weeklyGoal)}’i` } : {})} />
         <StatCard icon={Flame} label="Çalışma serisi" value={`${streak(sessions, today)} gün`} tone="gold" />
         {dailyGoal ? <StatCard icon={CalendarCheck} label="Tamamlanan hedef" value={`${goalDays(sessions, dailyGoal)} gün`} tone="success" hint="Günlük hedefe ulaşılan günler" /> : <StatCard icon={CalendarCheck} label="Çalışılan gün" value={`${new Set(sessions.map((s) => s.study_date)).size} gün`} tone="success" />}
       </dl>
@@ -49,8 +50,11 @@ export function StudyOverview({ sessions, today, dailyGoal, weeklyGoal }: { sess
       </div>
       {weeklyGoal ? (
         <div className="mt-4">
-          <div className="mb-1 flex justify-between text-xs font-medium"><span>Haftalık hedef</span><span className="tabular-nums text-muted-foreground">{formatMinutes(week)} / {formatMinutes(weeklyGoal)}</span></div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={weeklyGoal} aria-valuenow={Math.min(week, weeklyGoal)} aria-label="Haftalık hedef"><span className="bg-brand block h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.min(100, (week / weeklyGoal) * 100)}%` }} /></div>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 text-xs font-medium">
+            <span className="inline-flex items-center gap-2">Haftalık hedef{week > weeklyGoal ? <span className="rounded-full border border-gold/70 bg-gold/15 px-2 py-0.5 font-semibold">Hedef aşıldı 🔥</span> : null}</span>
+            <span className="tabular-nums text-muted-foreground">{formatMinutes(week)} / {formatMinutes(weeklyGoal)} · %{goalPercent(week, weeklyGoal)}</span>
+          </div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={weeklyGoal} aria-valuenow={week} aria-valuetext={`Yüzde ${goalPercent(week, weeklyGoal)}`} aria-label="Haftalık hedef"><span className={`block h-full rounded-full transition-[width,background-color] duration-700 ${week > weeklyGoal ? "bg-gold" : week === weeklyGoal ? "bg-success" : "bg-brand"}`} style={{ width: `${Math.min(100, (week / weeklyGoal) * 100)}%` }} /></div>
         </div>
       ) : null}
     </Panel>

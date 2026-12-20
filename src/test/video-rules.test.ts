@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { MAX_VIDEO_BYTES, parseYoutubeId, validateVideo } from "@/lib/video-rules";
+import { MAX_VIDEO_BYTES, normalizeVideoLink, parseVideoSource, parseYoutubeId, resumeAt, validateQuestionVideo, validateVideo } from "@/lib/video-rules";
 
 describe("solution video upload rules", () => {
-  it("accepts MP4, WEBM and MOV up to 100 MB", () => {
+  it("accepts MP4, WEBM and MOV up to 200 MB", () => {
     for (const type of ["video/mp4", "video/webm", "video/quicktime"]) expect(validateVideo({ type, size: 1000 })).toBeNull();
-    expect(MAX_VIDEO_BYTES).toBe(100 * 1024 * 1024);
+    expect(MAX_VIDEO_BYTES).toBe(200 * 1024 * 1024);
     expect(validateVideo({ type: "video/mp4", size: MAX_VIDEO_BYTES })).toBeNull();
   });
 
@@ -35,5 +35,30 @@ describe("YouTube solution links", () => {
     for (const link of ["", "merhaba", "https://example.com/watch?v=dQw4w9WgXcQ", "https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/watch?v=kisa", "https://www.youtube.com/@kanal", "javascript:alert(1)"]) {
       expect(parseYoutubeId(link)).toBeNull();
     }
+  });
+});
+
+describe("administrator's question video", () => {
+  it("accepts only MP4 and WEBM up to 200 MB", () => {
+    expect(validateQuestionVideo({ type: "video/mp4", size: 200 * 1024 * 1024 })).toBeNull();
+    expect(validateQuestionVideo({ type: "video/webm", size: 1000 })).toBeNull();
+    expect(validateQuestionVideo({ type: "video/quicktime", size: 1000 })).not.toBeNull();
+    expect(validateQuestionVideo({ type: "video/mp4", size: 200 * 1024 * 1024 + 1 })).toContain("200 MB");
+  });
+
+  it("stores YouTube and Vimeo links in one form and rejects anything else", () => {
+    expect(normalizeVideoLink("youtu.be/dQw4w9WgXcQ")).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(normalizeVideoLink("https://player.vimeo.com/video/123456789?h=abc123def0")).toBe("https://vimeo.com/123456789/abc123def0");
+    expect(normalizeVideoLink("https://vimeo.com/123456789")).toBe("https://vimeo.com/123456789");
+    expect(normalizeVideoLink("https://example.com/video.mp4")).toBeNull();
+    expect(parseVideoSource("https://vimeo.com/123456789")).toEqual({ kind: "vimeo", id: "123456789", hash: null });
+    expect(parseVideoSource("a/video/b.mp4")).toEqual({ kind: "file", path: "a/video/b.mp4" });
+    expect(parseVideoSource(null)).toBeNull();
+  });
+
+  it("continues from the saved second, but not from the very start or the very end", () => {
+    expect(resumeAt(200.7, 600)).toBe(200);
+    expect(resumeAt(3, 600)).toBe(0);
+    expect(resumeAt(595, 600)).toBe(0);
   });
 });

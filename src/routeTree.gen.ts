@@ -37,6 +37,7 @@ import { Route as SKodRouteImport } from './routes/s.$kod'
 import { Route as SoruIdRouteImport } from './routes/soru.$id'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as ApiPublicSoruGorselIdRouteImport } from './routes/api/public/soru-gorsel.$id'
+import { Route as ApiPublicSoruVideoIdRouteImport } from './routes/api/public/soru-video.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -178,6 +179,11 @@ const ApiPublicSoruGorselIdRoute = ApiPublicSoruGorselIdRouteImport.update({
   path: '/api/public/soru-gorsel/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSoruVideoIdRoute = ApiPublicSoruVideoIdRouteImport.update({
+  id: '/api/public/soru-video/$id',
+  path: '/api/public/soru-video/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
   '/api/public/soru-gorsel/$id': typeof ApiPublicSoruGorselIdRoute
+  '/api/public/soru-video/$id': typeof ApiPublicSoruVideoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
   '/api/public/soru-gorsel/$id': typeof ApiPublicSoruGorselIdRoute
+  '/api/public/soru-video/$id': typeof ApiPublicSoruVideoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
   '/api/public/soru-gorsel/$id': typeof ApiPublicSoruGorselIdRoute
+  '/api/public/soru-video/$id': typeof ApiPublicSoruVideoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/soru/$id'
     | '/u/$username'
     | '/api/public/soru-gorsel/$id'
+    | '/api/public/soru-video/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/soru/$id'
     | '/u/$username'
     | '/api/public/soru-gorsel/$id'
+    | '/api/public/soru-video/$id'
   id:
     | '__root__'
     | '/'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/soru/$id'
     | '/u/$username'
     | '/api/public/soru-gorsel/$id'
+    | '/api/public/soru-video/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -378,6 +390,7 @@ export interface RootRouteChildren {
   SoruIdRoute: typeof SoruIdRoute
   UUsernameRoute: typeof UUsernameRoute
   ApiPublicSoruGorselIdRoute: typeof ApiPublicSoruGorselIdRoute
+  ApiPublicSoruVideoIdRoute: typeof ApiPublicSoruVideoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -578,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSoruGorselIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/soru-video/$id': {
+      id: '/api/public/soru-video/$id'
+      path: '/api/public/soru-video/$id'
+      fullPath: '/api/public/soru-video/$id'
+      preLoaderRoute: typeof ApiPublicSoruVideoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -629,6 +649,7 @@ const rootRouteChildren: RootRouteChildren = {
   SoruIdRoute: SoruIdRoute,
   UUsernameRoute: UUsernameRoute,
   ApiPublicSoruGorselIdRoute: ApiPublicSoruGorselIdRoute,
+  ApiPublicSoruVideoIdRoute: ApiPublicSoruVideoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -105,3 +105,13 @@ export function istanbulHour(now: Date = new Date()): number {
 export function streakAtRisk(streak: number, solvedToday: number, goal: number, hour: number): boolean {
   return hour >= 18 && streak > 0 && solvedToday < goal;
 }
+
+/** Share of the daily goal reached, never capped: 250 of 200 is 125. */
+export function goalPercent(done: number, goal: number): number {
+  return goal > 0 ? Math.round((Math.max(0, done) / goal) * 100) : 0;
+}
+
+/** "open" below the goal, "done" exactly on it, "over" once it is passed. */
+export function goalState(done: number, goal: number): "open" | "done" | "over" {
+  return done > goal ? "over" : done === goal && goal > 0 ? "done" : "open";
+}

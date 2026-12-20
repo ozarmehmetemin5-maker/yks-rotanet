@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProgress, fetchStudySessions, logSolved, type ProfileItem } from "@/lib/data";
 import { formatMinutes, istanbulDate, minutesOn } from "@/lib/study";
-import { BADGES, daysUntil, EMPTY_PROGRESS, istanbulHour, levelOf, percentChange, POINTS, streakAtRisk, weekChange, YKS_DATE, type BadgeId } from "@/lib/progress";
+import { BADGES, daysUntil, EMPTY_PROGRESS, goalPercent, istanbulHour, levelOf, percentChange, POINTS, streakAtRisk, weekChange, YKS_DATE, type BadgeId } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CountUp, ProgressRing } from "./charts";
@@ -43,7 +43,9 @@ export function TodayGoalCard({ profile, data }: { profile: ProfileItem; data: P
   const [draft, setDraft] = useState(String(goal));
   const minutes = minutesOn(sessions, today);
   const done = solvedToday >= goal;
-  const percent = Math.min(100, Math.round((solvedToday / goal) * 100));
+  const over = solvedToday > goal;
+  const percent = goalPercent(solvedToday, goal);
+  const [extra, setExtra] = useState("");
   const atRisk = streakAtRisk(data.streak, solvedToday, goal, istanbulHour());
   const log = useMutation({
     mutationFn: logSolved,
@@ -70,14 +72,18 @@ export function TodayGoalCard({ profile, data }: { profile: ProfileItem; data: P
   };
   const stat = "min-w-0 px-2 text-center first:pl-0 last:pr-0";
   return (
-    <section aria-labelledby="today-goal" data-done={done} className={`${CARD} transition-colors duration-300 ${done ? "animate-done border-success/60 bg-success/10" : ""}`}>
+    <section aria-labelledby="today-goal" data-done={done} data-over={over} className={`${CARD} transition-colors duration-300 ${over ? "animate-done border-gold/70 bg-gold/10" : done ? "animate-done border-success/60 bg-success/10" : ""}`}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-6">
-        <ProgressRing value={solvedToday / goal} size={104} stroke={9} done={done} label={`Günlük hedefin yüzde ${percent} kadarı tamamlandı`}>
-          {done ? <CheckCircle2 className="animate-pop size-9 text-success" aria-hidden="true" /> : <span className="text-xl font-bold">%{percent}</span>}
+        <ProgressRing value={solvedToday / goal} size={104} stroke={9} done={done} over={over} label={`Günlük hedefin yüzde ${percent} kadarı tamamlandı`}>
+          <span className={`font-bold ${percent >= 1000 ? "text-base" : "text-xl"} ${over ? "text-gold" : done ? "text-success" : ""}`}>%{percent}</span>
+          {done && !over ? <CheckCircle2 className="animate-pop size-5 text-success" aria-hidden="true" /> : null}
         </ProgressRing>
         <div className="min-w-0">
-          <h2 id="today-goal" className={LABEL}>Bugünkü hedef</h2>
-          <p className="mt-1 text-lg font-bold leading-snug tracking-tight sm:text-xl">{done ? "Bugünkü hedef tamam." : `Hedefe ${goal - solvedToday} soru kaldı.`}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="today-goal" className={LABEL}>Bugünkü hedef</h2>
+            {over ? <span className="animate-pop rounded-full border border-gold/70 bg-gold/15 px-2 py-0.5 text-xs font-semibold">Hedef aşıldı 🔥</span> : null}
+          </div>
+          <p className="mt-1 text-lg font-bold leading-snug tracking-tight sm:text-xl">{over ? `Hedefini ${solvedToday - goal} soru aştın.` : done ? "Bugünkü hedef tamam." : `Hedefe ${goal - solvedToday} soru kaldı.`}</p>
           {editing ? (
             <form onSubmit={onGoal} className="mt-1.5 grid grid-cols-[5rem_auto_auto] items-center gap-1.5">
               <Input autoFocus value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" aria-label="Günlük soru hedefi" className="text-base" />
@@ -95,9 +101,13 @@ export function TodayGoalCard({ profile, data }: { profile: ProfileItem; data: P
       <div role="group" aria-label="Bugün çözdüğün soruları ekle" className="mt-4 grid grid-cols-4 gap-2">
         <Button type="button" variant="outline" aria-label="1 soru geri al" disabled={log.isPending || solvedToday === 0} onClick={() => log.mutate(-1)}><Minus className="size-4" /></Button>
         {STEPS.map((n) => (
-          <Button key={n} type="button" variant={n === 1 ? "default" : "secondary"} disabled={log.isPending || solvedToday >= 200} onClick={() => log.mutate(n)}>+{n} soru</Button>
+          <Button key={n} type="button" variant={n === 1 ? "default" : "secondary"} disabled={log.isPending} onClick={() => log.mutate(n)}>+{n} soru</Button>
         ))}
       </div>
+      <form className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={(e) => { e.preventDefault(); const n = Number(extra); if (!Number.isInteger(n) || n < 1) return void toast.error("Eklemek istediğin soru sayısını yaz."); log.mutate(n, { onSuccess: () => setExtra("") }); }}>
+        <Input value={extra} onChange={(e) => setExtra(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" placeholder="Başka bir sayı yaz" aria-label="Eklenecek soru sayısı" className="text-base" />
+        <Button type="submit" variant="outline" disabled={log.isPending || !extra}>Ekle</Button>
+      </form>
       <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-t border-border pt-4">
         <div className={stat}><dt className="truncate text-xs text-muted-foreground">Günlük seri</dt><dd className="mt-0.5 inline-flex items-center gap-1 text-xl font-bold"><Flame className={`size-5 ${data.streak ? "fill-amber text-amber" : "text-muted-foreground"}`} aria-hidden="true" /><CountUp value={data.streak} /></dd></div>
         <div className={stat}><dt className="truncate text-xs text-muted-foreground">Çalışılan süre</dt><dd className="mt-0.5 truncate text-xl font-bold"><CountUp value={minutes} format={formatMinutes} /></dd></div>

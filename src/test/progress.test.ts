@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BADGES, daysUntil, levelOf, parseProgress, percentChange, pointsOf, streakAtRisk, weekChange, YKS_DATE } from "@/lib/progress";
+import { goalPercent, goalState, BADGES, daysUntil, levelOf, parseProgress, percentChange, pointsOf, streakAtRisk, weekChange, YKS_DATE } from "@/lib/progress";
 
 const s = (study_date: string, minutes: number) => ({ study_date, minutes });
 const none = { solved: 0, questions: 0, trials: 0, minutes: 0, accepted: 0, solvedQuestions: 0, daily: 0, invites: 0 };
@@ -57,5 +57,19 @@ describe("optimistic like and save counts", () => {
     expect(patchQuestionCount({ id: "b", like_count: 0 }, "b", "like_count", -1)).toEqual({ id: "b", like_count: 0 });
     const solutions = [{ id: "a", steps: [] }];
     expect(patchQuestionCount(solutions, "a", "like_count", 1)).toEqual(solutions);
+  });
+});
+
+describe("daily goal percentage", () => {
+  it("is not capped at 100", () => {
+    expect(goalPercent(250, 200)).toBe(125);
+    expect(goalPercent(400, 200)).toBe(200);
+    expect(goalPercent(100, 200)).toBe(50);
+  });
+
+  it("is over only once the goal is passed", () => {
+    expect(goalState(199, 200)).toBe("open");
+    expect(goalState(200, 200)).toBe("done");
+    expect(goalState(201, 200)).toBe("over");
   });
 });

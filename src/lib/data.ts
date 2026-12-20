@@ -38,6 +38,8 @@ export type QuestionItem = {
   youtube_id: string | null;
   instagram_url: string | null;
   short_code: string | null;
+  video_url: string | null;
+  video_poster: string | null;
   author: Author | null;
   images: QuestionImage[];
 };
@@ -49,7 +51,7 @@ type RawQuestion = Omit<QuestionItem, "author" | "images"> & {
 };
 
 const AUTHOR = "id,username,display_name,avatar_url";
-const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,is_official,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),subtopic:subtopics!questions_subtopic_id_fkey(id,name),accepted_comment_id,youtube_id,instagram_url,short_code,author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
+const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,is_official,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),subtopic:subtopics!questions_subtopic_id_fkey(id,name),accepted_comment_id,youtube_id,instagram_url,short_code,video_url,video_poster,author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
 
 async function hydrate(rows: RawQuestion[]): Promise<QuestionItem[]> {
   const paths: Array<string | null> = [];
@@ -400,7 +402,7 @@ export async function fetchProgress(): Promise<ServerProgress> {
   return parseProgress(data);
 }
 
-/** Adds (or takes back) questions solved today; the database keeps the day in Turkish time and caps it at 200. */
+/** Adds (or takes back) questions solved today; the database keeps the day in Turkish time and applies no daily ceiling. */
 export async function logSolved(delta: number): Promise<ServerProgress> {
   const { data, error } = await supabase.rpc("log_solved", { _delta: delta });
   if (error) throw new Error(error.message);
