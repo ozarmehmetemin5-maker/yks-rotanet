@@ -995,6 +995,8 @@ export type Database = {
           topic_id: string | null
           updated_at: string
           user_id: string
+          video_poster: string | null
+          video_url: string | null
           youtube_id: string | null
         }
         ComputedFields: never
@@ -1019,6 +1021,8 @@ export type Database = {
           topic_id?: string | null
           updated_at?: string
           user_id: string
+          video_poster?: string | null
+          video_url?: string | null
           youtube_id?: string | null
         }
         Update: {
@@ -1042,6 +1046,8 @@ export type Database = {
           topic_id?: string | null
           updated_at?: string
           user_id?: string
+          video_poster?: string | null
+          video_url?: string | null
           youtube_id?: string | null
         }
         Relationships: [
@@ -1543,6 +1549,14 @@ export type Database = {
       }
       admin_set_official: {
         Args: { _official: boolean; _question_id: string }
+        Returns: undefined
+      }
+      admin_set_question_video: {
+        Args: {
+          _question_id: string
+          _video_poster: string
+          _video_url: string
+        }
         Returns: undefined
       }
       admin_signup_sources: {
