@@ -4,6 +4,7 @@ import { fetchSolutions } from "@/lib/data";
 import { Button } from "./ui/button";
 import { ErrorState, LoadingState } from "./common";
 import { MathText } from "./math-text";
+import { SolutionVideos } from "./solution-video";
 
 export function CardSolutions({ questionId }: { questionId: string }) {
   const [open, setOpen] = useState(false);
@@ -14,6 +15,7 @@ export function CardSolutions({ questionId }: { questionId: string }) {
     {open ? <div id={id} className="mt-3 space-y-3">
       {solutions.isPending ? <LoadingState /> : solutions.isError ? <ErrorState message={solutions.error.message} onRetry={() => void solutions.refetch()} /> : solutions.data.length === 0 ? <p className="text-sm text-muted-foreground">Bu soruya henüz çözüm eklenmemiş.</p> : solutions.data.map((solution, i) => <section key={solution.id}>
         <h3 className="text-sm font-semibold">Çözüm {i + 1}</h3>
+        {solution.video_path || solution.youtube_id ? <div className="mt-2"><SolutionVideos videoPath={solution.video_path} youtubeId={solution.youtube_id} title={`Çözüm ${i + 1}`} /></div> : null}
         <ol className="mt-2 space-y-2">{solution.steps.map((step, index) => <li key={step.id} className="space-y-1 text-sm">
           <span className="font-semibold">{index + 1}. adım</span>
           {step.content ? <MathText text={step.content} className="text-sm" /> : null}

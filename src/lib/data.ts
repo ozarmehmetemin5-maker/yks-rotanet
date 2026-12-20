@@ -141,12 +141,12 @@ export type SolutionStep = {
   image_path: string | null;
   imageUrl: string | null;
 };
-export type Solution = { id: string; user_id: string; created_at: string; author: Author | null; steps: SolutionStep[] };
+export type Solution = { id: string; user_id: string; created_at: string; video_path: string | null; youtube_id: string | null; author: Author | null; steps: SolutionStep[] };
 
 export async function fetchSolutions(questionId: string): Promise<Solution[]> {
   const { data, error } = await supabase
     .from("solutions")
-    .select(`id,user_id,created_at,author:profiles!solutions_user_id_fkey(${AUTHOR}),steps:solution_steps(id,position,content,image_path)`)
+    .select(`id,user_id,created_at,video_path,youtube_id,author:profiles!solutions_user_id_fkey(${AUTHOR}),steps:solution_steps(id,position,content,image_path)`)
     .eq("question_id", questionId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
@@ -154,6 +154,8 @@ export async function fetchSolutions(questionId: string): Promise<Solution[]> {
     id: string;
     user_id: string;
     created_at: string;
+    video_path: string | null;
+    youtube_id: string | null;
     author: RawAuthor | null;
     steps: Array<Omit<SolutionStep, "imageUrl">> | null;
   }>;
@@ -162,6 +164,8 @@ export async function fetchSolutions(questionId: string): Promise<Solution[]> {
     id: r.id,
     user_id: r.user_id,
     created_at: r.created_at,
+    video_path: r.video_path,
+    youtube_id: r.youtube_id,
     author: r.author ? withAvatar(r.author, urls) : null,
     steps: [...(r.steps ?? [])]
       .sort((a, b) => a.position - b.position)

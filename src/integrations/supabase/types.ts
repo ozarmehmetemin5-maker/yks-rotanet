@@ -930,6 +930,8 @@ export type Database = {
           id: string
           question_id: string
           user_id: string
+          video_path: string | null
+          youtube_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -937,12 +939,16 @@ export type Database = {
           id?: string
           question_id: string
           user_id: string
+          video_path?: string | null
+          youtube_id?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           question_id?: string
           user_id?: string
+          video_path?: string | null
+          youtube_id?: string | null
         }
         Relationships: [
           {

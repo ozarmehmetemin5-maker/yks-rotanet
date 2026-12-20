@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { imageExtension, validateImage } from "./image-rules";
+import { validateVideo, videoExtension, VIDEO_BUCKET } from "./video-rules";
 
 export const BUCKET = "soru-gorselleri";
 const imageUrls = new Set<string>();
@@ -58,5 +59,26 @@ export async function fetchImageBlob(path: string): Promise<Blob> {
   }
   const { data, error } = await supabase.storage.from(BUCKET).download(path);
   if (error || !data) throw new Error("Görsel indirilemedi");
+  return data;
+}
+
+export async function uploadVideo(userId: string, file: File): Promise<string> {
+  const problem = validateVideo(file);
+  if (problem) throw new Error(problem);
+  const path = `${userId}/video/${crypto.randomUUID()}.${videoExtension(file.type) ?? "mp4"}`;
+  const { error } = await supabase.storage.from(VIDEO_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error("Video yüklenemedi: " + error.message);
+  return path;
+}
+
+export async function removeVideos(paths: string[]): Promise<void> {
+  const own = paths.filter(Boolean);
+  if (own.length) await supabase.storage.from(VIDEO_BUCKET).remove(own);
+}
+
+/** Downloads under current RLS, like images: no shareable link is ever created. */
+export async function fetchVideoBlob(path: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from(VIDEO_BUCKET).download(path);
+  if (error || !data) throw new Error("Video açılamadı. Lütfen tekrar dene.");
   return data;
 }

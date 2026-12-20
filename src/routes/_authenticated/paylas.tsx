@@ -16,7 +16,8 @@ import { useConfirmation } from "@/components/confirmation";
 import { ErrorState, LoadingState } from "@/components/common";
 import { ImagePicker, type PickedImage } from "@/components/image-picker";
 import { DifficultyPicker } from "@/components/difficulty-stars";
-import { filledSteps, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
+import { hasSolutionContent, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
+import { emptyVideo, type VideoDraft } from "@/components/solution-video";
 
 export const Route = createFileRoute("/_authenticated/paylas")({
   validateSearch: (s: Record<string, unknown>): { duzenle?: string } => {
@@ -56,6 +57,7 @@ function SharePage() {
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<PickedImage[]>([]);
   const [steps, setSteps] = useState<StepDraft[]>([]);
+  const [video, setVideo] = useState<VideoDraft>(emptyVideo);
   const [busy, setBusy] = useState(false);
   const [loadedId, setLoadedId] = useState<string | null>(null);
 
@@ -123,9 +125,9 @@ function SharePage() {
       if (ins.error) throw new Error(ins.error.message);
       await removeImages(before.filter((p) => !finalPaths.includes(p)));
 
-      if (!duzenle && filledSteps(steps).length > 0) {
+      if (!duzenle && hasSolutionContent(steps, video)) {
         try {
-          await saveSolution(user.id, questionId, steps);
+          await saveSolution(user.id, questionId, steps, video);
         } catch {
           toast.error("Soru kaydedildi ama çözüm eklenemedi. Çözümü soru sayfasından tekrar ekleyebilirsin.");
         }
@@ -215,8 +217,8 @@ function SharePage() {
         {!duzenle ? (
           <section className="rounded-2xl border border-border bg-card p-4">
             <h2 className="font-semibold">Çözüm (isteğe bağlı)</h2>
-            <p className="mb-3 mt-1 text-sm text-muted-foreground">Çözüm fotoğrafı yükleyebilir ya da adım adım yazabilirsin. Boş bırakırsan soru çözümsüz paylaşılır.</p>
-            <SolutionEditor steps={steps} onChange={setSteps} />
+            <p className="mb-3 mt-1 text-sm text-muted-foreground">Çözüm fotoğrafı ya da çözüm videosu yükleyebilir, YouTube linki ekleyebilir veya adım adım yazabilirsin. Boş bırakırsan soru çözümsüz paylaşılır.</p>
+            <SolutionEditor steps={steps} onChange={setSteps} video={video} onVideoChange={setVideo} />
           </section>
         ) : null}
 

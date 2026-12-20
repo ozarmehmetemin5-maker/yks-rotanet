@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchCollections, fetchComments, fetchQuestion, fetchSolutions, type CommentItem, type QuestionItem, type Solution } from "@/lib/data";
 import { googleSearchUrl, subjectLabel, timeAgo } from "@/lib/constants";
 import { buildImageFile, buildImagesZip, buildQuestionsPdf, slugify } from "@/lib/export";
-import { removeImages } from "@/lib/storage";
+import { removeImages, removeVideos } from "@/lib/storage";
 import { useAuth } from "@/hooks/use-auth";
 import { useReactions, useToggleFollow, useToggleReaction } from "@/hooks/use-reactions";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,8 @@ import { DifficultyStars } from "@/components/difficulty-stars";
 import { ExportButton } from "@/components/export-button";
 import { MathText } from "@/components/math-text";
 import { copyQuestionLink } from "@/components/question-card";
-import { filledSteps, newStep, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
+import { hasSolutionContent, newStep, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
+import { emptyVideo, SolutionVideos, type VideoDraft } from "@/components/solution-video";
 
 // Loaded only when a student opens the assistant, so the chat code stays off the first page load.
 const QuestionAssistant = lazy(() => import("@/components/question-assistant"));
@@ -163,18 +164,20 @@ function Solutions({ q }: { q: QuestionItem }) {
   const confirmation = useConfirmation();
   const [adding, setAdding] = useState(false);
   const [steps, setSteps] = useState<StepDraft[]>([newStep()]);
+  const [video, setVideo] = useState<VideoDraft>(emptyVideo);
   const solutions = useQuery({ queryKey: ["question", q.id, "solutions"], queryFn: () => fetchSolutions(q.id), enabled: open });
 
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["question", q.id] }), qc.invalidateQueries({ queryKey: ["questions"] })]);
   const add = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Çözüm eklemek için giriş yapmalısın.");
-      if (filledSteps(steps).length === 0) throw new Error("En az bir adım yaz ya da bir çözüm görseli ekle.");
-      await saveSolution(user.id, q.id, steps);
+      if (!hasSolutionContent(steps, video)) throw new Error("En az bir adım yaz, bir çözüm görseli ya da çözüm videosu ekle.");
+      await saveSolution(user.id, q.id, steps, video);
     },
     onSuccess: async () => {
       toast.success("Çözümün eklendi.");
       setSteps([newStep()]);
+      setVideo(emptyVideo());
       setAdding(false);
       await refresh();
     },
@@ -184,7 +187,10 @@ function Solutions({ q }: { q: QuestionItem }) {
     mutationFn: async (s: Solution) => {
       const { error } = await supabase.from("solutions").delete().eq("id", s.id);
       if (error) throw new Error(error.message);
-      if (s.user_id === user?.id) await removeImages(s.steps.flatMap((st) => (st.image_path ? [st.image_path] : [])));
+      if (s.user_id === user?.id) {
+        await removeImages(s.steps.flatMap((st) => (st.image_path ? [st.image_path] : [])));
+        if (s.video_path) await removeVideos([s.video_path]);
+      }
     },
     onSuccess: async () => {
       toast.success("Çözüm silindi.");
@@ -221,11 +227,16 @@ function Solutions({ q }: { q: QuestionItem }) {
                       <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(s.created_at)}</span>
                     </div>
                     {s.user_id === user?.id || isAdmin ? (
-                      <Button variant="ghost" size="icon" className="size-8" aria-label="Çözümü sil" disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Çözüm silinsin mi?", description: "Bu çözüm ve tüm adımları kalıcı olarak silinecek.", confirmLabel: "Evet, sil", danger: true, onConfirm: () => remove.mutateAsync(s) })}>
+                      <Button variant="ghost" size="icon" className="size-8" aria-label="Çözümü sil" disabled={remove.isPending} onClick={() => confirmation.ask({ title: "Çözüm silinsin mi?", description: "Bu çözüm, tüm adımları ve varsa videosu kalıcı olarak silinecek.", confirmLabel: "Evet, sil", danger: true, onConfirm: () => remove.mutateAsync(s) })}>
                         <Trash2 className="size-4" />
                       </Button>
                     ) : null}
                   </div>
+                  {s.video_path || s.youtube_id ? (
+                    <div className="mb-3">
+                      <SolutionVideos videoPath={s.video_path} youtubeId={s.youtube_id} title={`Çözüm ${si + 1}`} />
+                    </div>
+                  ) : null}
                   <ol className="space-y-3">
                     {s.steps.map((st, i) => (
                       <li key={st.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
@@ -268,10 +279,10 @@ function Solutions({ q }: { q: QuestionItem }) {
             ) : adding ? (
               <div>
                 <h3 className="mb-2 text-sm font-semibold">Çözümünü adım adım ekle</h3>
-                <SolutionEditor steps={steps} onChange={setSteps} />
+                <SolutionEditor steps={steps} onChange={setSteps} video={video} onVideoChange={setVideo} />
                 <div className="mt-4 flex gap-2">
                   <Button disabled={add.isPending} onClick={() => add.mutate()}>
-                    {add.isPending ? "Kaydediliyor…" : "Çözümü paylaş"}
+                    {add.isPending ? (video.file ? "Video yükleniyor…" : "Kaydediliyor…") : "Çözümü paylaş"}
                   </Button>
                   <Button variant="ghost" onClick={() => setAdding(false)}>
                     Vazgeç
