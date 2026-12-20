@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, ChevronDown, FileDown, Flag, FolderPlus, Heart, ImageDown, Link2, MessageCircle, Pencil, Search, Share2, Trash2 } from "lucide-react";
+import { Bookmark, CheckCircle2, ChevronDown, FileDown, Flag, FolderPlus, Heart, ImageDown, Link2, MessageCircle, Pencil, Search, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { showPoints } from "@/components/points-float";
 import { POINTS } from "@/lib/progress";
@@ -340,7 +340,7 @@ function Assistant({ questionId }: { questionId: string }) {
   );
 }
 
-function CommentRow({ c, onReply, onDelete, canDelete }: { c: CommentItem; onReply?: () => void; onDelete: () => unknown | Promise<unknown>; canDelete: boolean }) {
+function CommentRow({ c, onReply, onDelete, canDelete, accepted, onAccept }: { c: CommentItem; onReply?: () => void; onDelete: () => unknown | Promise<unknown>; canDelete: boolean; accepted?: boolean; onAccept?: ((accept: boolean) => void) | undefined }) {
   const { user } = useAuth();
   const confirmation = useConfirmation();
   return (
@@ -357,12 +357,18 @@ function CommentRow({ c, onReply, onDelete, canDelete }: { c: CommentItem; onRep
             <span className="font-semibold">kullanıcı</span>
           )}{" "}
           <span className="text-xs text-muted-foreground">{timeAgo(c.created_at)}</span>
+          {accepted ? <span className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 align-middle text-xs font-semibold text-success"><CheckCircle2 className="size-3.5" aria-hidden="true" /> Çözdü</span> : null}
         </p>
         <p className="whitespace-pre-wrap break-words text-sm">{c.content}</p>
         <div className="mt-1 flex gap-3 text-xs text-muted-foreground">
           {onReply && user ? (
             <button type="button" className="font-medium hover:text-foreground" onClick={onReply}>
               Yanıtla
+            </button>
+          ) : null}
+          {onAccept ? (
+            <button type="button" className="font-semibold text-success hover:underline" onClick={() => confirmation.ask(accepted ? { title: "Seçim geri alınsın mı?", description: "Bu yorum artık en iyi çözüm olarak görünmeyecek ve verilen puan geri alınacak.", confirmLabel: "Evet, geri al", onConfirm: () => onAccept(false) } : { title: "Bu yorum sorunu çözdü mü?", description: "Yorum en üstte “Çözdü” olarak görünecek ve yazan kişi 15 puan kazanacak.", confirmLabel: "Evet, çözdü", onConfirm: () => onAccept(true) })}>
+              {accepted ? "Seçimi geri al" : "Çözdü olarak işaretle"}
             </button>
           ) : null}
           {canDelete ? (
@@ -420,8 +426,20 @@ function Comments({ q }: { q: QuestionItem }) {
     e.preventDefault();
     if (text.trim()) add.mutate();
   };
+  const accept = useMutation({
+    mutationFn: async ({ id, on }: { id: string; on: boolean }) => {
+      const { error } = await supabase.from("questions").update({ accepted_comment_id: on ? id : null }).eq("id", q.id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async (_d, v) => { toast.success(v.on ? "Yorum en iyi çözüm olarak işaretlendi." : "Seçim geri alındı."); await refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
   const all = comments.data ?? [];
-  const roots = all.filter((c) => !c.parent_id);
+  // The chosen answer and its thread come first.
+  const chosenRoot = all.find((c) => c.id === q.accepted_comment_id);
+  const topId = chosenRoot ? (chosenRoot.parent_id ?? chosenRoot.id) : null;
+  const roots = all.filter((c) => !c.parent_id).sort((a, b) => Number(b.id === topId) - Number(a.id === topId));
+  const canPick = (c: CommentItem) => (q.user_id === user?.id && c.user_id !== user.id ? (on: boolean) => accept.mutate({ id: c.id, on }) : undefined);
 
   return (
     <section id="yorumlar" className="mt-6 scroll-mt-20 rounded-2xl border border-border bg-card p-4">
@@ -437,13 +455,13 @@ function Comments({ q }: { q: QuestionItem }) {
           <ul className="space-y-4">
             {roots.map((c) => (
               <li key={c.id}>
-                <CommentRow c={c} onReply={() => setReplyTo(c)} onDelete={() => remove.mutateAsync(c.id)} canDelete={c.user_id === user?.id || isAdmin} />
+                <CommentRow c={c} onReply={() => setReplyTo(c)} onDelete={() => remove.mutateAsync(c.id)} canDelete={c.user_id === user?.id || isAdmin} accepted={c.id === q.accepted_comment_id} onAccept={canPick(c)} />
                 <ul className="ml-10 mt-3 space-y-3 border-l border-border pl-3 empty:hidden">
                   {all
                     .filter((r) => r.parent_id === c.id)
                     .map((r) => (
                       <li key={r.id}>
-                        <CommentRow c={r} onDelete={() => remove.mutateAsync(r.id)} canDelete={r.user_id === user?.id || isAdmin} />
+                        <CommentRow c={r} onDelete={() => remove.mutateAsync(r.id)} canDelete={r.user_id === user?.id || isAdmin} accepted={r.id === q.accepted_comment_id} onAccept={canPick(r)} />
                       </li>
                     ))}
                 </ul>
@@ -588,7 +606,7 @@ function QuestionPage() {
         <span className="rounded-full bg-primary px-2.5 py-1 font-semibold text-primary-foreground">{q.exam_type}</span>
         <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground">{subjectLabel(q.subject)}</span>
         <DifficultyStars value={q.difficulty} />
-        {q.topic ? <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{q.topic.name}</span> : null}
+        {q.topic ? <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{q.topic.name}{q.subtopic ? ` › ${q.subtopic.name}` : ""}</span> : null}
         {q.status === "draft" ? <span className="rounded-full bg-muted px-2.5 py-1 font-semibold">Taslak · yalnızca sen görürsün</span> : null}
       </div>
       <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight">{q.title}</h1>

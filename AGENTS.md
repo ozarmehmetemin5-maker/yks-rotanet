@@ -54,7 +54,7 @@ use the editor.
 - Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
 - Görsel Atölye (`/atolye`): client-only SVG, maths in `src/lib/atelier.ts`; writes nothing.
 - Deneme Takibi (`/deneme`): rules in `src/lib/trials.ts` (`TRACKS` keys match the `track` check on `trial_exams`), screens in `trial-panels.tsx`; only the owner writes, a coach reads via `coach_links` made by the `join_coach` RPC. Why: profiles are private; coaches never write.
-- AI trial analysis (`api/deneme-analizi.ts` + `trial-analysis.server.ts`): verifies the bearer token, reads trials through the caller's client, returns strict JSON (`student`, `coach`); runs only from the button. Why: summary must come from rows the caller may read.
+- AI trial analysis (`api/deneme-analizi.ts`): bearer-verified, reads through the caller's client, strict JSON; runs only from the button.
 - Query keys also start with `trials`, `coach`, `study`, `arena`, `focus`, `chat`, `roles`.
 - Study/arena/focus maths: `src/lib/study.ts`. Arena reads only via `arena_leaderboard()`; `arena_samples` rows come as `is_sample`. Why: samples never mix with real students.
 - Arena's 50 seats: `tg_arena_limit` trigger.
@@ -64,9 +64,10 @@ use the editor.
 - `discussion_messages` trigger writes `author_name`. Why: profiles are private.
 - Focus minutes reach `study_sessions` only after confirmation (`focus_session_id` unique).
 - Archive JSON v2 (v1 restores).
-- Odak Modu is removed: `/odak` only redirects to `/arena`; its tables stay and `focus_sessions` remain in the archive JSON. Why: no data loss, old backups still restore.
+- Odak Modu is removed: `/odak` redirects to `/arena`; its tables and archive `focus_sessions` stay. Why: old backups still restore.
 - Brand is "Rotanet", but the archive `format` literal stays `sorukampus-arsiv`. Why: backups made before the rename must still restore.
 - `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.
 - Solution videos: `solutions.youtube_id` and/or `video_path` (private `cozum-videolari` bucket); rules in `video-rules.ts`; loaded on tap; not in archive JSON.
-- Points/levels/badges: derived in `src/lib/progress.ts`, never stored.
+- Points, streak, badges, arena groups: database functions only (`my_progress`, `log_solved`); no client writes.
+- Units = `topics`, topics = `subtopics`; `SUBJECTS` matches the `subject` checks.
 - Like/save/follow are optimistic; the refetch decides.

@@ -3,6 +3,7 @@ import { signPaths } from "./storage";
 import type { AssistantMessage } from "./assistant";
 import { parseMarks, type TrackKey, type Trial } from "./trials";
 import type { ArenaRow, StudySession } from "./study";
+import { parseProgress, type ServerProgress } from "./progress";
 
 export type Author = {
   id: string;
@@ -30,6 +31,8 @@ export type QuestionItem = {
   solution_count: number;
   created_at: string;
   topic: { id: string; name: string } | null;
+  subtopic: { id: string; name: string } | null;
+  accepted_comment_id: string | null;
   author: Author | null;
   images: QuestionImage[];
 };
@@ -41,7 +44,7 @@ type RawQuestion = Omit<QuestionItem, "author" | "images"> & {
 };
 
 const AUTHOR = "id,username,display_name,avatar_url";
-const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,is_official,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
+const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,is_official,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),subtopic:subtopics!questions_subtopic_id_fkey(id,name),accepted_comment_id,author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
 
 async function hydrate(rows: RawQuestion[]): Promise<QuestionItem[]> {
   const paths: Array<string | null> = [];
@@ -68,6 +71,7 @@ export type QuestionFilters = {
   exam?: string;
   subject?: string;
   topicId?: string;
+  subtopicId?: string;
   difficulty?: string;
   officialOnly?: boolean;
   q?: string;
@@ -93,6 +97,7 @@ export async function fetchQuestions(f: QuestionFilters): Promise<{ items: Quest
   if (f.difficulty) query = query.eq("difficulty", f.difficulty);
   if (f.officialOnly) query = query.eq("is_official", true);
   if (f.topicId) query = query.eq("topic_id", f.topicId);
+  if (f.subtopicId) query = query.eq("subtopic_id", f.subtopicId);
   if (f.userId) query = query.eq("user_id", f.userId);
   if (f.solved) query = query.gt("solution_count", 0);
   if (f.q?.trim()) query = query.ilike("title", `%${f.q.trim()}%`);
@@ -365,18 +370,45 @@ export async function fetchCoachNotes(studentId: string): Promise<CoachNote[]> {
   return data;
 }
 
-export type ProgressRead = { solved: number; solvedToday: number; questions: number; trials: number };
-
-/** Counts behind the student's points, level and badges; `today` is the Istanbul date (YYYY-MM-DD). */
-export async function fetchProgressCounts(userId: string, today: string): Promise<ProgressRead> {
-  const head = { count: "exact", head: true } as const;
-  const [solved, solvedToday, questions, trials] = await Promise.all([
-    supabase.from("solutions").select("id", head).eq("user_id", userId),
-    supabase.from("solutions").select("id", head).eq("user_id", userId).gte("created_at", `${today}T00:00:00+03:00`),
-    supabase.from("questions").select("id", head).eq("user_id", userId).eq("status", "published"),
-    supabase.from("trial_exams").select("position", head).eq("user_id", userId),
-  ]);
-  const error = solved.error ?? solvedToday.error ?? questions.error ?? trials.error;
+/** Points, streak, goal and badges, computed by the database for the signed-in student; also awards any badge now earned. */
+export async function fetchProgress(): Promise<ServerProgress> {
+  const { data, error } = await supabase.rpc("my_progress");
   if (error) throw new Error(error.message);
-  return { solved: solved.count ?? 0, solvedToday: solvedToday.count ?? 0, questions: questions.count ?? 0, trials: trials.count ?? 0 };
+  return parseProgress(data);
+}
+
+/** Adds (or takes back) questions solved today; the database keeps the day in Turkish time and caps it at 200. */
+export async function logSolved(delta: number): Promise<ServerProgress> {
+  const { data, error } = await supabase.rpc("log_solved", { _delta: delta });
+  if (error) throw new Error(error.message);
+  return parseProgress(data);
+}
+
+export type Subtopic = { id: string; topic_id: string; name: string };
+export async function fetchSubtopics(): Promise<Subtopic[]> {
+  const { data, error } = await supabase.from("subtopics").select("id,topic_id,name").order("name").limit(2000);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export type GroupMember = { user_id: string; display_name: string; today_minutes: number; week_minutes: number; total_minutes: number };
+export type ArenaGroup = { id: string; name: string; code: string; isOwner: boolean; members: GroupMember[] };
+/** The caller's friend groups with every member's minutes; names come from the function because profiles are private. */
+export async function fetchArenaGroups(): Promise<ArenaGroup[]> {
+  const { data, error } = await supabase.rpc("arena_groups_board");
+  if (error) throw new Error(error.message);
+  const groups = new Map<string, ArenaGroup>();
+  for (const r of data) {
+    const g = groups.get(r.group_id) ?? { id: r.group_id, name: r.name, code: r.code, isOwner: r.is_owner, members: [] };
+    g.members.push({ user_id: r.user_id, display_name: r.display_name, today_minutes: r.today_minutes, week_minutes: r.week_minutes, total_minutes: r.total_minutes });
+    groups.set(r.group_id, g);
+  }
+  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+}
+
+export type TrialTarget = { program: string; target_net: number };
+export async function fetchTrialTarget(userId: string, track: TrackKey): Promise<TrialTarget | null> {
+  const { data, error } = await supabase.from("trial_targets").select("program,target_net").eq("user_id", userId).eq("track", track).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? { program: data.program, target_net: Number(data.target_net) } : null;
 }

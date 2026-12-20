@@ -134,6 +134,20 @@
       "when": 1797766360867,
       "tag": "0018_solution_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797768677774,
+      "tag": "0019_community_progress_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797769018857,
+      "tag": "0020_fix_award_badges_array",
+      "breakpoints": true
     }
   ]
 }

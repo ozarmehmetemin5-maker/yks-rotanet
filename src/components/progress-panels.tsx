@@ -1,30 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Award, CalendarDays, CheckCircle2, Clock, Flame, ImagePlus, LineChart, Lock, Target, X, type LucideIcon } from "lucide-react";
-import { fetchProgressCounts, fetchStudySessions, type ProfileItem } from "@/lib/data";
-import { formatMinutes, istanbulDate, minutesOn, streak, totalMinutes } from "@/lib/study";
-import { BADGES, daysUntil, earnedBadges, istanbulHour, levelOf, longestStreak, pointsOf, streakAtRisk, weekChange, YKS_DATE, type BadgeId, type ProgressCounts } from "@/lib/progress";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, Award, CalendarDays, CheckCircle2, Clock, Flame, ImagePlus, LineChart, Lock, Minus, Target, ThumbsUp, Trophy, X, type LucideIcon } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { fetchProgress, fetchStudySessions, logSolved, type ProfileItem } from "@/lib/data";
+import { formatMinutes, istanbulDate, minutesOn } from "@/lib/study";
+import { BADGES, daysUntil, EMPTY_PROGRESS, istanbulHour, levelOf, percentChange, POINTS, streakAtRisk, weekChange, YKS_DATE, type BadgeId } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { CountUp, ProgressRing } from "./charts";
+import { showPoints } from "./points-float";
 
 const CARD = "min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5";
 const LABEL = "text-xs font-medium uppercase tracking-wider text-muted-foreground";
 
-/** Everything the progress cards need, from the student's own rows. */
+const progressKey = (userId: string) => ["study", "progress", userId];
+
+/** Everything the progress cards need: points, streak, goal and badges come computed from the database. */
 export function useProgress(userId: string) {
   const today = istanbulDate();
   const study = useQuery({ queryKey: ["study", userId], queryFn: () => fetchStudySessions(userId), enabled: !!userId });
-  const counts = useQuery({ queryKey: ["study", "progress", userId, today], queryFn: () => fetchProgressCounts(userId, today), enabled: !!userId });
-  const sessions = study.data ?? [];
-  const totals: ProgressCounts = {
-    solved: counts.data?.solved ?? 0,
-    questions: counts.data?.questions ?? 0,
-    trials: counts.data?.trials ?? 0,
-    minutes: totalMinutes(sessions),
-    longestStreak: longestStreak(sessions),
-  };
-  return { today, sessions, ready: study.isSuccess && counts.isSuccess, solvedToday: counts.data?.solvedToday ?? 0, totals, points: pointsOf(totals) };
+  const server = useQuery({ queryKey: progressKey(userId), queryFn: fetchProgress, enabled: !!userId });
+  const p = server.data ?? EMPTY_PROGRESS;
+  return { userId, today, sessions: study.data ?? [], ready: study.isSuccess && server.isSuccess, solvedToday: p.solvedToday, goal: p.goal, streak: p.streak, weekSolved: p.weekSolved, lastWeekSolved: p.lastWeekSolved, totals: p.counts, points: p.points, badges: p.badges };
 }
 export type ProgressData = ReturnType<typeof useProgress>;
 
@@ -32,37 +31,80 @@ export function TodaySkeleton() {
   return <div role="status" className="skeleton h-56 rounded-2xl sm:h-44"><span className="sr-only">Bugünkü hedef yükleniyor…</span></div>;
 }
 
-/** Today's goal: ring for study time, solved questions and the streak; turns green once the goal is reached. */
+const STEPS = [1, 5, 10] as const;
+
+/** Today's goal: the student sets a daily question count and logs what they solved; reaching it keeps the streak. */
 export function TodayGoalCard({ profile, data }: { profile: ProfileItem; data: ProgressData }) {
-  const { sessions, today, solvedToday } = data;
-  const goal = profile.daily_goal_minutes;
+  const qc = useQueryClient();
+  const { sessions, today, solvedToday, goal, userId } = data;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(goal));
   const minutes = minutesOn(sessions, today);
-  const done = minutes >= goal;
-  const percent = Math.min(100, Math.round((minutes / goal) * 100));
-  const run = streak(sessions, today);
-  const atRisk = streakAtRisk(sessions, today, istanbulHour());
+  const done = solvedToday >= goal;
+  const percent = Math.min(100, Math.round((solvedToday / goal) * 100));
+  const atRisk = streakAtRisk(data.streak, solvedToday, goal, istanbulHour());
+  const log = useMutation({
+    mutationFn: logSolved,
+    onSuccess: (next, delta) => {
+      qc.setQueryData(progressKey(userId), next);
+      if (delta > 0 && next.solvedToday > solvedToday) showPoints((next.solvedToday - solvedToday) * POINTS.solved);
+      void qc.invalidateQueries({ queryKey: ["notifications"] });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const saveGoal = useMutation({
+    mutationFn: async (value: number) => {
+      const { error } = await supabase.from("profiles").update({ daily_goal_questions: value }).eq("id", userId);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async () => { setEditing(false); toast.success("Günlük soru hedefin güncellendi."); await qc.invalidateQueries({ queryKey: progressKey(userId) }); },
+    onError: (e) => toast.error(e.message),
+  });
+  const onGoal = (e: FormEvent) => {
+    e.preventDefault();
+    const value = Number(draft);
+    if (!Number.isInteger(value) || value < 1 || value > 200) return void toast.error("Hedefi 1 ile 200 soru arasında yaz.");
+    saveGoal.mutate(value);
+  };
   const stat = "min-w-0 px-2 text-center first:pl-0 last:pr-0";
   return (
     <section aria-labelledby="today-goal" data-done={done} className={`${CARD} transition-colors duration-300 ${done ? "animate-done border-success/60 bg-success/10" : ""}`}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-6">
-        <ProgressRing value={minutes / goal} size={104} stroke={9} done={done} label={`Günlük hedefin yüzde ${percent} kadarı tamamlandı`}>
+        <ProgressRing value={solvedToday / goal} size={104} stroke={9} done={done} label={`Günlük hedefin yüzde ${percent} kadarı tamamlandı`}>
           {done ? <CheckCircle2 className="animate-pop size-9 text-success" aria-hidden="true" /> : <span className="text-xl font-bold">%{percent}</span>}
         </ProgressRing>
         <div className="min-w-0">
           <h2 id="today-goal" className={LABEL}>Bugünkü hedef</h2>
-          <p className="mt-1 text-lg font-bold leading-snug tracking-tight sm:text-xl">{done ? "Bugünkü hedef tamam." : `Hedefe ${formatMinutes(goal - minutes)} kaldı.`}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{formatMinutes(minutes)} / {formatMinutes(goal)}</p>
+          <p className="mt-1 text-lg font-bold leading-snug tracking-tight sm:text-xl">{done ? "Bugünkü hedef tamam." : `Hedefe ${goal - solvedToday} soru kaldı.`}</p>
+          {editing ? (
+            <form onSubmit={onGoal} className="mt-1.5 grid grid-cols-[5rem_auto_auto] items-center gap-1.5">
+              <Input autoFocus value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" aria-label="Günlük soru hedefi" className="text-base" />
+              <Button type="submit" size="sm" disabled={saveGoal.isPending}>Kaydet</Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>Vazgeç</Button>
+            </form>
+          ) : (
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {solvedToday} / {goal} soru ·{" "}
+              <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={() => { setDraft(String(goal)); setEditing(true); }}>Hedefi değiştir</button>
+            </p>
+          )}
         </div>
       </div>
+      <div role="group" aria-label="Bugün çözdüğün soruları ekle" className="mt-4 grid grid-cols-4 gap-2">
+        <Button type="button" variant="outline" aria-label="1 soru geri al" disabled={log.isPending || solvedToday === 0} onClick={() => log.mutate(-1)}><Minus className="size-4" /></Button>
+        {STEPS.map((n) => (
+          <Button key={n} type="button" variant={n === 1 ? "default" : "secondary"} disabled={log.isPending || solvedToday >= 200} onClick={() => log.mutate(n)}>+{n} soru</Button>
+        ))}
+      </div>
       <dl className="mt-4 grid grid-cols-3 divide-x divide-border border-t border-border pt-4">
-        <div className={stat}><dt className="truncate text-xs text-muted-foreground">Çözülen soru</dt><dd className="mt-0.5 text-xl font-bold"><CountUp value={solvedToday} /></dd></div>
+        <div className={stat}><dt className="truncate text-xs text-muted-foreground">Günlük seri</dt><dd className="mt-0.5 inline-flex items-center gap-1 text-xl font-bold"><Flame className={`size-5 ${data.streak ? "fill-amber text-amber" : "text-muted-foreground"}`} aria-hidden="true" /><CountUp value={data.streak} /></dd></div>
         <div className={stat}><dt className="truncate text-xs text-muted-foreground">Çalışılan süre</dt><dd className="mt-0.5 truncate text-xl font-bold"><CountUp value={minutes} format={formatMinutes} /></dd></div>
-        <div className={stat}><dt className="truncate text-xs text-muted-foreground">Günlük seri</dt><dd className="mt-0.5 inline-flex items-center gap-1 text-xl font-bold"><Flame className={`size-5 ${run ? "fill-amber text-amber" : "text-muted-foreground"}`} aria-hidden="true" /><CountUp value={run} /> <span className="text-sm font-medium text-muted-foreground">gün</span></dd></div>
+        <div className={stat}><dt className="truncate text-xs text-muted-foreground">Bu hafta soru</dt><dd className="mt-0.5 text-xl font-bold"><CountUp value={data.weekSolved} /></dd></div>
       </dl>
-      {atRisk ? <p role="status" className="mt-4 rounded-xl border border-amber/50 bg-amber/10 px-3 py-2 text-sm">{run} günlük serin bugün bitiyor. Kısa bir çalışma ekleyerek koruyabilirsin.</p> : null}
+      {atRisk ? <p role="status" className="mt-4 rounded-xl border border-amber/50 bg-amber/10 px-3 py-2 text-sm">{data.streak} günlük serin bugün bitiyor. Hedefine {goal - solvedToday} soru kaldı.</p> : null}
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
-        <Button asChild><Link to="/arena">Süre ekle</Link></Button>
         <Button asChild variant="outline"><Link to="/kesfet">Soru çöz</Link></Button>
+        <Button asChild variant="outline"><Link to="/arena">Süre ekle <span className="sr-only">(günlük süre hedefi {formatMinutes(profile.daily_goal_minutes)})</span></Link></Button>
       </div>
     </section>
   );
@@ -83,24 +125,27 @@ export function CountdownCard() {
   );
 }
 
-/** "Bu hafta geçen haftadan %X daha fazla çalıştın." */
+/** Weekly card: solved questions and study time against last week; on Sundays it reads as the week's closing summary. */
 export function WeeklySummaryCard({ data }: { data: ProgressData }) {
   const w = weekChange(data.sessions, data.today);
-  const up = (w.percent ?? 0) > 0, down = (w.percent ?? 0) < 0;
-  const text =
-    w.percent === null
-      ? w.thisWeek ? "Geçen hafta kayıt yoktu; bu hafta iyi bir başlangıç yaptın." : "Bu hafta henüz çalışma yok. İlk süreni ekle, haftayı başlat."
-      : up ? `Bu hafta geçen haftadan %${w.percent} daha fazla çalıştın.`
-      : down ? `Bu hafta geçen haftadan %${Math.abs(w.percent)} daha az çalıştın. Hafta bitmedi, kapatabilirsin.`
-      : "Bu hafta geçen haftayla aynı süreyi çalıştın.";
+  const q = percentChange(data.weekSolved, data.lastWeekSolved);
+  const sunday = new Date(`${data.today}T00:00:00Z`).getUTCDay() === 0;
+  const up = (q ?? 0) > 0, down = (q ?? 0) < 0;
+  const questions =
+    q === null
+      ? data.weekSolved ? `Bu hafta ${data.weekSolved} soru çözdün. Geçen hafta kayıt yoktu.` : "Bu hafta henüz soru kaydı yok. İlk sorunu ekle, haftayı başlat."
+      : `Bu hafta ${data.weekSolved} soru çözdün, geçen haftaya göre %${Math.abs(q)} ${up ? "fazla" : down ? "az" : "fark yok"}.`.replace("%0 fark yok", "aynı")
+  ;
+  const time = w.percent === null ? `Çalışma süresi: ${formatMinutes(w.thisWeek)}.` : `Çalışma süresi: ${formatMinutes(w.thisWeek)} (%${Math.abs(w.percent)} ${w.percent >= 0 ? "fazla" : "az"}).`;
   return (
-    <section aria-label="Haftalık özet" className={CARD}>
-      <h2 className={LABEL}>Haftalık özet</h2>
+    <section aria-label="Haftalık özet" className={`${CARD} ${sunday ? "border-primary/50 bg-accent/50" : ""}`}>
+      <h2 className={LABEL}>{sunday ? "Haftanın özeti" : "Haftalık özet"}</h2>
       <p className="mt-1 flex items-center gap-2 text-3xl font-bold tracking-tight">
-        {formatMinutes(w.thisWeek)}
+        {data.weekSolved} <span className="text-base font-semibold text-muted-foreground">soru</span>
         {up ? <ArrowUp className="size-5 text-success" aria-hidden="true" /> : down ? <ArrowDown className="size-5 text-destructive" aria-hidden="true" /> : null}
       </p>
-      <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{questions}</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">{time}</p>
     </section>
   );
 }
@@ -125,15 +170,15 @@ export function LevelCard({ data }: { data: ProgressData }) {
   );
 }
 
-const BADGE_ICONS: Record<BadgeId, LucideIcon> = { "ilk-cozum": CheckCircle2, "ilk-paylasim": ImagePlus, "ilk-deneme": LineChart, "seri-7": Flame, "saat-10": Clock, "soru-50": Target };
+const BADGE_ICONS: Record<BadgeId, LucideIcon> = { "ilk-cozum": CheckCircle2, "ilk-paylasim": ImagePlus, "ilk-deneme": LineChart, "cozum-secildi": ThumbsUp, "seri-7": Flame, "saat-10": Clock, "soru-50": Target, "arena-ilk3": Trophy };
 
 export function BadgeList({ data }: { data: ProgressData }) {
-  const earned = new Set(earnedBadges(data.totals));
+  const earned = new Set(data.badges);
   return (
     <section aria-labelledby="badges" className={CARD}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <h2 id="badges" className="text-base font-bold tracking-tight">Rozetler</h2>
-        <span className="text-sm text-muted-foreground">{earned.size}/{BADGES.length}</span>
+        <span className="text-sm text-muted-foreground">{BADGES.filter((b) => earned.has(b.id)).length}/{BADGES.length}</span>
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {BADGES.map((b) => {
@@ -157,7 +202,7 @@ export function BadgeList({ data }: { data: ProgressData }) {
 /** A short celebration card the first time a badge shows up as earned on this device. */
 export function BadgeCelebration({ userId, data }: { userId: string; data: ProgressData }) {
   const [fresh, setFresh] = useState<BadgeId | null>(null);
-  const earned = earnedBadges(data.totals).join(",");
+  const earned = data.badges.join(",");
   useEffect(() => {
     if (!data.ready) return;
     const key = `rn-badges-${userId}`;

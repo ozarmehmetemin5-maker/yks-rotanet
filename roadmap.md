@@ -50,3 +50,8 @@
 ## Arayüz yenilemesi (lacivert-amber)
 - [x] Tema, alt menü, ana sayfa, ilerleme/seviye/rozet, soru kartı, deneme farkları, alt bilgi sayfaları (telefon ve masaüstünde test öğrencisiyle denendi)
 - [ ] Sahibine hatırlat: İletişim adresi için ayrı bir site açmak istiyor (şimdilik İletişim sayfasında adres yok)
+
+## Eksik özellikler (20 Aralık isteği)
+- [x] Küfür filtresi, kayıtta kural onayı, ünite > konu ve sözel dersler, "Çözdü", sunucuda puan/rozet, günlük soru hedefi ve seri, yeni bildirim türleri, arkadaş grupları, haftalık ilk 3 rozeti, deneme hedefi ve ders bazlı net, haftalık soru özeti
+- [ ] Pomodoro sayacı: sahibin cevabını bekliyor (Odak sayacı 14 Aralık'ta onun isteğiyle kaldırılmıştı)
+- [ ] Sahibine sor: öğrencinin öğrenciyi engellemesi isteniyor mu (şimdilik yalnızca yönetici engelliyor)

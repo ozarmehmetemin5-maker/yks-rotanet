@@ -93,6 +93,14 @@ export function rankArena(rows: ArenaRow[], period: Period, withSamples: boolean
     .map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
+/** Most members a friend group holds; the database function `join_arena_group` enforces it. */
+export const GROUP_LIMIT = 20;
+
+/** Friend-group ranking by this week's minutes; equal minutes share the order by name. */
+export function rankGroup<T extends { display_name: string; week_minutes: number }>(members: T[]): Array<T & { rank: number }> {
+  return [...members].sort((a, b) => b.week_minutes - a.week_minutes || a.display_name.localeCompare(b.display_name, "tr")).map((m, i) => ({ ...m, rank: i + 1 }));
+}
+
 export const realCount = (rows: ArenaRow[]) => rows.filter((r) => !r.is_sample).length;
 
 /** 3725 -> "1:02:05", 125 -> "02:05". */

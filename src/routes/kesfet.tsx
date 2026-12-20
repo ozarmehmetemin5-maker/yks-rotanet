@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { SearchX } from "lucide-react";
-import { fetchQuestions, fetchTopics, PAGE_SIZE, type SortKey } from "@/lib/data";
+import { fetchQuestions, fetchSubtopics, fetchTopics, PAGE_SIZE, type SortKey } from "@/lib/data";
 import { isDifficulty, type Difficulty, EXAMS, isExam, isSubject, SUBJECTS, type Exam, type SubjectKey } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ type Search = {
   sinav?: Exam;
   ders?: SubjectKey;
   konu?: string;
+  altkonu?: string;
   zorluk?: Difficulty;
   cozumlu?: boolean;
   resmi?: boolean;
@@ -38,6 +39,8 @@ export const Route = createFileRoute("/kesfet")({
     if (isDifficulty(s["zorluk"])) out.zorluk = s["zorluk"];
     const konu = s["konu"];
     if (typeof konu === "string" && konu) out.konu = konu;
+    const alt = s["altkonu"];
+    if (out.konu && typeof alt === "string" && alt) out.altkonu = alt;
     if (s["cozumlu"] === true || s["cozumlu"] === "true") out.cozumlu = true;
     if (s["resmi"] === true || s["resmi"] === "true") out.resmi = true;
     const sirala = s["sirala"];
@@ -70,6 +73,7 @@ function ExplorePage() {
   useEffect(() => setKullanici(search.kullanici ?? ""), [search.kullanici]);
 
   const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
+  const subtopics = useQuery({ queryKey: ["topics", "sub"], queryFn: fetchSubtopics });
   const page = search.sayfa ?? 1;
   const query = useQuery({
     queryKey: ["questions", "explore", search],
@@ -83,6 +87,7 @@ function ExplorePage() {
         ...(search.ders ? { subject: search.ders } : {}),
         ...(search.zorluk ? { difficulty: search.zorluk } : {}),
         ...(search.konu ? { topicId: search.konu } : {}),
+        ...(search.altkonu ? { subtopicId: search.altkonu } : {}),
         ...(search.cozumlu ? { solved: true } : {}),
         ...(search.resmi ? { officialOnly: true } : {}),
       }),
@@ -104,12 +109,13 @@ function ExplorePage() {
   };
 
   const topicOptions = (topics.data ?? []).filter((t) => (!search.sinav || t.exam_type === search.sinav) && (!search.ders || t.subject === search.ders));
+  const subOptions = (subtopics.data ?? []).filter((x) => x.topic_id === search.konu);
   const hasFilters = Object.keys(search).length > 0;
 
   return (
     <div>
       <h1 className="text-2xl font-extrabold tracking-tight">Keşfet</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Soruları sınav türüne, derse, konuya ve kullanıcıya göre filtrele.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Soruları sınav türüne, derse, üniteye, konuya ve kullanıcıya göre filtrele.</p>
 
       <form onSubmit={onSubmit} className="mt-5 rounded-2xl border border-border bg-card p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -123,7 +129,7 @@ function ExplorePage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="f-exam">Sınav türü</Label>
-            <select id="f-exam" className={selectClass} value={search.sinav ?? ""} onChange={(e) => set({ sinav: e.target.value, konu: undefined })}>
+            <select id="f-exam" className={selectClass} value={search.sinav ?? ""} onChange={(e) => set({ sinav: e.target.value, konu: undefined, altkonu: undefined })}>
               <option value="">Tüm sınav türleri</option>
               {EXAMS.map((x) => (
                 <option key={x} value={x}>
@@ -134,7 +140,7 @@ function ExplorePage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="f-subject">Ders</Label>
-            <select id="f-subject" className={selectClass} value={search.ders ?? ""} onChange={(e) => set({ ders: e.target.value, konu: undefined })}>
+            <select id="f-subject" className={selectClass} value={search.ders ?? ""} onChange={(e) => set({ ders: e.target.value, konu: undefined, altkonu: undefined })}>
               <option value="">Tüm dersler</option>
               {SUBJECTS.map((x) => (
                 <option key={x.key} value={x.key}>
@@ -144,13 +150,24 @@ function ExplorePage() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="f-topic">Konu</Label>
-            <select id="f-topic" className={selectClass} value={search.konu ?? ""} onChange={(e) => set({ konu: e.target.value })}>
-              <option value="">Tüm konular</option>
+            <Label htmlFor="f-topic">Ünite</Label>
+            <select id="f-topic" className={selectClass} value={search.konu ?? ""} onChange={(e) => set({ konu: e.target.value, altkonu: undefined })}>
+              <option value="">Tüm üniteler</option>
               {topicOptions.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                   {search.sinav ? "" : ` (${t.exam_type})`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-subtopic">Konu</Label>
+            <select id="f-subtopic" className={selectClass} value={search.altkonu ?? ""} disabled={subOptions.length === 0} onChange={(e) => set({ altkonu: e.target.value })}>
+              <option value="">{!search.konu ? "Önce ünite seç" : subOptions.length ? "Tüm konular" : "Bu ünitede konu yok"}</option>
+              {subOptions.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
                 </option>
               ))}
             </select>

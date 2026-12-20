@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/charts";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common";
 import { useConfirmation } from "@/components/confirmation";
+import { ArenaGroups } from "@/components/arena-groups";
 import { CARD, Podium, RankList, StudyLogger, useStudyRefresh } from "@/components/study-panels";
 
 export const Route = createFileRoute("/_authenticated/arena")({
@@ -108,9 +109,12 @@ function ArenaPage() {
             <Podium rows={ranked.slice(0, 3)} period={period} meId={user.id} />
           </section>
           <RankList rows={ranked.slice(3)} period={period} meId={user.id} />
+          {period === "haftalik" ? <p className="text-center text-xs text-muted-foreground">Haftalık lig her pazartesi sıfırdan başlar; haftayı ilk üçte bitiren en az üç kişilik ligde “Arena ilk 3” rozetini alır.</p> : null}
           {withSamples ? <p className="text-center text-xs text-muted-foreground">“Örnek” etiketli satırlar gerçek öğrenci değildir; ekranın dolu halini göstermek için hazırlanmış 50 kişilik deneme verisidir.</p> : null}
         </>
       )}
+
+      <ArenaGroups userId={user.id} />
     </div>
   );
 }

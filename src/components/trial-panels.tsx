@@ -1,13 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowRight, ArrowUp, Copy, FileSpreadsheet, GraduationCap, Loader2, Sparkles, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { CoachLink, Topic } from "@/lib/data";
-import { averageRow, averages, GENERAL_TOPIC, NO_TRIALS_MESSAGE, num, progress, signed, tableHead, tableRow, tacticsSchema, topTopics, trialsCsv, trialTotals, TRIAL_COUNT, type Marks, type Tactics, type Trial, type TrialSection, type TrialTrack } from "@/lib/trials";
+import { fetchTrialTarget, type CoachLink, type Topic } from "@/lib/data";
+import { averageRow, averages, GENERAL_TOPIC, NO_TRIALS_MESSAGE, num, progress, sectionNets, signed, tableHead, targetGap, tableRow, tacticsSchema, topTopics, trialsCsv, trialTotals, TRIAL_COUNT, type Marks, type Tactics, type Trial, type TrialSection, type TrialTrack } from "@/lib/trials";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LineChart } from "./charts";
 import { ExportButton } from "./export-button";
 import { useConfirmation } from "./confirmation";
 
@@ -141,6 +142,80 @@ export function TopTopics({ track, trials, topics }: { track: TrialTrack; trials
   );
 }
 
+/** Net of one subject across the trials; the student picks the subject. */
+export function SectionNetChart({ track, trials }: { track: TrialTrack; trials: Trial[] }) {
+  const [key, setKey] = useState(track.sections[0]?.key ?? "");
+  const section = track.sections.find((x) => x.key === key) ?? track.sections[0];
+  if (!section || track.sections.length < 2) return null;
+  const points = sectionNets(track, trials, section.key);
+  return (
+    <Panel title="Ders bazlı net">
+      <div role="group" aria-label="Ders seç" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2">
+        {track.sections.map((x) => (
+          <button key={x.key} type="button" aria-pressed={x.key === section.key} onClick={() => setKey(x.key)} className={`min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold transition-colors ${x.key === section.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/50"}`}>{x.label}</button>
+        ))}
+      </div>
+      {points.length ? (
+        <>
+          <LineChart points={points.map((x) => ({ label: `D${x.position}`, value: x.net }))} max={section.questions} />
+          <p className="mt-2 text-xs text-muted-foreground">{section.label}: {section.questions} soru · son net <strong className="text-foreground">{num(points[points.length - 1]?.net ?? 0)}</strong></p>
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">Deneme girdikçe {section.label} netin burada çizilir.</p>
+      )}
+    </Panel>
+  );
+}
+
+/** Target programme and the net it needs, against the latest trial. Only the student writes it; a linked coach reads it. */
+export function TargetCard({ track, trials, userId, editable }: { track: TrialTrack; trials: Trial[]; userId: string; editable: boolean }) {
+  const qc = useQueryClient();
+  const key = ["trials", "target", userId, track.key];
+  const target = useQuery({ queryKey: key, queryFn: () => fetchTrialTarget(userId, track.key), enabled: !!userId });
+  const [program, setProgram] = useState<string | null>(null);
+  const [net, setNet] = useState<string | null>(null);
+  const max = track.sections.reduce((n, x) => n + x.questions, 0);
+  const save = useMutation({
+    mutationFn: async (v: { program: string; target_net: number }) => {
+      const { error } = await supabase.from("trial_targets").upsert({ user_id: userId, track: track.key, ...v, updated_at: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async () => { setProgram(null); setNet(null); toast.success("Hedefin kaydedildi."); await qc.invalidateQueries({ queryKey: key }); },
+    onError: (e) => toast.error(e.message),
+  });
+  const saved = target.data ?? null;
+  const gap = saved ? targetGap(track, trials, saved.target_net) : null;
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const value = Number((net ?? String(saved?.target_net ?? "")).replace(",", "."));
+    if (!Number.isFinite(value) || value <= 0 || value > max) return void toast.error(`Hedef neti 0 ile ${max} arasında yaz.`);
+    save.mutate({ program: (program ?? saved?.program ?? "").trim().slice(0, 120), target_net: value });
+  };
+  if (!editable && !saved) return null;
+  return (
+    <Panel title="Hedef bölüm karşılaştırması">
+      {saved ? (
+        <div className={`rounded-xl border px-3 py-3 ${gap?.reached ? "border-success/60 bg-success/10" : "border-border"}`}>
+          <p className="truncate text-sm font-semibold">{saved.program || "Hedef bölüm"}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Hedef net <strong className="text-foreground">{num(saved.target_net)}</strong>{gap ? <> · son netin <strong className="text-foreground">{num(gap.net)}</strong></> : null}</p>
+          <p className="mt-1 text-base font-bold">{!gap ? "Karşılaştırma için bu alanda bir deneme gir." : gap.reached ? "Son denemende hedef netine ulaştın." : `Hedefe ${num(gap.gap)} net kaldı.`}</p>
+          {gap ? <div role="progressbar" aria-label="Hedef nete yakınlık" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, Math.max(0, gap.net / saved.target_net)) * 100)} className="mt-2 h-2 overflow-hidden rounded-full bg-secondary"><div className={`h-full rounded-full ${gap.reached ? "bg-success" : "bg-primary"}`} style={{ width: `${Math.min(100, Math.max(2, (gap.net / saved.target_net) * 100))}%` }} /></div> : null}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">Hedeflediğin bölümü ve o bölümün taban puanı için gereken neti yaz; her denemede ne kadar kaldığını gör.</p>
+      )}
+      {editable ? (
+        <form onSubmit={onSubmit} className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
+          <Input value={program ?? saved?.program ?? ""} onChange={(e) => setProgram(e.target.value)} maxLength={120} placeholder="Hedef bölüm (örn. Hacettepe Tıp)" aria-label="Hedef bölüm" className="text-base" />
+          <Input value={net ?? (saved ? String(saved.target_net).replace(".", ",") : "")} onChange={(e) => setNet(e.target.value.replace(/[^0-9.,]/g, "").slice(0, 6))} inputMode="decimal" placeholder={`Hedef net (/${max})`} aria-label="Hedef net" className="text-base" />
+          <Button type="submit" disabled={save.isPending}>{saved ? "Hedefi güncelle" : "Hedefi kaydet"}</Button>
+        </form>
+      ) : null}
+      <p className="mt-2 text-xs text-muted-foreground">Taban puanına karşılık gelen neti rehber öğretmeninden ya da geçen yılın yerleştirme verilerinden alıp buraya yaz; Rotanet puan hesaplamaz.</p>
+    </Panel>
+  );
+}
+
 /** Coach view: where the mistakes sit per section, and how long each trial took. */
 export function Distribution({ track, trials }: { track: TrialTrack; trials: Trial[] }) {
   const a = averages(track, trials);
@@ -148,7 +223,7 @@ export function Distribution({ track, trials }: { track: TrialTrack; trials: Tri
   const longest = Math.max(1, ...sorted.map((t) => t.duration_minutes ?? 0));
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title="Hata dağılımı (deneme başına ortalama)">
+      <Panel title="Doğru / yanlış / boş dağılımı (deneme başına ortalama)">
         {a.count ? (
           <ul className="space-y-3">
             {track.sections.map((x, i) => {
@@ -157,16 +232,17 @@ export function Distribution({ track, trials }: { track: TrialTrack; trials: Tri
                 <li key={x.key}>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
                     <span className="truncate font-semibold">{x.label} <span className="font-normal text-muted-foreground">({x.questions} soru)</span></span>
-                    <span className="tabular-nums text-muted-foreground">Y {num(avg.wrong)} · B {num(avg.blank)} · Net {num(avg.net)}</span>
+                    <span className="tabular-nums text-muted-foreground">D {num(x.questions - avg.wrong - avg.blank)} · Y {num(avg.wrong)} · B {num(avg.blank)} · Net {num(avg.net)}</span>
                   </div>
-                  <div className="mt-1 flex h-2.5 overflow-hidden rounded-full bg-secondary" role="img" aria-label={`${x.label}: ortalama ${num(avg.wrong)} yanlış, ${num(avg.blank)} boş`}>
+                  <div className="mt-1 flex h-2.5 overflow-hidden rounded-full bg-secondary" role="img" aria-label={`${x.label}: ortalama ${num(x.questions - avg.wrong - avg.blank)} doğru, ${num(avg.wrong)} yanlış, ${num(avg.blank)} boş`}>
+                    <span className="bg-success" style={{ width: `${((x.questions - avg.wrong - avg.blank) / x.questions) * 100}%` }} />
                     <span className="bg-like" style={{ width: `${(avg.wrong / x.questions) * 100}%` }} />
                     <span className="bg-muted-foreground/50" style={{ width: `${(avg.blank / x.questions) * 100}%` }} />
                   </div>
                 </li>
               );
             })}
-            <li className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span><span className="mr-1 inline-block size-2 rounded-full bg-like" />Yanlış</span><span><span className="mr-1 inline-block size-2 rounded-full bg-muted-foreground/50" />Boş</span></li>
+            <li className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span><span className="mr-1 inline-block size-2 rounded-full bg-success" />Doğru</span><span><span className="mr-1 inline-block size-2 rounded-full bg-like" />Yanlış</span><span><span className="mr-1 inline-block size-2 rounded-full bg-muted-foreground/50" />Boş</span></li>
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">Bu alanda henüz deneme yok.</p>

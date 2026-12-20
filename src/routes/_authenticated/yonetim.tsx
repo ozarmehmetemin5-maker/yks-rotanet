@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, ShieldAlert, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchProfiles, fetchTopics } from "@/lib/data";
+import { fetchProfiles, fetchSubtopics, fetchTopics, type Subtopic } from "@/lib/data";
 import { EXAMS, SUBJECTS, subjectLabel, timeAgo, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -223,6 +223,48 @@ function UsersTab() {
   );
 }
 
+/** Topics (konu) under one unit; only administrators can write them, the database checks the role. */
+function SubtopicManager({ topicId, items }: { topicId: string; items: Subtopic[] }) {
+  const confirmation = useConfirmation();
+  const qc = useQueryClient();
+  const [name, setName] = useState("");
+  const refresh = () => qc.invalidateQueries({ queryKey: ["topics"] });
+  const fail = (e: Error) => toast.error(e.message.includes("duplicate") ? "Bu konu zaten var." : e.message);
+  const add = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("subtopics").insert({ topic_id: topicId, name: name.trim() });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async () => { setName(""); await refresh(); },
+    onError: fail,
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("subtopics").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: refresh,
+    onError: fail,
+  });
+  return (
+    <div className="mt-2 border-t border-border pt-2">
+      {confirmation.dialog}
+      <ul className="flex flex-wrap gap-1.5 empty:hidden">
+        {items.map((x) => (
+          <li key={x.id} className="inline-flex items-center gap-1 rounded-full bg-muted py-0.5 pl-2.5 pr-1 text-xs">
+            {x.name}
+            <button type="button" aria-label={`${x.name} konusunu sil`} disabled={remove.isPending} className="flex size-6 items-center justify-center rounded-full hover:bg-background" onClick={() => confirmation.ask({ title: "Konu silinsin mi?", description: `“${x.name}” kaldırılacak. Bu konuyla etiketli sorular silinmez, yalnızca ünitesiyle görünür.`, confirmLabel: "Evet, sil", danger: true, onConfirm: () => remove.mutateAsync(x.id) })}>×</button>
+          </li>
+        ))}
+      </ul>
+      <form className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim().length >= 2) add.mutate(); }}>
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Bu üniteye konu ekle (örn. Zincir kuralı)" aria-label="Yeni alt konu adı" maxLength={80} className="h-9" />
+        <Button type="submit" size="sm" variant="secondary" disabled={name.trim().length < 2 || add.isPending}>Konu ekle</Button>
+      </form>
+    </div>
+  );
+}
+
 function Topics() {
   const confirmation = useConfirmation();
   const qc = useQueryClient();
@@ -231,6 +273,7 @@ function Topics() {
   const [name, setName] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
+  const subtopics = useQuery({ queryKey: ["topics", "sub"], queryFn: fetchSubtopics });
   const done = async (msg: string) => {
     toast.success(msg);
     await qc.invalidateQueries({ queryKey: ["topics"] });
@@ -294,7 +337,7 @@ function Topics() {
           if (name.trim().length >= 2) add.mutate();
         }}
       >
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={`${exam} ${subjectLabel(subject)} için yeni konu`} aria-label="Yeni konu adı" maxLength={80} />
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={`${exam} ${subjectLabel(subject)} için yeni ünite`} aria-label="Yeni konu adı" maxLength={80} />
         <Button type="submit" disabled={name.trim().length < 2 || add.isPending}>
           Ekle
         </Button>
@@ -305,7 +348,7 @@ function Topics() {
         ) : topics.isError ? (
           <ErrorState message={topics.error.message} onRetry={() => void topics.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState icon={ShieldAlert} title="Bu derste konu yok" text="Yukarıdan yeni konu ekleyebilirsin." />
+          <EmptyState icon={ShieldAlert} title="Bu derste ünite yok" text="Yukarıdan yeni ünite ekleyebilirsin." />
         ) : (
           <ul className="max-w-xl space-y-2">
             {rows.map((t) => (
@@ -339,6 +382,7 @@ function Topics() {
                     </span>
                   </div>
                 )}
+                <SubtopicManager topicId={t.id} items={(subtopics.data ?? []).filter((x) => x.topic_id === t.id)} />
               </li>
             ))}
           </ul>

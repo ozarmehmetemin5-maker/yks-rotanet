@@ -1,5 +1,5 @@
 /** Pure rules for points, levels, badges, the weekly comparison and the YKS countdown; screens live in progress-panels.tsx. */
-import { addDays, minutesByDay, streak, weekMinutes, weekStart, type StudySession } from "./study";
+import { addDays, weekMinutes, weekStart, type StudySession } from "./study";
 
 type Minutes = Pick<StudySession, "study_date" | "minutes">;
 
@@ -11,11 +11,13 @@ export function daysUntil(target: string, today: string): number {
   return Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 }
 
-export const POINTS = { solution: 10, question: 5, trial: 20, minutesPerPoint: 10 } as const;
-export type ProgressCounts = { solved: number; questions: number; trials: number; minutes: number; longestStreak: number };
+/** Mirrors the point rules of the database function `progress_of`, which is the one that decides. */
+export const POINTS = { solution: 10, question: 5, trial: 20, accepted: 15, solved: 1, minutesPerPoint: 10 } as const;
+/** `solved` = solutions added, `solvedQuestions` = questions the student logged as solved, `accepted` = own answers picked as "Çözdü". */
+export type ProgressCounts = { solved: number; questions: number; trials: number; minutes: number; accepted: number; solvedQuestions: number };
 
 export function pointsOf(c: ProgressCounts): number {
-  return c.solved * POINTS.solution + c.questions * POINTS.question + c.trials * POINTS.trial + Math.floor(c.minutes / POINTS.minutesPerPoint);
+  return c.solved * POINTS.solution + c.questions * POINTS.question + c.trials * POINTS.trial + Math.floor(c.minutes / POINTS.minutesPerPoint) + c.accepted * POINTS.accepted + c.solvedQuestions * POINTS.solved;
 }
 
 export const LEVELS = [
@@ -41,30 +43,46 @@ export function levelOf(points: number): Level {
   };
 }
 
-/** The longest run of consecutive study days ever, so a badge stays once it is earned. */
-export function longestStreak(sessions: Minutes[]): number {
-  const days = [...minutesByDay(sessions).keys()].sort();
-  let best = 0, run = 0, prev = "";
-  for (const d of days) {
-    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = d;
-  }
-  return best;
-}
-
+/** Names of the badges the database awards (`award_badges`); ids must match the ones it writes to `user_badges`. */
 export const BADGES = [
-  { id: "ilk-cozum", name: "İlk çözüm", text: "İlk çözümünü ekledin.", earned: (c: ProgressCounts) => c.solved >= 1 },
-  { id: "ilk-paylasim", name: "İlk paylaşım", text: "İlk sorunu paylaştın.", earned: (c: ProgressCounts) => c.questions >= 1 },
-  { id: "ilk-deneme", name: "İlk deneme", text: "İlk denemeni kaydettin.", earned: (c: ProgressCounts) => c.trials >= 1 },
-  { id: "seri-7", name: "7 gün seri", text: "7 gün üst üste çalıştın.", earned: (c: ProgressCounts) => c.longestStreak >= 7 },
-  { id: "saat-10", name: "10 saat", text: "Toplam 10 saat çalıştın.", earned: (c: ProgressCounts) => c.minutes >= 600 },
-  { id: "soru-50", name: "50 soru", text: "50 soruya çözüm ekledin.", earned: (c: ProgressCounts) => c.solved >= 50 },
+  { id: "ilk-cozum", name: "İlk çözüm", text: "İlk çözümünü ekledin." },
+  { id: "ilk-paylasim", name: "İlk paylaşım", text: "İlk sorunu paylaştın." },
+  { id: "ilk-deneme", name: "İlk deneme", text: "İlk denemeni kaydettin." },
+  { id: "cozum-secildi", name: "Çözdü", text: "Bir cevabın en iyi çözüm seçildi." },
+  { id: "seri-7", name: "7 gün seri", text: "7 gün üst üste günlük soru hedefini tamamladın." },
+  { id: "saat-10", name: "10 saat", text: "Toplam 10 saat çalıştın." },
+  { id: "soru-50", name: "50 soru", text: "50 soruya çözüm ekledin." },
+  { id: "arena-ilk3", name: "Arena ilk 3", text: "Bir haftayı arenada ilk üçte bitirdin." },
 ] as const;
 export type BadgeId = (typeof BADGES)[number]["id"];
+export const badgeName = (id: string) => BADGES.find((b) => b.id === id)?.name ?? id;
 
-export function earnedBadges(c: ProgressCounts): BadgeId[] {
-  return BADGES.filter((b) => b.earned(c)).map((b) => b.id);
+export type ServerProgress = { counts: ProgressCounts; points: number; goal: number; solvedToday: number; weekSolved: number; lastWeekSolved: number; streak: number; longestStreak: number; badges: string[] };
+export const EMPTY_PROGRESS: ServerProgress = { counts: { solved: 0, questions: 0, trials: 0, minutes: 0, accepted: 0, solvedQuestions: 0 }, points: 0, goal: 20, solvedToday: 0, weekSolved: 0, lastWeekSolved: 0, streak: 0, longestStreak: 0, badges: [] };
+
+const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+const record = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** Reads the `my_progress` / `log_solved` answer defensively. */
+export function parseProgress(value: unknown): ServerProgress {
+  const p = record(value), c = record(p["counts"]);
+  const badges = Array.isArray(p["badges"]) ? p["badges"].flatMap((b) => { const id = record(b)["badge"]; return typeof id === "string" ? [id] : []; }) : [];
+  return {
+    counts: { solved: int(c["solutions"]), questions: int(c["questions"]), trials: int(c["trials"]), minutes: int(c["minutes"]), accepted: int(c["accepted"]), solvedQuestions: int(c["solved"]) },
+    points: int(p["points"]),
+    goal: int(p["goal"]) || 20,
+    solvedToday: int(p["solved_today"]),
+    weekSolved: int(p["week_solved"]),
+    lastWeekSolved: int(p["last_week_solved"]),
+    streak: int(p["streak"]),
+    longestStreak: int(p["longest_streak"]),
+    badges,
+  };
+}
+
+/** Percentage change between two weekly totals; null while last week is empty. */
+export function percentChange(thisWeek: number, lastWeek: number): number | null {
+  return lastWeek ? Math.round(((thisWeek - lastWeek) / lastWeek) * 100) : null;
 }
 
 export type WeekChange = { thisWeek: number; lastWeek: number; percent: number | null };
@@ -73,7 +91,7 @@ export type WeekChange = { thisWeek: number; lastWeek: number; percent: number |
 export function weekChange(sessions: Minutes[], today: string): WeekChange {
   const thisWeek = weekMinutes(sessions, today);
   const lastWeek = weekMinutes(sessions, addDays(weekStart(today), -1));
-  return { thisWeek, lastWeek, percent: lastWeek ? Math.round(((thisWeek - lastWeek) / lastWeek) * 100) : null };
+  return { thisWeek, lastWeek, percent: percentChange(thisWeek, lastWeek) };
 }
 
 /** Hour of the day in Turkey, 0-23. */
@@ -81,7 +99,7 @@ export function istanbulHour(now: Date = new Date()): number {
   return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", hour12: false }).format(now)) % 24;
 }
 
-/** In the evening, a running streak with no study yet today is about to break. */
-export function streakAtRisk(sessions: Minutes[], today: string, hour: number): boolean {
-  return hour >= 18 && streak(sessions, today) > 0 && !minutesByDay(sessions).get(today);
+/** In the evening, a running streak whose daily question goal is still open is about to break. */
+export function streakAtRisk(streak: number, solvedToday: number, goal: number, hour: number): boolean {
+  return hour >= 18 && streak > 0 && solvedToday < goal;
 }

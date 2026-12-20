@@ -9,7 +9,7 @@ import { isTrack, trackOf, TRACKS, type TrackKey } from "@/lib/trials";
 import { PageHeader } from "@/components/charts";
 import { ErrorState, LoadingState } from "@/components/common";
 import { CoachNotes, NetChart, StudyOverview } from "@/components/coach-panels";
-import { CoachRoster, Distribution, SummaryCards, TacticBoxes, TopTopics, TrialTable } from "@/components/trial-panels";
+import { CoachRoster, Distribution, SectionNetChart, SummaryCards, TacticBoxes, TargetCard, TopTopics, TrialTable } from "@/components/trial-panels";
 
 type Search = { alan?: TrackKey; ogrenci?: string };
 
@@ -79,7 +79,9 @@ function CoachPage() {
           {trials.isPending ? <LoadingState /> : trials.isError ? <ErrorState message={trials.error.message} onRetry={() => void trials.refetch()} /> : (
             <>
               <SummaryCards track={track} trials={trials.data} />
+              <TargetCard key={`target-${student.student_id}-${track.key}`} track={track} trials={trials.data} userId={student.student_id} editable={false} />
               <NetChart track={track} trials={trials.data} />
+              <SectionNetChart key={`section-${student.student_id}-${track.key}`} track={track} trials={trials.data} />
               <TrialTable track={track} trials={trials.data} fileName={`denemeler-${track.key}-ogrenci`} />
               <Distribution track={track} trials={trials.data} />
               <TopTopics track={track} trials={trials.data} topics={topics.data ?? []} />

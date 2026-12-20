@@ -8,7 +8,7 @@ import { isTrack, trackOf, TRACKS, TRIAL_COUNT, type TrackKey, type TrialTrack }
 import { PageHeader } from "@/components/charts";
 import { ErrorState, LoadingState } from "@/components/common";
 import { CoachNotes, NetChart, StudyOverview } from "@/components/coach-panels";
-import { Distribution, MyCoaches, SummaryCards, TacticBoxes, TopTopics, TrialEntry, TrialTable } from "@/components/trial-panels";
+import { Distribution, MyCoaches, SectionNetChart, SummaryCards, TacticBoxes, TargetCard, TopTopics, TrialEntry, TrialTable } from "@/components/trial-panels";
 
 type Search = { alan?: TrackKey; deneme?: number };
 
@@ -86,7 +86,9 @@ function TrialsPage() {
       {header}
       <TrackTabs track={track} />
       <SummaryCards track={track} trials={list} />
+      <TargetCard key={`target-${track.key}`} track={track} trials={list} userId={userId} editable />
       <NetChart track={track} trials={list} />
+      <SectionNetChart key={`section-${track.key}`} track={track} trials={list} />
       <nav aria-label="Deneme seç" className="flex flex-wrap gap-1.5">
         {Array.from({ length: TRIAL_COUNT }, (_, i) => i + 1).map((no) => (
           <button key={no} type="button" aria-pressed={no === position} aria-label={`${no}. deneme${filled.has(no) ? " (girildi)" : ""}`} onClick={() => pick(no)} className={`relative size-10 cursor-pointer rounded-xl border text-sm font-bold tabular-nums transition-colors ${no === position ? "border-primary bg-primary text-primary-foreground" : filled.has(no) ? "border-primary/40 bg-accent" : "border-border bg-card hover:border-primary/50"}`}>

@@ -7,7 +7,13 @@ export const SUBJECTS = [
   { key: "biyoloji", label: "Biyoloji" },
   { key: "geometri", label: "Geometri" },
   { key: "kimya", label: "Kimya" },
+  { key: "turkce", label: "Türkçe" },
+  { key: "edebiyat", label: "Edebiyat" },
+  { key: "tarih", label: "Tarih" },
+  { key: "cografya", label: "Coğrafya" },
+  { key: "felsefe", label: "Felsefe" },
 ] as const;
+/** Keys must match the `subject` check constraints on `questions` and `topics`. */
 export type SubjectKey = (typeof SUBJECTS)[number]["key"];
 
 const EXAM_NAMES: Record<Exam, string> = {

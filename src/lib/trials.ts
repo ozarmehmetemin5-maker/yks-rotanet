@@ -123,6 +123,19 @@ export function progress(track: TrialTrack, trials: Trial[]): Progress | null {
   };
 }
 
+/** Net of one section in every trial, in order, for the per-subject chart. */
+export function sectionNets(track: TrialTrack, trials: Trial[], sectionKey: string): { position: number; net: number }[] {
+  return [...trials].sort((a, b) => a.position - b.position).map((t) => ({ position: t.position, net: trialTotals(track, t.errors).sections.find((x) => x.key === sectionKey)?.net ?? 0 }));
+}
+
+export type TargetGap = { net: number; gap: number; reached: boolean };
+/** The latest net against the net the student aims for; gap is what is still missing (0 once reached). */
+export function targetGap(track: TrialTrack, trials: Trial[], targetNet: number): TargetGap | null {
+  const p = progress(track, trials);
+  if (!p) return null;
+  return { net: p.lastNet, gap: Math.max(0, targetNet - p.lastNet), reached: p.lastNet >= targetNet };
+}
+
 export type TopicError = { section: TrialSection; topic: string; wrong: number; blank: number; total: number };
 
 /** Topics with the most wrong + blank answers across the given trials. */

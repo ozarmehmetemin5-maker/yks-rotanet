@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { Award, Bell } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { signPaths } from "@/lib/storage";
 import { timeAgo } from "@/lib/constants";
+import { badgeName } from "@/lib/progress";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/common";
@@ -29,6 +30,7 @@ type Row = {
   read: boolean;
   created_at: string;
   question_id: string | null;
+  detail: string | null;
   actor: { username: string; avatar_url: string | null } | null;
   question: { title: string } | null;
 };
@@ -38,6 +40,8 @@ const TEXT: Record<string, string> = {
   comment: "soruna yorum yaptı",
   solution: "soruna çözüm ekledi",
   follow: "seni takip etmeye başladı",
+  accepted: "cevabını en iyi çözüm seçti (+15 puan)",
+  message: "sohbette mesajına cevap yazdı",
 };
 
 function NotificationsPage() {
@@ -49,7 +53,7 @@ function NotificationsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("notifications")
-        .select("id,type,read,created_at,question_id,actor:profiles!notifications_actor_id_fkey(username,avatar_url),question:questions(title)")
+        .select("id,type,read,created_at,question_id,detail,actor:profiles!notifications_actor_id_fkey(username,avatar_url),question:questions(title)")
         .eq("user_id", uid ?? "")
         .order("created_at", { ascending: false })
         .limit(60);
@@ -84,17 +88,21 @@ function NotificationsPage() {
         ) : list.isError ? (
           <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />
         ) : list.data.length === 0 ? (
-          <EmptyState icon={Bell} title="Henüz bildirimin yok" text="Soruların beğenildiğinde, yorum ya da çözüm aldığında burada görürsün." />
+          <EmptyState icon={Bell} title="Henüz bildirimin yok" text="Soruna cevap geldiğinde, çözümün seçildiğinde ya da rozet kazandığında burada görürsün." />
         ) : (
           <ul className="space-y-2">
             {list.data.map((r) => {
               const body = (
                 <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-                  <UserAvatar src={r.avatarSrc} name={r.actor?.username ?? "?"} />
+                  {r.type === "badge" ? <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground"><Award className="size-5" aria-hidden="true" /></span> : <UserAvatar src={r.avatarSrc} name={r.actor?.username ?? "?"} />}
                   <span className="min-w-0">
                     <span className="block text-sm">
-                      <strong>@{r.actor?.username ?? "kullanıcı"}</strong> {TEXT[r.type] ?? "bir işlem yaptı"}
-                      {r.question ? <span className="text-muted-foreground">: {r.question.title}</span> : null}
+                      {r.type === "badge" ? (
+                        <><strong>Yeni rozet kazandın:</strong> {badgeName(r.detail ?? "")}</>
+                      ) : (
+                        <><strong>{r.actor ? `@${r.actor.username}` : "Bir kullanıcı"}</strong> {TEXT[r.type] ?? "bir işlem yaptı"}</>
+                      )}
+                      {r.question ? <span className="text-muted-foreground">: {r.question.title}</span> : r.type === "message" && r.detail ? <span className="text-muted-foreground">: {r.detail}</span> : null}
                     </span>
                     <span className="block text-xs text-muted-foreground">{timeAgo(r.created_at)}</span>
                   </span>
@@ -105,6 +113,14 @@ function NotificationsPage() {
                 <li key={r.id}>
                   {r.question_id ? (
                     <Link to="/soru/$id" params={{ id: r.question_id }} className={cls}>
+                      {body}
+                    </Link>
+                  ) : r.type === "badge" ? (
+                    <Link to="/profil" className={cls}>
+                      {body}
+                    </Link>
+                  ) : r.type === "message" ? (
+                    <Link to="/sohbet" className={cls}>
                       {body}
                     </Link>
                   ) : r.actor ? (

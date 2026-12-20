@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { showPoints } from "@/components/points-float";
 import { POINTS } from "@/lib/progress";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchQuestion, fetchTopics } from "@/lib/data";
+import { fetchQuestion, fetchSubtopics, fetchTopics } from "@/lib/data";
 import { isDifficulty, type Difficulty, EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
 import { MAX_IMAGES_PER_QUESTION } from "@/lib/image-rules";
 import { removeImages, uploadImage } from "@/lib/storage";
@@ -49,12 +49,16 @@ function SharePage() {
   const qc = useQueryClient();
   const confirmation = useConfirmation();
   const topics = useQuery({ queryKey: ["topics"], queryFn: fetchTopics });
+  const subtopics = useQuery({ queryKey: ["topics", "sub"], queryFn: fetchSubtopics });
   const existing = useQuery({ queryKey: ["question", duzenle, "edit"], queryFn: () => fetchQuestion(duzenle ?? ""), enabled: !!duzenle });
 
   const [exam, setExam] = useState<Exam>("TYT");
   const [subject, setSubject] = useState<SubjectKey>("matematik");
   const [difficulty, setDifficulty] = useState<Difficulty | "">("");
-  const [topicId, setTopicId] = useState("");
+  const [topicId, setTopicIdRaw] = useState("");
+  const [subtopicId, setSubtopicId] = useState("");
+  // Changing the unit always clears the topic under it.
+  const setTopicId = (id: string) => { setTopicIdRaw(id); setSubtopicId(""); };
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<PickedImage[]>([]);
@@ -70,7 +74,8 @@ function SharePage() {
     if (isExam(q.exam_type)) setExam(q.exam_type);
     if (isSubject(q.subject)) setSubject(q.subject);
     setDifficulty(isDifficulty(q.difficulty) ? q.difficulty : "");
-    setTopicId(q.topic?.id ?? "");
+    setTopicIdRaw(q.topic?.id ?? "");
+    setSubtopicId(q.subtopic?.id ?? "");
     setTitle(q.title);
     setDescription(q.description ?? "");
     setImages(q.images.map((im) => ({ key: im.id, file: null, path: im.path, preview: im.url ?? "" })));
@@ -83,6 +88,7 @@ function SharePage() {
   }
 
   const topicOptions = (topics.data ?? []).filter((t) => t.exam_type === exam && t.subject === subject);
+  const subOptions = (subtopics.data ?? []).filter((x) => x.topic_id === topicId);
 
   const submit = async (status: "published" | "draft") => {
     if (title.trim().length < 3) {
@@ -97,7 +103,7 @@ function SharePage() {
     const uploaded: string[] = [];
     let createdId: string | null = null;
     try {
-      const fields = { difficulty: difficulty || null, exam_type: exam, subject, topic_id: topicId || null, title: title.trim(), description: description.trim() || null, status };
+      const fields = { difficulty: difficulty || null, exam_type: exam, subject, topic_id: topicId || null, subtopic_id: (topicId && subtopicId) || null, title: title.trim(), description: description.trim() || null, status };
       let questionId: string;
       if (duzenle) {
         const { error } = await supabase.from("questions").update(fields).eq("id", duzenle);
@@ -180,7 +186,7 @@ function SharePage() {
             <Label htmlFor="q-desc">Açıklama (isteğe bağlı)</Label>
             <Textarea id="q-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Nerede takıldığını yazabilirsin." />
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="q-exam">Sınav türü</Label>
               <select id="q-exam" className={selectClass} value={exam} onChange={(e) => { if (isExam(e.target.value)) { setExam(e.target.value); setTopicId(""); } }}>
@@ -202,12 +208,23 @@ function SharePage() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="q-topic">Konu</Label>
+              <Label htmlFor="q-topic">Ünite</Label>
               <select id="q-topic" className={selectClass} value={topicId} onChange={(e) => setTopicId(e.target.value)}>
-                <option value="">Konu seçme</option>
+                <option value="">Ünite seçme</option>
                 {topicOptions.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="q-subtopic">Konu</Label>
+              <select id="q-subtopic" className={selectClass} value={subtopicId} disabled={subOptions.length === 0} onChange={(e) => setSubtopicId(e.target.value)}>
+                <option value="">{!topicId ? "Önce ünite seç" : subOptions.length ? "Konu seçme" : "Bu ünitede konu yok"}</option>
+                {subOptions.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
                   </option>
                 ))}
               </select>

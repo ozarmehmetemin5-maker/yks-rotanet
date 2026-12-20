@@ -50,6 +50,7 @@ function AuthPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("giris");
+  const [accepted, setAccepted] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -87,6 +88,10 @@ function AuthPage() {
         const uname = username.trim().toLowerCase();
         if (!/^[a-z0-9_.]{3,24}$/.test(uname)) {
           toast.error("Kullanıcı adı 3-24 karakter olmalı; küçük harf, rakam, nokta ve alt çizgi kullanılabilir.");
+          return;
+        }
+        if (!accepted) {
+          toast.error("Kayıt olmak için Topluluk Kuralları’nı ve Gizlilik/KVKK metnini kabul etmelisin.");
           return;
         }
         if (password.length < 8) {
@@ -178,6 +183,7 @@ function AuthPage() {
               </button>
             </div>
             <GoogleButton onClick={() => void onGoogle()} disabled={busy} />
+            {mode === "kayit" ? <p className="mt-2 text-center text-xs text-muted-foreground">Google ile devam ederek <Link to="/kurallar" target="_blank" className="underline">Topluluk Kuralları</Link>’nı ve <Link to="/gizlilik" target="_blank" className="underline">Gizlilik/KVKK</Link> metnini kabul etmiş olursun.</p> : null}
             <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
               <span className="h-px flex-1 bg-border" /> veya <span className="h-px flex-1 bg-border" />
             </div>
@@ -212,6 +218,15 @@ function AuthPage() {
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 rounded border-input accent-primary" />
               <span>Beni Hatırla</span>
               <span className="text-xs text-muted-foreground">(işaretlemezsen tarayıcı kapanınca çıkış yapılır)</span>
+            </label>
+          ) : null}
+          {mode === "kayit" ? (
+            <label className="flex cursor-pointer items-start gap-2 text-sm">
+              <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required className="mt-0.5 size-4 shrink-0 rounded border-input accent-primary" />
+              <span>
+                <Link to="/kurallar" target="_blank" className="font-medium text-primary underline">Topluluk Kuralları</Link>’nı ve{" "}
+                <Link to="/gizlilik" target="_blank" className="font-medium text-primary underline">Gizlilik/KVKK</Link> metnini okudum, kabul ediyorum.
+              </span>
             </label>
           ) : null}
           <Button type="submit" className="w-full" disabled={busy}>

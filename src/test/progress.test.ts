@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { daysUntil, earnedBadges, levelOf, longestStreak, pointsOf, streakAtRisk, weekChange, YKS_DATE } from "@/lib/progress";
+import { BADGES, daysUntil, levelOf, parseProgress, percentChange, pointsOf, streakAtRisk, weekChange, YKS_DATE } from "@/lib/progress";
 
 const s = (study_date: string, minutes: number) => ({ study_date, minutes });
-const none = { solved: 0, questions: 0, trials: 0, minutes: 0, longestStreak: 0 };
+const none = { solved: 0, questions: 0, trials: 0, minutes: 0, accepted: 0, solvedQuestions: 0 };
 
 describe("progress", () => {
   it("counts the days left to the 2027 YKS", () => {
@@ -12,7 +12,10 @@ describe("progress", () => {
   });
   it("gives 10 points per solution", () => {
     expect(pointsOf({ ...none, solved: 3 })).toBe(30);
-    expect(pointsOf({ solved: 1, questions: 1, trials: 1, minutes: 95, longestStreak: 0 })).toBe(10 + 5 + 20 + 9);
+    expect(pointsOf({ ...none, solved: 1, questions: 1, trials: 1, minutes: 95 })).toBe(10 + 5 + 20 + 9);
+  });
+  it("gives 15 points for a chosen answer and 1 point per solved question", () => {
+    expect(pointsOf({ ...none, accepted: 2, solvedQuestions: 30 })).toBe(30 + 30);
   });
   it("climbs Başlangıç, Çalışkan, Uzman, Usta and reports points to the next level", () => {
     expect(levelOf(0)).toMatchObject({ name: "Başlangıç", remaining: 250 });
@@ -20,25 +23,25 @@ describe("progress", () => {
     expect(levelOf(700)).toMatchObject({ name: "Çalışkan", remaining: 50, next: { name: "Uzman" } });
     expect(levelOf(5000)).toMatchObject({ name: "Usta", next: null, progress: 1 });
   });
-  it("awards badges for first solution, first trial, 7-day streak and 50 questions", () => {
-    expect(earnedBadges(none)).toEqual([]);
-    expect(earnedBadges({ ...none, solved: 1, trials: 1 })).toEqual(["ilk-cozum", "ilk-deneme"]);
-    expect(earnedBadges({ ...none, solved: 50, longestStreak: 7 })).toEqual(["ilk-cozum", "seri-7", "soru-50"]);
-  });
-  it("keeps the longest streak even after it breaks", () => {
-    expect(longestStreak([s("2026-12-01", 10), s("2026-12-02", 10), s("2026-12-03", 10), s("2026-12-10", 10)])).toBe(3);
+  it("names the badges the database awards and reads its progress answer", () => {
+    expect(BADGES.map((b) => b.id)).toEqual(["ilk-cozum", "ilk-paylasim", "ilk-deneme", "cozum-secildi", "seri-7", "saat-10", "soru-50", "arena-ilk3"]);
+    const p = parseProgress({ counts: { solutions: 2, questions: 1, trials: 0, minutes: 95, accepted: 1, solved: 12 }, points: 61, goal: 25, solved_today: 12, week_solved: 40, last_week_solved: 20, streak: 3, longest_streak: 7, badges: [{ badge: "ilk-cozum", earned_at: "x" }] });
+    expect(p).toMatchObject({ points: 61, goal: 25, solvedToday: 12, streak: 3, longestStreak: 7, badges: ["ilk-cozum"] });
+    expect(pointsOf(p.counts)).toBe(p.points);
+    expect(parseProgress(null)).toMatchObject({ points: 0, goal: 20, badges: [] });
+    expect(percentChange(40, 20)).toBe(100);
+    expect(percentChange(5, 0)).toBeNull();
   });
   it("compares this week with last week as a percentage", () => {
     const sessions = [s("2026-12-08", 100), s("2026-12-15", 150)];
     expect(weekChange(sessions, "2026-12-16")).toEqual({ thisWeek: 150, lastWeek: 100, percent: 50 });
     expect(weekChange([s("2026-12-15", 30)], "2026-12-16").percent).toBeNull();
   });
-  it("warns about the streak only in the evening and only before today's first study", () => {
-    const run = [s("2026-12-19", 30)];
-    expect(streakAtRisk(run, "2026-12-20", 20)).toBe(true);
-    expect(streakAtRisk(run, "2026-12-20", 10)).toBe(false);
-    expect(streakAtRisk([...run, s("2026-12-20", 5)], "2026-12-20", 20)).toBe(false);
-    expect(streakAtRisk([], "2026-12-20", 20)).toBe(false);
+  it("warns about the streak only in the evening and only while today's question goal is open", () => {
+    expect(streakAtRisk(4, 5, 20, 20)).toBe(true);
+    expect(streakAtRisk(4, 5, 20, 10)).toBe(false);
+    expect(streakAtRisk(4, 20, 20, 20)).toBe(false);
+    expect(streakAtRisk(0, 0, 20, 20)).toBe(false);
   });
 });
 
