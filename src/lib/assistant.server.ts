@@ -46,6 +46,9 @@ async function toDataUrl(blob: Blob): Promise<string> {
 }
 
 function failureText(error: unknown): string {
+  if (error instanceof GeminiError && error.reason === "missing_key") return "Gemini anahtarı sunucuda bulunamadı. Site yöneticisi anahtar ayarını kontrol edip siteyi yeniden yayınlamalı.";
+  if (error instanceof GeminiError && error.status === 503) return "Google Gemini şu an geçici olarak kullanılamıyor. Biraz sonra yeniden dene.";
+  if (error instanceof GeminiError && error.status === 401) return "Gemini anahtarı doğrulanamadı. Site yöneticisi Google AI Studio anahtarını kontrol etmeli.";
   if (error instanceof GeminiError && error.status === 402) return "Yapay zeka asistanının kullanım hakkı doldu. Lütfen daha sonra tekrar dene.";
   if (error instanceof GeminiError && error.status === 403) return "Gemini erişimi reddedildi. Lütfen anahtar izinlerini kontrol et.";
   if (error instanceof GeminiError && error.status === 429) return "Asistan şu an çok yoğun. Biraz sonra tekrar dene.";
@@ -151,7 +154,7 @@ export async function handleAssistantRequest(request: Request): Promise<Response
         send({ t: "done" });
       } catch (error) {
         if (abort.signal.aborted) return;
-        console.error("[assistant] reply failed:", error instanceof GeminiError ? error.status : "request failed");
+        console.error("[assistant] reply failed:", error instanceof GeminiError ? { status: error.status, reason: error.reason } : "request failed");
         await save();
         try {
           send({ t: "e", m: failureText(error) });

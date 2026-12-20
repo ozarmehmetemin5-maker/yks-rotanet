@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const { clientMock, streamMock, insertMock } = vi.hoisted(() => ({ clientMock: vi.fn(), streamMock: vi.fn(), insertMock: vi.fn() }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: clientMock }));
 vi.mock("@/lib/gemini.server", async (original) => ({ ...await original<typeof import("@/lib/gemini.server")>(), streamGemini: streamMock }));
+import { GeminiError } from "@/lib/gemini.server";
 import { handleAssistantRequest } from "@/lib/assistant.server";
 const ID = "2f1c5a0e-6f0b-4c1e-9a55-0f3c6f2f9d11";
 function setup() {
@@ -30,4 +31,18 @@ describe("question assistant Gemini integration", () => {
     const response = await handleAssistantRequest(new Request("http://localhost/api/soru-asistani"));
     expect(response.status).toBe(401); expect(streamMock).not.toHaveBeenCalled();
   });
+  it("Adım adım çöz reports temporary Google failure without saving an empty exchange", async () => {
+    setup(); streamMock.mockImplementation(async function* () { throw new GeminiError(503, "provider_unavailable"); });
+    const response = await handleAssistantRequest(request());
+    const lines = (await response.text()).trim().split("\n").map((line) => JSON.parse(line));
+    expect(lines).toEqual([{ t: "e", m: "Google Gemini şu an geçici olarak kullanılamıyor. Biraz sonra yeniden dene." }]);
+    expect(insertMock).not.toHaveBeenCalled();
+  });
+  it("distinguishes missing configuration from Google downtime", async () => {
+    setup(); streamMock.mockImplementation(async function* () { throw new GeminiError(503, "missing_key"); });
+    const response = await handleAssistantRequest(request());
+    expect(await response.text()).toContain("anahtarı sunucuda bulunamadı");
+    expect(insertMock).not.toHaveBeenCalled();
+  });
+
 });

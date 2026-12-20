@@ -3,7 +3,7 @@ import { z } from "zod";
 export type GeminiPart = { text: string } | { inlineData: { mimeType: string; data: string } };
 export type GeminiContent = { role: "user" | "model"; parts: GeminiPart[] };
 export class GeminiError extends Error {
-  constructor(public readonly status: number) {
+  constructor(public readonly status: number, public readonly reason: "missing_key" | "provider_http" | "provider_unavailable" = "provider_http") {
     super(`Gemini request failed (${status})`);
     this.name = "GeminiError";
   }
@@ -26,7 +26,7 @@ export async function* streamGemini(options: {
   signal?: AbortSignal;
 }): AsyncGenerator<string> {
   const key = process.env["GOOGLE_API_KEY"];
-  if (!key) throw new GeminiError(503);
+  if (!key) throw new GeminiError(503, "missing_key");
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -39,7 +39,7 @@ export async function* streamGemini(options: {
   });
   if (!response.ok) {
     await response.body?.cancel();
-    throw new GeminiError(response.status);
+    throw new GeminiError(response.status, response.status === 503 ? "provider_unavailable" : "provider_http");
   }
   if (!response.body) throw new GeminiError(502);
   const reader = response.body.getReader();

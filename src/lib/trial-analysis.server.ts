@@ -64,7 +64,10 @@ export async function handleTrialAnalysis(request: Request): Promise<Response> {
     if (!tactics.success) throw new Error("unexpected analysis shape");
     return Response.json(tactics.data, { headers: { "cache-control": "no-store" } });
   } catch (error) {
-    console.error("[trial-analysis] failed:", error instanceof GeminiError ? error.status : "request failed");
+    console.error("[trial-analysis] failed:", error instanceof GeminiError ? { status: error.status, reason: error.reason } : "request failed");
+    if (error instanceof GeminiError && error.reason === "missing_key") return fail(503, "Gemini anahtarı sunucuda bulunamadı. Site yöneticisi anahtar ayarını kontrol edip siteyi yeniden yayınlamalı.");
+    if (error instanceof GeminiError && error.status === 503) return fail(503, "Google Gemini şu an geçici olarak kullanılamıyor. Biraz sonra yeniden dene.");
+    if (error instanceof GeminiError && error.status === 401) return fail(502, "Gemini anahtarı doğrulanamadı. Site yöneticisi Google AI Studio anahtarını kontrol etmeli.");
     if (error instanceof GeminiError && error.status === 402) return fail(402, "Yapay zeka kullanım hakkı doldu. Lütfen daha sonra tekrar dene.");
     if (error instanceof GeminiError && error.status === 403) return fail(403, "Gemini erişimi reddedildi. Lütfen anahtar izinlerini kontrol et.");
     if (error instanceof GeminiError && error.status === 429) return fail(429, "Yapay zeka şu an çok yoğun. Biraz sonra tekrar dene.");

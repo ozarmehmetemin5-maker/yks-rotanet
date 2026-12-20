@@ -69,3 +69,8 @@
 ## Gemini anahtarı (20 Aralık)
 - [x] İki AI özelliği sunucu tarafındaki GOOGLE_API_KEY ile Gemini’ye bağlı; akış, kayıt ve ayrı taktik testleri geçti. Ekran değişikliği yok.
 - [x] Test öğrencisiyle gerçek Gemini soru yanıtı, akış ve yenileme sonrası sohbet kaydı doğrulandı; iki AI adresi girişsiz isteği reddediyor. 124 test geçti. Deneme analizinin ayrı taktikleri otomatik testte doğrulandı; gerçek deneme verisiyle model çıktısı ayrıca denenmedi.
+
+## Canlı Gemini hatası — Adım adım çöz (20 Aralık)
+- [x] Canlı soru asistanı kayıtlarında 503; aynı anahtarla Google model listesi 200, gerçek üretim çağrısı 503 UNAVAILABLE. Anahtar geçersizliği/kota/ödeme hatası doğrulanmadı.
+- [x] İki AI yolunda geçici Google 503 ile eksik anahtar ayrıldı; yalnızca güvenli kategori ve durum loglanıyor. Adım adım çöz hata görünümü simüle Google hatasıyla tarayıcıda doğrulandı; 130 test geçti, 12 oturum isteyen test atlandı.
+- [ ] Google servisinin tekrar yanıt vermesi ve canlı sitede yeni hata mesajı: Google hizmetinin toparlanması ve yeniden yayınlama bekleniyor.

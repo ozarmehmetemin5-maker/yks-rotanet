@@ -30,7 +30,7 @@ describe("server-only Gemini adapter", () => {
     expect(JSON.parse(answer)).toEqual({ student: ["Konuyu tekrar et"], coach: ["Gelişimi takip et"] });
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body).generationConfig).toEqual({ responseMimeType: "application/json", responseJsonSchema: schema });
   });
-  it.each([402, 403, 429])("keeps %s failures without returning the provider error body or retrying", async (status) => {
+  it.each([402, 403, 429, 503])("keeps %s failures without returning the provider error body or retrying", async (status) => {
     vi.stubEnv("GOOGLE_API_KEY", "test-only-not-a-provider-key");
     const fetchMock = vi.fn().mockResolvedValue(new Response("provider details must not escape", { status })); vi.stubGlobal("fetch", fetchMock);
     await expect(collect()).rejects.toMatchObject({ status, message: `Gemini request failed (${status})` });
@@ -38,7 +38,12 @@ describe("server-only Gemini adapter", () => {
   });
   it("fails safely without a key and never silently falls back", async () => {
     vi.stubEnv("GOOGLE_API_KEY", ""); const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
-    await expect(collect()).rejects.toBeInstanceOf(GeminiError); expect(fetchMock).not.toHaveBeenCalled();
+    await expect(collect()).rejects.toMatchObject({ status: 503, reason: "missing_key" }); expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("distinguishes Google unavailability from a missing local key", async () => {
+    vi.stubEnv("GOOGLE_API_KEY", "test-only-not-a-provider-key");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("private provider diagnostics", { status: 503 })));
+    await expect(collect()).rejects.toMatchObject({ status: 503, reason: "provider_unavailable" });
   });
   it("treats a safety refusal as an error instead of success", async () => {
     mockStream(['data: {"promptFeedback":{"blockReason":"SAFETY"}}\n\n']);

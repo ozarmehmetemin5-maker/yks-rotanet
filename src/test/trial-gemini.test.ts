@@ -26,9 +26,16 @@ describe("trial analysis Gemini integration", () => {
     const response = await handleTrialAnalysis(new Request("http://localhost/api/deneme-analizi", { method: "POST" }));
     expect(response.status).toBe(401); expect(streamMock).not.toHaveBeenCalled();
   });
-  it.each([402, 403, 429])("keeps safe %s recovery", async (status) => {
+  it.each([402, 403, 429, 503])("keeps safe %s recovery", async (status) => {
     setup(); streamMock.mockImplementation(async function* () { throw new GeminiError(status); });
     const response = await handleTrialAnalysis(request()); expect(response.status).toBe(status);
     expect(await response.json()).toHaveProperty("error");
   });
+  it("shows a setup remedy for a missing key, not a busy-provider message", async () => {
+    setup(); streamMock.mockImplementation(async function* () { throw new GeminiError(503, "missing_key"); });
+    const response = await handleTrialAnalysis(request());
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toContain("anahtarı sunucuda bulunamadı");
+  });
+
 });
