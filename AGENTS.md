@@ -54,7 +54,7 @@ use the editor.
 - Exam types live in `EXAMS` (`src/lib/constants.ts`) and must match the `exam_type` check constraints on `questions` and `topics`. Why: a type missing from either side makes saves fail.
 - Görsel Atölye (`/atolye`): client-only SVG, `src/lib/atelier.ts`; writes nothing.
 - Deneme Takibi (`/deneme`): rules in `src/lib/trials.ts` (`TRACKS` keys match the `track` check on `trial_exams`), screens in `trial-panels.tsx`; only the owner writes, a coach reads via `coach_links` made by the `join_coach` RPC. Why: profiles are private; coaches never write.
-- AI trial analysis (`api/deneme-analizi.ts`): bearer-verified, reads through the caller's client, strict JSON; runs only from the button.
+- AI: `gemini.server.ts`, server-only `GOOGLE_API_KEY`, no billing fallback. Trial analysis: bearer/RLS, strict JSON, button-only. Why: preserve access and tactics.
 - Query keys also start with `trials`, `coach`, `study`, `arena`, `focus`, `chat`, `roles`.
 - Study/arena/focus maths: `src/lib/study.ts`. Arena reads only via `arena_leaderboard()`; `arena_samples` rows come as `is_sample`. Why: samples never mix with real students.
 - Arena's 50 seats: `tg_arena_limit` trigger.

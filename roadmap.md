@@ -65,3 +65,7 @@
 
 ## Google sitemap (20 Aralık)
 - [x] Dinamik sitemap: istenen yedi sayfa ve tüm yayınlanmış sorular, kayıtların gerçek güncelleme tarihi; robots.txt bildirimi. Girişsiz tarayıcıda /sitemap.xml 200 XML ile açıldı (7 sayfa + 8 soru). Çok sayfalı okuma ve sonraki sayfada hata testleri geçti; toplam 108 test başarılı, oturum isteyen 12 test atlandı. Canlı siteye geçmesi yeniden yayınlamayı bekliyor.
+
+## Gemini anahtarı (20 Aralık)
+- [x] İki AI özelliği sunucu tarafındaki GOOGLE_API_KEY ile Gemini’ye bağlı; akış, kayıt ve ayrı taktik testleri geçti. Ekran değişikliği yok.
+- [ ] Gerçek Gemini yanıtı ve asistan sohbetinin yenileme sonrası kaydını doğrula (test çağrıları devam ediyor).

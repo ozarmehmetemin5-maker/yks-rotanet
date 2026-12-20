@@ -1,4 +1,4 @@
-import { GatewayError, PaymentRequiredError, RateLimitError, streamResponse } from "@lovable.dev/ai-gateway";
+import { GeminiError, streamGemini } from "./gemini.server";
 import { userClient } from "./assistant.server";
 import { analysisBrief, analysisRequestSchema, NO_TRIALS_MESSAGE, parseMarks, tacticsSchema, trackOf } from "./trials";
 
@@ -55,18 +55,19 @@ export async function handleTrialAnalysis(request: Request): Promise<Response> {
   const input = `${brief}\nSon 14 günde çalışma süresi: ${study.error ? "okunamadı" : days ? `${minutes} dk, ${days} farklı gün (çalışılan gün başına ortalama ${Math.round(minutes / days)} dk)` : "kayıt yok"}`;
 
   try {
-    const events = await streamResponse({ model: "openai/gpt-6.1-sol", instructions: INSTRUCTIONS, input, text: { format: FORMAT } });
+    const events = streamGemini({ instructions: INSTRUCTIONS, contents: [{ role: "user", parts: [{ text: input }] }], jsonSchema: FORMAT.schema });
     let text = "";
     for await (const event of events) {
-      if (event.type === "response.output_text.delta") text += event.delta;
+      text += event;
     }
     const tactics = tacticsSchema.safeParse(JSON.parse(text));
     if (!tactics.success) throw new Error("unexpected analysis shape");
     return Response.json(tactics.data, { headers: { "cache-control": "no-store" } });
   } catch (error) {
-    console.error("[trial-analysis] failed:", error instanceof GatewayError ? `${error.code} ${error.message}` : error);
-    if (error instanceof PaymentRequiredError) return fail(402, "Yapay zeka kullanım hakkı doldu. Lütfen daha sonra tekrar dene.");
-    if (error instanceof RateLimitError) return fail(429, "Yapay zeka şu an çok yoğun. Biraz sonra tekrar dene.");
+    console.error("[trial-analysis] failed:", error instanceof GeminiError ? error.status : "request failed");
+    if (error instanceof GeminiError && error.status === 402) return fail(402, "Yapay zeka kullanım hakkı doldu. Lütfen daha sonra tekrar dene.");
+    if (error instanceof GeminiError && error.status === 403) return fail(403, "Gemini erişimi reddedildi. Lütfen anahtar izinlerini kontrol et.");
+    if (error instanceof GeminiError && error.status === 429) return fail(429, "Yapay zeka şu an çok yoğun. Biraz sonra tekrar dene.");
     return fail(502, "Analiz şu an yapılamadı. Lütfen tekrar dene.");
   }
 }

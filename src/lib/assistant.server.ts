@@ -1,9 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { GatewayError, PaymentRequiredError, RateLimitError, streamResponse, type RequestFor } from "@lovable.dev/ai-gateway";
+import { GeminiError, streamGemini, type GeminiContent } from "./gemini.server";
 import type { Database } from "@/integrations/supabase/types";
 import { ASSISTANT_HISTORY_LIMIT, ASSISTANT_IMAGE_LIMIT, assistantRequestSchema, recentHistory, type AssistantRole, type AssistantStreamLine } from "./assistant";
-
-type ModelInput = Exclude<Extract<RequestFor<"responses">, { model: "openai/gpt-6.1-sol" }>["input"], string | undefined>;
 
 const BUCKET = "soru-gorselleri";
 const SUBJECTS: Record<string, string> = { matematik: "Matematik", geometri: "Geometri", fizik: "Fizik", kimya: "Kimya", biyoloji: "Biyoloji" };
@@ -48,8 +46,9 @@ async function toDataUrl(blob: Blob): Promise<string> {
 }
 
 function failureText(error: unknown): string {
-  if (error instanceof PaymentRequiredError) return "Yapay zeka asistanının kullanım hakkı doldu. Lütfen daha sonra tekrar dene.";
-  if (error instanceof RateLimitError) return "Asistan şu an çok yoğun. Biraz sonra tekrar dene.";
+  if (error instanceof GeminiError && error.status === 402) return "Yapay zeka asistanının kullanım hakkı doldu. Lütfen daha sonra tekrar dene.";
+  if (error instanceof GeminiError && error.status === 403) return "Gemini erişimi reddedildi. Lütfen anahtar izinlerini kontrol et.";
+  if (error instanceof GeminiError && error.status === 429) return "Asistan şu an çok yoğun. Biraz sonra tekrar dene.";
   return "Asistan şu an yanıt veremedi. Lütfen tekrar dene.";
 }
 
@@ -111,13 +110,16 @@ export async function handleAssistantRequest(request: Request): Promise<Response
     images.length ? "Soru görselleri ektedir." : "Soru görseli yüklenemedi; yalnızca metne göre yardımcı ol.",
   ].filter((line): line is string => line !== null);
 
-  const input: ModelInput = [
+  const input: GeminiContent[] = [
     {
       role: "user",
-      content: [{ type: "input_text", text: `Üzerinde çalıştığımız soru:\n${details.join("\n")}` }, ...images.map((image_url) => ({ type: "input_image" as const, image_url, detail: "high" as const }))],
+      parts: [{ text: `Üzerinde çalıştığımız soru:\n${details.join("\n")}` }, ...images.map((image) => {
+        const comma = image.indexOf(",");
+        return { inlineData: { mimeType: image.slice(5, image.indexOf(";")), data: image.slice(comma + 1) } };
+      })],
     },
-    ...earlier.map((m) => ({ role: m.role, content: m.content })),
-    { role: "user", content: message },
+    ...earlier.map((m) => ({ role: m.role === "assistant" ? "model" as const : "user" as const, parts: [{ text: m.content }] })),
+    { role: "user", parts: [{ text: message }] },
   ];
 
   const askedAt = new Date().toISOString();
@@ -139,19 +141,17 @@ export async function handleAssistantRequest(request: Request): Promise<Response
     async start(controller) {
       const send = (line: AssistantStreamLine) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
       try {
-        const events = await streamResponse({ model: "openai/gpt-6.1-sol", instructions: INSTRUCTIONS, input }, { signal: abort.signal });
+        const events = streamGemini({ instructions: INSTRUCTIONS, contents: input, signal: abort.signal });
         for await (const event of events) {
-          if (event.type === "response.output_text.delta") {
-            answer += event.delta;
-            send({ t: "d", v: event.delta });
-          }
+          answer += event;
+          send({ t: "d", v: event });
         }
         if (!answer.trim()) throw new Error("empty answer");
         await save();
         send({ t: "done" });
       } catch (error) {
         if (abort.signal.aborted) return;
-        console.error("[assistant] reply failed:", error instanceof GatewayError ? `${error.code} ${error.message}` : error);
+        console.error("[assistant] reply failed:", error instanceof GeminiError ? error.status : "request failed");
         await save();
         try {
           send({ t: "e", m: failureText(error) });
