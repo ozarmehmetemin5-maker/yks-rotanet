@@ -5,6 +5,7 @@ const TITLE = "Hakkımızda";
 const LEAD = "Rotanet, YKS’ye hazırlanan öğrencilerin soru paylaştığı ve çalışmasını takip ettiği bir topluluktur.";
 
 export const Route = createFileRoute("/hakkimizda")({
+  staticData: { sitemap: true },
   head: () => infoHead(TITLE, LEAD),
   component: Page,
 });

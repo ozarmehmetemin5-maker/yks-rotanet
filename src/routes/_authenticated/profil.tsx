@@ -19,6 +19,7 @@ import { BadgeList, LevelCard, useProgress } from "@/components/progress-panels"
 import { InviteCard } from "@/components/growth";
 
 export const Route = createFileRoute("/_authenticated/profil")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Profil ve ayarlar – Rotanet" },

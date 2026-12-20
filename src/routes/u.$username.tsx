@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, LoadingState, Pager, UserAvatar } from "@/compo
 import { QuestionGrid } from "@/components/question-card";
 
 export const Route = createFileRoute("/u/$username")({
+  staticData: { sitemap: false },
   head: ({ params }) => ({
     meta: [
       { title: `@${params.username} – Rotanet` },

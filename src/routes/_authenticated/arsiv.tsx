@@ -25,6 +25,7 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 export const Route = createFileRoute("/_authenticated/arsiv")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { sekme?: TabKey } => {
     const v = s["sekme"];
     const hit = TABS.find((t) => t.key === v);

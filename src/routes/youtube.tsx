@@ -6,6 +6,7 @@ const TITLE = "YouTube’dan gelenler için Rotanet – Videodaki soruyu burada 
 const DESCRIPTION = "Videoda gördüğün YKS sorularının çözümleri ve tartışmaları Rotanet’te. Ücretsiz başla, günün sorusunu çöz.";
 
 export const Route = createFileRoute("/youtube")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: TITLE },

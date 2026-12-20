@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/common";
 
 export const Route = createFileRoute("/_authenticated/bildirimler")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Bildirimler – Rotanet" },

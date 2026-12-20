@@ -23,6 +23,7 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 export const Route = createFileRoute("/_authenticated/yonetim")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { sekme?: TabKey } => {
     const hit = TABS.find((t) => t.key === s["sekme"]);
     return hit && hit.key !== "istatistik" ? { sekme: hit.key } : {};

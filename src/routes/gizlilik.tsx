@@ -5,6 +5,7 @@ const TITLE = "Gizlilik / KVKK";
 const LEAD = "Rotanet’in hangi bilgileri sakladığını ve bunları kimin görebildiğini sade bir dille anlatır.";
 
 export const Route = createFileRoute("/gizlilik")({
+  staticData: { sitemap: true },
   head: () => infoHead(TITLE, LEAD),
   component: Page,
 });

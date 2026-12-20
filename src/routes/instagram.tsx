@@ -6,6 +6,7 @@ const TITLE = "Instagram’dan gelenler için Rotanet – Videodaki soruyu burad
 const DESCRIPTION = "Videoda gördüğün YKS sorularının çözümleri ve tartışmaları Rotanet’te. Ücretsiz başla, günün sorusunu çöz.";
 
 export const Route = createFileRoute("/instagram")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: TITLE },

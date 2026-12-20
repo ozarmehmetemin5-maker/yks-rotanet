@@ -5,6 +5,7 @@ const TITLE = "İletişim";
 const LEAD = "Bir sorun yaşarsan ya da bir önerin varsa bize buradan ulaşabilirsin.";
 
 export const Route = createFileRoute("/iletisim")({
+  staticData: { sitemap: true },
   head: () => infoHead(TITLE, LEAD),
   component: Page,
 });

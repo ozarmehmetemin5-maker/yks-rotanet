@@ -14,6 +14,7 @@ import { CoachRoster, Distribution, SectionNetChart, SummaryCards, TacticBoxes, 
 type Search = { alan?: TrackKey; ogrenci?: string };
 
 export const Route = createFileRoute("/_authenticated/koc")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     if (isTrack(s["alan"])) out.alan = s["alan"];

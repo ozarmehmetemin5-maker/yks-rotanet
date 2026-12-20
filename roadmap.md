@@ -62,3 +62,6 @@
 ## Yönetici çözüm videosu ve sınırsız günlük hedef (20 Aralık, üçüncü istek)
 - [x] Soruya yönetici çözüm videosu (dosya ya da YouTube/Vimeo), kapak, ilerleme çubuğu, değiştir/sil; izleme oynatıcısı (hız, 10 sn, kaldığın yerden devam, tekrar dene); günlük soru sayısında ve yüzdede üst sınır kaldırıldı. Test hesabıyla telefonda denendi.
 - [ ] Denenmedi: gerçek 200 MB'a yakın dosya, iPhone Safari'de tam ekran, YouTube/Vimeo videosunun kendisinin oynaması
+
+## Google sitemap (20 Aralık)
+- [x] Dinamik sitemap: istenen yedi sayfa ve tüm yayınlanmış sorular, kayıtların gerçek güncelleme tarihi; robots.txt bildirimi. Girişsiz tarayıcıda /sitemap.xml 200 XML ile açıldı (7 sayfa + 8 soru). Çok sayfalı okuma ve sonraki sayfada hata testleri geçti; toplam 108 test başarılı, oturum isteyen 12 test atlandı. Canlı siteye geçmesi yeniden yayınlamayı bekliyor.

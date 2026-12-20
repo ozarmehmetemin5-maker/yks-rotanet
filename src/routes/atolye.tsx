@@ -6,6 +6,7 @@ import { isScene, SCENES, type SceneKey } from "@/lib/atelier";
 import { CalculusScene, FunctionScene, LineScene } from "@/components/atelier-scenes";
 
 export const Route = createFileRoute("/atolye")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { sahne?: SceneKey } => {
     const v = s["sahne"];
     return isScene(v) ? { sahne: v } : {};

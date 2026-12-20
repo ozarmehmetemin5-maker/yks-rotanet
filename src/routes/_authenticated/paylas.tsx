@@ -25,6 +25,7 @@ import { emptyVideo, type VideoDraft } from "@/components/solution-video";
 import { emptyQuestionVideo, questionVideoChanged, questionVideoProblem, QuestionVideoField, saveQuestionVideo, type QuestionVideoDraft } from "@/components/question-solution-video";
 
 export const Route = createFileRoute("/_authenticated/paylas")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { duzenle?: string } => {
     const v = s["duzenle"];
     return typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? { duzenle: v } : {};

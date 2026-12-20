@@ -17,6 +17,7 @@ import { BadgeCelebration, CountdownCard, LevelCard, TodayGoalCard, TodaySkeleto
 
 // The home route ships no og:image, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { sinav?: Exam } => {
     const v = s["sinav"];
     return isExam(v) ? { sinav: v } : {};

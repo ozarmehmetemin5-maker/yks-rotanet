@@ -34,6 +34,7 @@ import { SITE_URL } from "@/lib/growth";
 const QuestionAssistant = lazy(() => import("@/components/question-assistant"));
 
 export const Route = createFileRoute("/soru/$id")({
+  staticData: { sitemap: true },
   // Only feeds the share title; the page itself loads in the browser so owners can open their drafts.
   loader: async ({ params }) => {
     try {

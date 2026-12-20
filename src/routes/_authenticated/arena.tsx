@@ -17,6 +17,7 @@ import { Pomodoro } from "@/components/pomodoro";
 import { CARD, Podium, RankList, StudyLogger, useStudyRefresh } from "@/components/study-panels";
 
 export const Route = createFileRoute("/_authenticated/arena")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { donem?: Period } => (isPeriod(s["donem"]) && s["donem"] !== "gunluk" ? { donem: s["donem"] } : {}),
   head: () => ({
     meta: [

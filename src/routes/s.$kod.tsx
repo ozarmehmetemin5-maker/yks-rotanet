@@ -5,6 +5,7 @@ import { ErrorState } from "@/components/common";
 
 /** Short link of a question (printed on videos and QR codes): /s/abc1234 opens the question page. */
 export const Route = createFileRoute("/s/$kod")({
+  staticData: { sitemap: false },
   loader: async ({ params }) => {
     const code = params.kod.toLowerCase();
     if (!/^[a-z0-9]{4,12}$/.test(code)) throw notFound();

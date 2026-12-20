@@ -13,6 +13,7 @@ import { Distribution, MyCoaches, SectionNetChart, SummaryCards, TacticBoxes, Ta
 type Search = { alan?: TrackKey; deneme?: number };
 
 export const Route = createFileRoute("/_authenticated/deneme")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     if (isTrack(s["alan"])) out.alan = s["alan"];

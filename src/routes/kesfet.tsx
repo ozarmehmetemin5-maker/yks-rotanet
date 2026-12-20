@@ -26,6 +26,7 @@ type Search = {
 };
 
 export const Route = createFileRoute("/kesfet")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     const q = s["q"];

@@ -20,6 +20,7 @@ import { Route as InstagramRouteImport } from './routes/instagram'
 import { Route as KesfetRouteImport } from './routes/kesfet'
 import { Route as KurallarRouteImport } from './routes/kurallar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as YoutubeRouteImport } from './routes/youtube'
 import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/arsiv'
@@ -91,6 +92,11 @@ const KurallarRoute = KurallarRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const YoutubeRoute = YoutubeRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/kesfet': typeof KesfetRoute
   '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/youtube': typeof YoutubeRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/kesfet': typeof KesfetRoute
   '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/youtube': typeof YoutubeRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/kesfet': typeof KesfetRoute
   '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/youtube': typeof YoutubeRoute
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/arsiv': typeof AuthenticatedArsivRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/kesfet'
     | '/kurallar'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/youtube'
     | '/arena'
     | '/arsiv'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/kesfet'
     | '/kurallar'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/youtube'
     | '/arena'
     | '/arsiv'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/kesfet'
     | '/kurallar'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/youtube'
     | '/_authenticated/arena'
     | '/_authenticated/arsiv'
@@ -383,6 +395,7 @@ export interface RootRouteChildren {
   KesfetRoute: typeof KesfetRoute
   KurallarRoute: typeof KurallarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YoutubeRoute: typeof YoutubeRoute
   ApiDenemeAnaliziRoute: typeof ApiDenemeAnaliziRoute
   ApiSoruAsistaniRoute: typeof ApiSoruAsistaniRoute
@@ -470,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/youtube': {
@@ -642,6 +662,7 @@ const rootRouteChildren: RootRouteChildren = {
   KesfetRoute: KesfetRoute,
   KurallarRoute: KurallarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   YoutubeRoute: YoutubeRoute,
   ApiDenemeAnaliziRoute: ApiDenemeAnaliziRoute,
   ApiSoruAsistaniRoute: ApiSoruAsistaniRoute,

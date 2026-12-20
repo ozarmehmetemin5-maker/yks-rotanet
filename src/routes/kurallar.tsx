@@ -5,6 +5,7 @@ const TITLE = "Topluluk Kuralları";
 const LEAD = "Burası odaklanılan bir çalışma alanı. Herkesin rahatça soru sorabilmesi için birkaç basit kural var.";
 
 export const Route = createFileRoute("/kurallar")({
+  staticData: { sitemap: true },
   head: () => infoHead(TITLE, LEAD),
   component: Page,
 });

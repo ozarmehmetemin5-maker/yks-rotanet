@@ -19,6 +19,7 @@ import { MathText } from "@/components/math-text";
 type Search = { sinav?: ChatExam; ders?: ChatSubject };
 
 export const Route = createFileRoute("/_authenticated/sohbet")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => ({ ...(isChatExam(s["sinav"]) ? { sinav: s["sinav"] } : {}), ...(isChatSubject(s["ders"]) ? { ders: s["ders"] } : {}) }),
   head: () => ({
     meta: [
