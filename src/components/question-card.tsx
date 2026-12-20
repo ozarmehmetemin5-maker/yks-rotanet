@@ -1,3 +1,4 @@
+import { askToJoin } from "./join-dialog";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bookmark, CheckCircle2, Heart, ImageOff, Link2, MessageCircle, Search } from "lucide-react";
@@ -44,7 +45,7 @@ export function QuestionCard({
 
   const needLogin = (what: string) => {
     if (user) return false;
-    toast.message(`${what} için giriş yapmalısın.`);
+    askToJoin(what);
     return true;
   };
 

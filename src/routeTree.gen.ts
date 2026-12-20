@@ -16,9 +16,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GizlilikRouteImport } from './routes/gizlilik'
 import { Route as HakkimizdaRouteImport } from './routes/hakkimizda'
 import { Route as IletisimRouteImport } from './routes/iletisim'
+import { Route as InstagramRouteImport } from './routes/instagram'
 import { Route as KesfetRouteImport } from './routes/kesfet'
 import { Route as KurallarRouteImport } from './routes/kurallar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as YoutubeRouteImport } from './routes/youtube'
 import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedArsivRouteImport } from './routes/_authenticated/arsiv'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
@@ -31,8 +33,10 @@ import { Route as AuthenticatedSohbetRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedYonetimRouteImport } from './routes/_authenticated/yonetim'
 import { Route as ApiDenemeAnaliziRouteImport } from './routes/api/deneme-analizi'
 import { Route as ApiSoruAsistaniRouteImport } from './routes/api/soru-asistani'
+import { Route as SKodRouteImport } from './routes/s.$kod'
 import { Route as SoruIdRouteImport } from './routes/soru.$id'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
+import { Route as ApiPublicSoruGorselIdRouteImport } from './routes/api/public/soru-gorsel.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -68,6 +72,11 @@ const IletisimRoute = IletisimRouteImport.update({
   path: '/iletisim',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InstagramRoute = InstagramRouteImport.update({
+  id: '/instagram',
+  path: '/instagram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KesfetRoute = KesfetRouteImport.update({
   id: '/kesfet',
   path: '/kesfet',
@@ -81,6 +90,11 @@ const KurallarRoute = KurallarRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const YoutubeRoute = YoutubeRouteImport.update({
+  id: '/youtube',
+  path: '/youtube',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedArenaRoute = AuthenticatedArenaRouteImport.update({
@@ -144,6 +158,11 @@ const ApiSoruAsistaniRoute = ApiSoruAsistaniRouteImport.update({
   path: '/api/soru-asistani',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SKodRoute = SKodRouteImport.update({
+  id: '/s/$kod',
+  path: '/s/$kod',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SoruIdRoute = SoruIdRouteImport.update({
   id: '/soru/$id',
   path: '/soru/$id',
@@ -154,6 +173,11 @@ const UUsernameRoute = UUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSoruGorselIdRoute = ApiPublicSoruGorselIdRouteImport.update({
+  id: '/api/public/soru-gorsel/$id',
+  path: '/api/public/soru-gorsel/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -162,9 +186,11 @@ export interface FileRoutesByFullPath {
   '/gizlilik': typeof GizlilikRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/instagram': typeof InstagramRoute
   '/kesfet': typeof KesfetRoute
   '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/youtube': typeof YoutubeRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -177,8 +203,10 @@ export interface FileRoutesByFullPath {
   '/yonetim': typeof AuthenticatedYonetimRoute
   '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
+  '/s/$kod': typeof SKodRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/api/public/soru-gorsel/$id': typeof ApiPublicSoruGorselIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -187,9 +215,11 @@ export interface FileRoutesByTo {
   '/gizlilik': typeof GizlilikRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/instagram': typeof InstagramRoute
   '/kesfet': typeof KesfetRoute
   '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/youtube': typeof YoutubeRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/arsiv': typeof AuthenticatedArsivRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -202,8 +232,10 @@ export interface FileRoutesByTo {
   '/yonetim': typeof AuthenticatedYonetimRoute
   '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
+  '/s/$kod': typeof SKodRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/api/public/soru-gorsel/$id': typeof ApiPublicSoruGorselIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,9 +246,11 @@ export interface FileRoutesById {
   '/gizlilik': typeof GizlilikRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/instagram': typeof InstagramRoute
   '/kesfet': typeof KesfetRoute
   '/kurallar': typeof KurallarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/youtube': typeof YoutubeRoute
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/arsiv': typeof AuthenticatedArsivRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -229,8 +263,10 @@ export interface FileRoutesById {
   '/_authenticated/yonetim': typeof AuthenticatedYonetimRoute
   '/api/deneme-analizi': typeof ApiDenemeAnaliziRoute
   '/api/soru-asistani': typeof ApiSoruAsistaniRoute
+  '/s/$kod': typeof SKodRoute
   '/soru/$id': typeof SoruIdRoute
   '/u/$username': typeof UUsernameRoute
+  '/api/public/soru-gorsel/$id': typeof ApiPublicSoruGorselIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -241,9 +277,11 @@ export interface FileRouteTypes {
     | '/gizlilik'
     | '/hakkimizda'
     | '/iletisim'
+    | '/instagram'
     | '/kesfet'
     | '/kurallar'
     | '/reset-password'
+    | '/youtube'
     | '/arena'
     | '/arsiv'
     | '/bildirimler'
@@ -256,8 +294,10 @@ export interface FileRouteTypes {
     | '/yonetim'
     | '/api/deneme-analizi'
     | '/api/soru-asistani'
+    | '/s/$kod'
     | '/soru/$id'
     | '/u/$username'
+    | '/api/public/soru-gorsel/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -266,9 +306,11 @@ export interface FileRouteTypes {
     | '/gizlilik'
     | '/hakkimizda'
     | '/iletisim'
+    | '/instagram'
     | '/kesfet'
     | '/kurallar'
     | '/reset-password'
+    | '/youtube'
     | '/arena'
     | '/arsiv'
     | '/bildirimler'
@@ -281,8 +323,10 @@ export interface FileRouteTypes {
     | '/yonetim'
     | '/api/deneme-analizi'
     | '/api/soru-asistani'
+    | '/s/$kod'
     | '/soru/$id'
     | '/u/$username'
+    | '/api/public/soru-gorsel/$id'
   id:
     | '__root__'
     | '/'
@@ -292,9 +336,11 @@ export interface FileRouteTypes {
     | '/gizlilik'
     | '/hakkimizda'
     | '/iletisim'
+    | '/instagram'
     | '/kesfet'
     | '/kurallar'
     | '/reset-password'
+    | '/youtube'
     | '/_authenticated/arena'
     | '/_authenticated/arsiv'
     | '/_authenticated/bildirimler'
@@ -307,8 +353,10 @@ export interface FileRouteTypes {
     | '/_authenticated/yonetim'
     | '/api/deneme-analizi'
     | '/api/soru-asistani'
+    | '/s/$kod'
     | '/soru/$id'
     | '/u/$username'
+    | '/api/public/soru-gorsel/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -319,13 +367,17 @@ export interface RootRouteChildren {
   GizlilikRoute: typeof GizlilikRoute
   HakkimizdaRoute: typeof HakkimizdaRoute
   IletisimRoute: typeof IletisimRoute
+  InstagramRoute: typeof InstagramRoute
   KesfetRoute: typeof KesfetRoute
   KurallarRoute: typeof KurallarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  YoutubeRoute: typeof YoutubeRoute
   ApiDenemeAnaliziRoute: typeof ApiDenemeAnaliziRoute
   ApiSoruAsistaniRoute: typeof ApiSoruAsistaniRoute
+  SKodRoute: typeof SKodRoute
   SoruIdRoute: typeof SoruIdRoute
   UUsernameRoute: typeof UUsernameRoute
+  ApiPublicSoruGorselIdRoute: typeof ApiPublicSoruGorselIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -379,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IletisimRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/instagram': {
+      id: '/instagram'
+      path: '/instagram'
+      fullPath: '/instagram'
+      preLoaderRoute: typeof InstagramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kesfet': {
       id: '/kesfet'
       path: '/kesfet'
@@ -398,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/youtube': {
+      id: '/youtube'
+      path: '/youtube'
+      fullPath: '/youtube'
+      preLoaderRoute: typeof YoutubeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/arena': {
@@ -484,6 +550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSoruAsistaniRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$kod': {
+      id: '/s/$kod'
+      path: '/s/$kod'
+      fullPath: '/s/$kod'
+      preLoaderRoute: typeof SKodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/soru/$id': {
       id: '/soru/$id'
       path: '/soru/$id'
@@ -496,6 +569,13 @@ declare module '@tanstack/react-router' {
       path: '/u/$username'
       fullPath: '/u/$username'
       preLoaderRoute: typeof UUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/soru-gorsel/$id': {
+      id: '/api/public/soru-gorsel/$id'
+      path: '/api/public/soru-gorsel/$id'
+      fullPath: '/api/public/soru-gorsel/$id'
+      preLoaderRoute: typeof ApiPublicSoruGorselIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -538,13 +618,17 @@ const rootRouteChildren: RootRouteChildren = {
   GizlilikRoute: GizlilikRoute,
   HakkimizdaRoute: HakkimizdaRoute,
   IletisimRoute: IletisimRoute,
+  InstagramRoute: InstagramRoute,
   KesfetRoute: KesfetRoute,
   KurallarRoute: KurallarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  YoutubeRoute: YoutubeRoute,
   ApiDenemeAnaliziRoute: ApiDenemeAnaliziRoute,
   ApiSoruAsistaniRoute: ApiSoruAsistaniRoute,
+  SKodRoute: SKodRoute,
   SoruIdRoute: SoruIdRoute,
   UUsernameRoute: UUsernameRoute,
+  ApiPublicSoruGorselIdRoute: ApiPublicSoruGorselIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

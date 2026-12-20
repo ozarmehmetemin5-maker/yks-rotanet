@@ -6,6 +6,8 @@ import { showPoints } from "@/components/points-float";
 import { POINTS } from "@/lib/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchQuestion, fetchSubtopics, fetchTopics } from "@/lib/data";
+import { parseVideoLink } from "@/lib/growth";
+import { youtubeWatchUrl } from "@/lib/video-rules";
 import { isDifficulty, type Difficulty, EXAMS, SUBJECTS, type Exam, type SubjectKey, isExam, isSubject } from "@/lib/constants";
 import { MAX_IMAGES_PER_QUESTION } from "@/lib/image-rules";
 import { removeImages, uploadImage } from "@/lib/storage";
@@ -61,6 +63,7 @@ function SharePage() {
   const setTopicId = (id: string) => { setTopicIdRaw(id); setSubtopicId(""); };
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [videoLink, setVideoLink] = useState("");
   const [images, setImages] = useState<PickedImage[]>([]);
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [video, setVideo] = useState<VideoDraft>(emptyVideo);
@@ -78,6 +81,7 @@ function SharePage() {
     setSubtopicId(q.subtopic?.id ?? "");
     setTitle(q.title);
     setDescription(q.description ?? "");
+    setVideoLink(q.youtube_id ? youtubeWatchUrl(q.youtube_id) : (q.instagram_url ?? ""));
     setImages(q.images.map((im) => ({ key: im.id, file: null, path: im.path, preview: im.url ?? "" })));
   }, [existing.data, loadedId]);
 
@@ -95,6 +99,11 @@ function SharePage() {
       toast.error("Başlık en az 3 karakter olmalı.");
       return;
     }
+    const link = parseVideoLink(videoLink);
+    if (!link) {
+      toast.error("Video linki bir YouTube ya da Instagram gönderi linki olmalı.");
+      return;
+    }
     if (images.length === 0) {
       toast.error("En az bir soru görseli eklemelisin.");
       return;
@@ -103,7 +112,7 @@ function SharePage() {
     const uploaded: string[] = [];
     let createdId: string | null = null;
     try {
-      const fields = { difficulty: difficulty || null, exam_type: exam, subject, topic_id: topicId || null, subtopic_id: (topicId && subtopicId) || null, title: title.trim(), description: description.trim() || null, status };
+      const fields = { difficulty: difficulty || null, exam_type: exam, subject, topic_id: topicId || null, subtopic_id: (topicId && subtopicId) || null, ...link, title: title.trim(), description: description.trim() || null, status };
       let questionId: string;
       if (duzenle) {
         const { error } = await supabase.from("questions").update(fields).eq("id", duzenle);
@@ -185,6 +194,11 @@ function SharePage() {
           <div className="space-y-1.5">
             <Label htmlFor="q-desc">Açıklama (isteğe bağlı)</Label>
             <Textarea id="q-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={3} placeholder="Nerede takıldığını yazabilirsin." />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="q-video">YouTube / Instagram video linki (isteğe bağlı)</Label>
+            <Input id="q-video" type="url" inputMode="url" value={videoLink} onChange={(e) => setVideoLink(e.target.value)} maxLength={200} placeholder="https://www.youtube.com/watch?v=… ya da instagram.com/reel/…" aria-invalid={!parseVideoLink(videoLink)} />
+            {parseVideoLink(videoLink) ? <p className="text-xs text-muted-foreground">Soru bir videondan geliyorsa linkini ekle; video soru sayfasında oynar.</p> : <p role="alert" className="text-xs text-destructive">Bu bir YouTube ya da Instagram gönderi linki gibi görünmüyor.</p>}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">

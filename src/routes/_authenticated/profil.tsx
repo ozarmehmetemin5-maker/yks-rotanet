@@ -16,6 +16,7 @@ import { useConfirmation } from "@/components/confirmation";
 import { PackagePicker } from "@/components/package-picker";
 import { CARD } from "@/components/study-panels";
 import { BadgeList, LevelCard, useProgress } from "@/components/progress-panels";
+import { InviteCard } from "@/components/growth";
 
 export const Route = createFileRoute("/_authenticated/profil")({
   head: () => ({
@@ -101,6 +102,8 @@ function SettingsPage() {
         <LevelCard data={progress} />
         <BadgeList data={progress} />
       </div>
+
+      <InviteCard profile={profile} />
 
       <Goals key={`${profile.daily_goal_minutes}-${profile.weekly_goal_minutes}`} userId={user.id} daily={profile.daily_goal_minutes} weekly={profile.weekly_goal_minutes} />
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Award, CalendarDays, CheckCircle2, Clock, Flame, ImagePlus, LineChart, Lock, Minus, Target, ThumbsUp, Trophy, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Award, CalendarDays, CheckCircle2, Clock, Flame, ImagePlus, LineChart, Lock, Minus, Target, ThumbsUp, Trophy, UserPlus, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProgress, fetchStudySessions, logSolved, type ProfileItem } from "@/lib/data";
@@ -11,11 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CountUp, ProgressRing } from "./charts";
 import { showPoints } from "./points-float";
+import { ExportButton } from "./export-button";
+import { buildWeeklyCard } from "@/lib/share-card";
 
 const CARD = "min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5";
 const LABEL = "text-xs font-medium uppercase tracking-wider text-muted-foreground";
 
-const progressKey = (userId: string) => ["study", "progress", userId];
+export const progressKey = (userId: string) => ["study", "progress", userId];
 
 /** Everything the progress cards need: points, streak, goal and badges come computed from the database. */
 export function useProgress(userId: string) {
@@ -23,7 +25,7 @@ export function useProgress(userId: string) {
   const study = useQuery({ queryKey: ["study", userId], queryFn: () => fetchStudySessions(userId), enabled: !!userId });
   const server = useQuery({ queryKey: progressKey(userId), queryFn: fetchProgress, enabled: !!userId });
   const p = server.data ?? EMPTY_PROGRESS;
-  return { userId, today, sessions: study.data ?? [], ready: study.isSuccess && server.isSuccess, solvedToday: p.solvedToday, goal: p.goal, streak: p.streak, weekSolved: p.weekSolved, lastWeekSolved: p.lastWeekSolved, totals: p.counts, points: p.points, badges: p.badges };
+  return { userId, today, sessions: study.data ?? [], ready: study.isSuccess && server.isSuccess, solvedToday: p.solvedToday, goal: p.goal, streak: p.streak, weekSolved: p.weekSolved, lastWeekSolved: p.lastWeekSolved, dailyDone: p.dailyDone, totals: p.counts, points: p.points, badges: p.badges };
 }
 export type ProgressData = ReturnType<typeof useProgress>;
 
@@ -126,7 +128,7 @@ export function CountdownCard() {
 }
 
 /** Weekly card: solved questions and study time against last week; on Sundays it reads as the week's closing summary. */
-export function WeeklySummaryCard({ data }: { data: ProgressData }) {
+export function WeeklySummaryCard({ data, name }: { data: ProgressData; name?: string }) {
   const w = weekChange(data.sessions, data.today);
   const q = percentChange(data.weekSolved, data.lastWeekSolved);
   const sunday = new Date(`${data.today}T00:00:00Z`).getUTCDay() === 0;
@@ -146,6 +148,7 @@ export function WeeklySummaryCard({ data }: { data: ProgressData }) {
       </p>
       <p className="mt-0.5 text-sm text-muted-foreground">{questions}</p>
       <p className="mt-0.5 text-sm text-muted-foreground">{time}</p>
+      {name ? <div className="mt-3"><ExportButton label="Hikâye kartı hazırla" build={() => buildWeeklyCard({ name, solved: data.weekSolved, minutesText: formatMinutes(w.thisWeek), streak: data.streak, level: levelOf(data.points).name, url: window.location.origin })} /></div> : null}
     </section>
   );
 }
@@ -170,7 +173,7 @@ export function LevelCard({ data }: { data: ProgressData }) {
   );
 }
 
-const BADGE_ICONS: Record<BadgeId, LucideIcon> = { "ilk-cozum": CheckCircle2, "ilk-paylasim": ImagePlus, "ilk-deneme": LineChart, "cozum-secildi": ThumbsUp, "seri-7": Flame, "saat-10": Clock, "soru-50": Target, "arena-ilk3": Trophy };
+const BADGE_ICONS: Record<BadgeId, LucideIcon> = { "ilk-cozum": CheckCircle2, "ilk-paylasim": ImagePlus, "ilk-deneme": LineChart, "cozum-secildi": ThumbsUp, "seri-7": Flame, "saat-10": Clock, "soru-50": Target, "arena-ilk3": Trophy, davet: UserPlus };
 
 export function BadgeList({ data }: { data: ProgressData }) {
   const earned = new Set(data.badges);

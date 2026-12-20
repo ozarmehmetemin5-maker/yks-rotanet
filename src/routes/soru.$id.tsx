@@ -25,6 +25,9 @@ import { MathText } from "@/components/math-text";
 import { copyQuestionLink } from "@/components/question-card";
 import { hasSolutionContent, newStep, saveSolution, SolutionEditor, type StepDraft } from "@/components/solution-editor";
 import { emptyVideo, SolutionVideos, type VideoDraft } from "@/components/solution-video";
+import { QuestionShareTools, QuestionVideo } from "@/components/growth";
+import { askToJoin } from "@/components/join-dialog";
+import { SITE_URL } from "@/lib/growth";
 
 // Loaded only when a student opens the assistant, so the chat code stays off the first page load.
 const QuestionAssistant = lazy(() => import("@/components/question-assistant"));
@@ -39,7 +42,9 @@ export const Route = createFileRoute("/soru/$id")({
       return null;
     }
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
+    const url = `${SITE_URL}/soru/${params.id}`;
+    const image = `${SITE_URL}/api/public/soru-gorsel/${params.id}`;
     const title = loaderData ? `${loaderData.title} – ${loaderData.exam_type} ${subjectLabel(loaderData.subject)} | Rotanet` : "Soru – Rotanet";
     const description = loaderData?.description?.slice(0, 155) || "Rotanet'te paylaşılan YKS sorusu ve çözümleri.";
     return {
@@ -49,9 +54,14 @@ export const Route = createFileRoute("/soru/$id")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        // The picture of the question itself; the address answers only for published questions.
+        ...(loaderData ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : [{ name: "robots", content: "noindex" }]),
       ],
+      links: loaderData ? [{ rel: "canonical", href: url }] : [],
     };
   },
   component: QuestionPage,
@@ -273,13 +283,7 @@ function Solutions({ q }: { q: QuestionItem }) {
 
           <div className="mt-5">
             {!user ? (
-              <p className="text-sm text-muted-foreground">
-                Çözüm eklemek için{" "}
-                <Link to="/auth" className="font-medium text-primary underline">
-                  giriş yap
-                </Link>
-                .
-              </p>
+              <Button type="button" variant="outline" onClick={() => askToJoin("Çözüm eklemek")}>Çözüm ekle</Button>
             ) : adding ? (
               <div>
                 <h3 className="mb-2 text-sm font-semibold">Çözümünü adım adım ekle</h3>
@@ -326,13 +330,7 @@ function Assistant({ questionId }: { questionId: string }) {
               <QuestionAssistant questionId={questionId} userId={user.id} />
             </Suspense>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              Asistanı kullanmak için{" "}
-              <Link to="/auth" className="font-medium text-primary underline">
-                giriş yap
-              </Link>
-              .
-            </p>
+            <Button type="button" variant="outline" onClick={() => askToJoin("Soru asistanını kullanmak")}>Asistana sor</Button>
           )}
         </div>
       ) : null}
@@ -486,13 +484,7 @@ function Comments({ q }: { q: QuestionItem }) {
           </Button>
         </form>
       ) : (
-        <p className="mt-5 text-sm text-muted-foreground">
-          Yorum yapmak için{" "}
-          <Link to="/auth" className="font-medium text-primary underline">
-            giriş yap
-          </Link>
-          .
-        </p>
+        <div className="mt-5"><Button type="button" variant="outline" onClick={() => askToJoin("Yorum yapmak")}>Yorum yaz</Button></div>
       )}
     </section>
   );
@@ -561,7 +553,7 @@ function QuestionPage() {
   const current = q.images[active] ?? q.images[0];
   const needLogin = (what: string) => {
     if (user) return false;
-    toast.message(`${what} için giriş yapmalısın.`);
+    askToJoin(what);
     return true;
   };
   const share = async () => {
@@ -631,6 +623,8 @@ function QuestionPage() {
         </ul>
       ) : null}
 
+      <QuestionVideo q={q} />
+
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button variant={liked ? "default" : "outline"} size="sm" aria-pressed={liked} disabled={like.isPending} onClick={() => !needLogin("Beğenmek") && like.mutate({ questionId: q.id, active: liked })}>
           <Heart className={`size-4 ${liked ? "fill-current" : ""}`} /> {q.like_count} beğeni
@@ -650,6 +644,7 @@ function QuestionPage() {
           </a>
         </Button>
         {user ? <CollectionDialog questionId={q.id} /> : null}
+        {q.status === "published" ? <QuestionShareTools q={q} slug={slugify(q.title)} /> : null}
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Logo, UserAvatar } from "./common";
 import { PackageWelcome } from "./package-picker";
 import { PointsFloat } from "./points-float";
+import { GrowthEffects, Onboarding } from "./growth";
+import { JoinDialog } from "./join-dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 function ThemeToggle() {
@@ -234,6 +236,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <PointsFloat />
+      <GrowthEffects />
+      <JoinDialog />
+      {user && profile && profile.package !== null && !profile.onboarded_at ? <Onboarding profile={profile} /> : null}
       {user && profile && profile.package === null ? <PackageWelcome userId={user.id} /> : null}
     </div>
   );

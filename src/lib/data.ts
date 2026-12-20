@@ -33,6 +33,9 @@ export type QuestionItem = {
   topic: { id: string; name: string } | null;
   subtopic: { id: string; name: string } | null;
   accepted_comment_id: string | null;
+  youtube_id: string | null;
+  instagram_url: string | null;
+  short_code: string | null;
   author: Author | null;
   images: QuestionImage[];
 };
@@ -44,7 +47,7 @@ type RawQuestion = Omit<QuestionItem, "author" | "images"> & {
 };
 
 const AUTHOR = "id,username,display_name,avatar_url";
-const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,is_official,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),subtopic:subtopics!questions_subtopic_id_fkey(id,name),accepted_comment_id,author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
+const Q_SELECT = `id,user_id,exam_type,subject,title,description,status,difficulty,is_official,like_count,bookmark_count,comment_count,solution_count,created_at,topic:topics!questions_topic_id_fkey(id,name),subtopic:subtopics!questions_subtopic_id_fkey(id,name),accepted_comment_id,youtube_id,instagram_url,short_code,author:profiles!questions_user_id_fkey(${AUTHOR}),images:question_images!question_images_question_id_fkey(id,path,position)`;
 
 async function hydrate(rows: RawQuestion[]): Promise<QuestionItem[]> {
   const paths: Array<string | null> = [];
@@ -72,6 +75,8 @@ export type QuestionFilters = {
   subject?: string;
   topicId?: string;
   subtopicId?: string;
+  /** ISO time; only questions created after it. */
+  since?: string;
   difficulty?: string;
   officialOnly?: boolean;
   q?: string;
@@ -97,6 +102,7 @@ export async function fetchQuestions(f: QuestionFilters): Promise<{ items: Quest
   if (f.difficulty) query = query.eq("difficulty", f.difficulty);
   if (f.officialOnly) query = query.eq("is_official", true);
   if (f.topicId) query = query.eq("topic_id", f.topicId);
+  if (f.since) query = query.gte("created_at", f.since);
   if (f.subtopicId) query = query.eq("subtopic_id", f.subtopicId);
   if (f.userId) query = query.eq("user_id", f.userId);
   if (f.solved) query = query.gt("solution_count", 0);
@@ -208,9 +214,13 @@ export type ProfileItem = Author & {
   package: string | null;
   daily_goal_minutes: number;
   weekly_goal_minutes: number;
+  target_exam: string | null;
+  target_program: string | null;
+  onboarded_at: string | null;
+  invite_code: string | null;
 };
 
-const P_SELECT = "id,username,display_name,avatar_url,bio,is_blocked,follower_count,following_count,created_at,package,daily_goal_minutes,weekly_goal_minutes";
+const P_SELECT = "id,username,display_name,avatar_url,bio,is_blocked,follower_count,following_count,created_at,package,daily_goal_minutes,weekly_goal_minutes,target_exam,target_program,onboarded_at,invite_code";
 
 async function hydrateProfiles(rows: Array<Omit<ProfileItem, "avatarSrc">>): Promise<ProfileItem[]> {
   const urls = await signPaths(rows.map((r) => r.avatar_url));
@@ -411,4 +421,25 @@ export async function fetchTrialTarget(userId: string, track: TrackKey): Promise
   const { data, error } = await supabase.from("trial_targets").select("program,target_net").eq("user_id", userId).eq("track", track).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? { program: data.program, target_net: Number(data.target_net) } : null;
+}
+
+/** Today's question (Turkish time), the same for everyone; null while nothing is published. */
+export async function fetchDailyQuestion(): Promise<QuestionItem | null> {
+  const { data, error } = await supabase.rpc("daily_question");
+  if (error) throw new Error(error.message);
+  return data ? fetchQuestion(data) : null;
+}
+
+/** Marks today's question as solved once; it counts as one solved question plus the daily bonus. */
+export async function solveDailyQuestion(): Promise<ServerProgress> {
+  const { data, error } = await supabase.rpc("solve_daily_question");
+  if (error) throw new Error(error.message);
+  return parseProgress(data);
+}
+
+export type InviteStats = { joined: number; rewarded: number };
+export async function fetchInviteStats(userId: string): Promise<InviteStats> {
+  const { data, error } = await supabase.from("referrals").select("rewarded_at").eq("inviter_id", userId).limit(1000);
+  if (error) throw new Error(error.message);
+  return { joined: data.length, rewarded: data.filter((r) => r.rewarded_at).length };
 }

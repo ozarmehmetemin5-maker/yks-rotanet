@@ -24,7 +24,7 @@ function PlayBadge() {
   );
 }
 
-function YoutubePlayer({ id, title }: { id: string; title: string }) {
+export function YoutubePlayer({ id, title }: { id: string; title: string }) {
   const [playing, setPlaying] = useState(false);
   return (
     <div>

@@ -431,6 +431,67 @@ export type Database = {
           },
         ]
       }
+      daily_question_solves: {
+        Row: {
+          created_at: string
+          day: string
+          question_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          question_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          question_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_question_solves_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_question_solves_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_questions: {
+        Row: {
+          day: string
+          question_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          question_id: string
+        }
+        Update: {
+          day?: string
+          question_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_solved: {
         Row: {
           count: number
@@ -777,8 +838,12 @@ export type Database = {
           follower_count: number
           following_count: number
           id: string
+          invite_code: string | null
           is_blocked: boolean
+          onboarded_at: string | null
           package: string | null
+          target_exam: string | null
+          target_program: string | null
           username: string
           weekly_goal_minutes: number
         }
@@ -793,8 +858,12 @@ export type Database = {
           follower_count?: number
           following_count?: number
           id: string
+          invite_code?: string | null
           is_blocked?: boolean
+          onboarded_at?: string | null
           package?: string | null
+          target_exam?: string | null
+          target_program?: string | null
           username: string
           weekly_goal_minutes?: number
         }
@@ -808,8 +877,12 @@ export type Database = {
           follower_count?: number
           following_count?: number
           id?: string
+          invite_code?: string | null
           is_blocked?: boolean
+          onboarded_at?: string | null
           package?: string | null
+          target_exam?: string | null
+          target_program?: string | null
           username?: string
           weekly_goal_minutes?: number
         }
@@ -868,8 +941,10 @@ export type Database = {
           difficulty: string | null
           exam_type: string
           id: string
+          instagram_url: string | null
           is_official: boolean
           like_count: number
+          short_code: string | null
           solution_count: number
           status: string
           subject: string
@@ -878,6 +953,7 @@ export type Database = {
           topic_id: string | null
           updated_at: string
           user_id: string
+          youtube_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -889,8 +965,10 @@ export type Database = {
           difficulty?: string | null
           exam_type: string
           id?: string
+          instagram_url?: string | null
           is_official?: boolean
           like_count?: number
+          short_code?: string | null
           solution_count?: number
           status?: string
           subject: string
@@ -899,6 +977,7 @@ export type Database = {
           topic_id?: string | null
           updated_at?: string
           user_id: string
+          youtube_id?: string | null
         }
         Update: {
           accepted_comment_id?: string | null
@@ -909,8 +988,10 @@ export type Database = {
           difficulty?: string | null
           exam_type?: string
           id?: string
+          instagram_url?: string | null
           is_official?: boolean
           like_count?: number
+          short_code?: string | null
           solution_count?: number
           status?: string
           subject?: string
@@ -919,6 +1000,7 @@ export type Database = {
           topic_id?: string | null
           updated_at?: string
           user_id?: string
+          youtube_id?: string | null
         }
         Relationships: [
           {
@@ -945,6 +1027,43 @@ export type Database = {
           {
             foreignKeyName: "questions_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          invitee_id: string
+          inviter_id: string
+          rewarded_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invitee_id: string
+          inviter_id: string
+          rewarded_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          invitee_id?: string
+          inviter_id?: string
+          rewarded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_invitee_id_fkey"
+            columns: ["invitee_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_inviter_id_fkey"
+            columns: ["inviter_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1009,6 +1128,36 @@ export type Database = {
             foreignKeyName: "reports_reporter_id_fkey"
             columns: ["reporter_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signup_sources: {
+        Row: {
+          campaign: string
+          created_at: string
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign?: string
+          created_at?: string
+          source: string
+          user_id: string
+        }
+        Update: {
+          campaign?: string
+          created_at?: string
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_sources_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1354,6 +1503,15 @@ export type Database = {
         Args: { _official: boolean; _question_id: string }
         Returns: undefined
       }
+      admin_signup_sources: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          campaign: string
+          last_signup: string
+          signups: number
+          source: string
+        }[]
+      }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_groups_board: {
         Args: Record<PropertyKey, never>
@@ -1382,7 +1540,9 @@ export type Database = {
       }
       award_badges: { Args: { _uid: string }; Returns: undefined }
       can_post: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_invite: { Args: { _code: string }; Returns: boolean }
       create_arena_group: { Args: { _name: string }; Returns: string }
+      daily_question: { Args: Record<PropertyKey, never>; Returns: string }
       focus_group: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1406,7 +1566,14 @@ export type Database = {
       leave_arena_group: { Args: { _group_id: string }; Returns: undefined }
       log_solved: { Args: { _delta: number }; Returns: Json }
       my_progress: { Args: Record<PropertyKey, never>; Returns: Json }
+      norm_email: { Args: { _e: string }; Returns: string }
       progress_of: { Args: { _uid: string }; Returns: Json }
+      record_signup_source: {
+        Args: { _campaign: string; _source: string }
+        Returns: boolean
+      }
+      reward_referral: { Args: { _uid: string }; Returns: undefined }
+      solve_daily_question: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "coach"

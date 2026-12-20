@@ -18,6 +18,7 @@ const TABS = [
   { key: "kullanicilar", label: "Kullanıcılar" },
   { key: "koclar", label: "Koçlar" },
   { key: "konular", label: "Dersler ve konular" },
+  { key: "kaynaklar", label: "Kayıt kaynakları" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -218,6 +219,41 @@ function UsersTab() {
             ))}
           </ul>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** How many accounts came from each source and campaign (utm_source / utm_campaign); the database checks the administrator role. */
+function Sources() {
+  const rows = useQuery({
+    queryKey: ["admin", "sources"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_signup_sources");
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+  if (rows.isPending) return <LoadingState />;
+  if (rows.isError) return <ErrorState message={rows.error.message} onRetry={() => void rows.refetch()} />;
+  const total = rows.data.reduce((n, r) => n + Number(r.signups), 0);
+  return (
+    <div className="max-w-2xl">
+      <p className="text-sm text-muted-foreground">Toplam <strong className="text-foreground">{total}</strong> kayıt. Kaynak, ziyaretçinin geldiği linkteki <code>utm_source</code> ve <code>utm_campaign</code> değerlerinden ya da /youtube ve /instagram sayfalarından alınır.</p>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border">
+        <table className="w-full min-w-[26rem] text-left text-sm">
+          <thead className="bg-muted text-xs uppercase tracking-wider text-muted-foreground"><tr><th className="px-3 py-2">Kaynak</th><th className="px-3 py-2">Kampanya</th><th className="px-3 py-2 text-right">Kayıt</th><th className="px-3 py-2 text-right">Son kayıt</th></tr></thead>
+          <tbody>
+            {rows.data.map((r) => (
+              <tr key={`${r.source}|${r.campaign}`} className="border-t border-border">
+                <td className="px-3 py-2 font-semibold">{r.source === "dogrudan" ? "Doğrudan / bilinmiyor" : r.source}</td>
+                <td className="px-3 py-2 text-muted-foreground">{r.campaign || "–"}</td>
+                <td className="px-3 py-2 text-right font-bold">{Number(r.signups)}</td>
+                <td className="px-3 py-2 text-right text-muted-foreground">{r.last_signup ? timeAgo(r.last_signup) : "–"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -494,7 +530,7 @@ function AdminPage() {
           </Link>
         ))}
       </nav>
-      <div className="mt-5">{tab === "istatistik" ? <Stats /> : tab === "bildirilenler" ? <Reports /> : tab === "kullanicilar" ? <UsersTab /> : tab === "koclar" ? <Coaches /> : <Topics />}</div>
+      <div className="mt-5">{tab === "istatistik" ? <Stats /> : tab === "bildirilenler" ? <Reports /> : tab === "kullanicilar" ? <UsersTab /> : tab === "koclar" ? <Coaches /> : tab === "kaynaklar" ? <Sources /> : <Topics />}</div>
     </div>
   );
 }

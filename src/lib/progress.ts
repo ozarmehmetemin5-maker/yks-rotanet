@@ -12,12 +12,12 @@ export function daysUntil(target: string, today: string): number {
 }
 
 /** Mirrors the point rules of the database function `progress_of`, which is the one that decides. */
-export const POINTS = { solution: 10, question: 5, trial: 20, accepted: 15, solved: 1, minutesPerPoint: 10 } as const;
+export const POINTS = { solution: 10, question: 5, trial: 20, accepted: 15, solved: 1, daily: 5, invite: 25, minutesPerPoint: 10 } as const;
 /** `solved` = solutions added, `solvedQuestions` = questions the student logged as solved, `accepted` = own answers picked as "Çözdü". */
-export type ProgressCounts = { solved: number; questions: number; trials: number; minutes: number; accepted: number; solvedQuestions: number };
+export type ProgressCounts = { solved: number; questions: number; trials: number; minutes: number; accepted: number; solvedQuestions: number; daily: number; invites: number };
 
 export function pointsOf(c: ProgressCounts): number {
-  return c.solved * POINTS.solution + c.questions * POINTS.question + c.trials * POINTS.trial + Math.floor(c.minutes / POINTS.minutesPerPoint) + c.accepted * POINTS.accepted + c.solvedQuestions * POINTS.solved;
+  return c.solved * POINTS.solution + c.questions * POINTS.question + c.trials * POINTS.trial + Math.floor(c.minutes / POINTS.minutesPerPoint) + c.accepted * POINTS.accepted + c.solvedQuestions * POINTS.solved + c.daily * POINTS.daily + c.invites * POINTS.invite;
 }
 
 export const LEVELS = [
@@ -53,12 +53,13 @@ export const BADGES = [
   { id: "saat-10", name: "10 saat", text: "Toplam 10 saat çalıştın." },
   { id: "soru-50", name: "50 soru", text: "50 soruya çözüm ekledin." },
   { id: "arena-ilk3", name: "Arena ilk 3", text: "Bir haftayı arenada ilk üçte bitirdin." },
+  { id: "davet", name: "Davet", text: "Davetle katılan arkadaşın ilk sorusunu çözdü." },
 ] as const;
 export type BadgeId = (typeof BADGES)[number]["id"];
 export const badgeName = (id: string) => BADGES.find((b) => b.id === id)?.name ?? id;
 
-export type ServerProgress = { counts: ProgressCounts; points: number; goal: number; solvedToday: number; weekSolved: number; lastWeekSolved: number; streak: number; longestStreak: number; badges: string[] };
-export const EMPTY_PROGRESS: ServerProgress = { counts: { solved: 0, questions: 0, trials: 0, minutes: 0, accepted: 0, solvedQuestions: 0 }, points: 0, goal: 20, solvedToday: 0, weekSolved: 0, lastWeekSolved: 0, streak: 0, longestStreak: 0, badges: [] };
+export type ServerProgress = { counts: ProgressCounts; points: number; goal: number; solvedToday: number; weekSolved: number; lastWeekSolved: number; streak: number; longestStreak: number; dailyDone: boolean; badges: string[] };
+export const EMPTY_PROGRESS: ServerProgress = { counts: { solved: 0, questions: 0, trials: 0, minutes: 0, accepted: 0, solvedQuestions: 0, daily: 0, invites: 0 }, points: 0, goal: 20, solvedToday: 0, weekSolved: 0, lastWeekSolved: 0, streak: 0, longestStreak: 0, dailyDone: false, badges: [] };
 
 const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 const record = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -68,7 +69,7 @@ export function parseProgress(value: unknown): ServerProgress {
   const p = record(value), c = record(p["counts"]);
   const badges = Array.isArray(p["badges"]) ? p["badges"].flatMap((b) => { const id = record(b)["badge"]; return typeof id === "string" ? [id] : []; }) : [];
   return {
-    counts: { solved: int(c["solutions"]), questions: int(c["questions"]), trials: int(c["trials"]), minutes: int(c["minutes"]), accepted: int(c["accepted"]), solvedQuestions: int(c["solved"]) },
+    counts: { solved: int(c["solutions"]), questions: int(c["questions"]), trials: int(c["trials"]), minutes: int(c["minutes"]), accepted: int(c["accepted"]), solvedQuestions: int(c["solved"]), daily: int(c["daily"]), invites: int(c["invites"]) },
     points: int(p["points"]),
     goal: int(p["goal"]) || 20,
     solvedToday: int(p["solved_today"]),
@@ -76,6 +77,7 @@ export function parseProgress(value: unknown): ServerProgress {
     lastWeekSolved: int(p["last_week_solved"]),
     streak: int(p["streak"]),
     longestStreak: int(p["longest_streak"]),
+    dailyDone: p["daily_done"] === true,
     badges,
   };
 }

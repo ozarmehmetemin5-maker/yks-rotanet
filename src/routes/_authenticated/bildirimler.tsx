@@ -42,6 +42,7 @@ const TEXT: Record<string, string> = {
   follow: "seni takip etmeye başladı",
   accepted: "cevabını en iyi çözüm seçti (+15 puan)",
   message: "sohbette mesajına cevap yazdı",
+  invite: "davetinle katıldı ve ilk sorusunu çözdü (+25 puan)",
 };
 
 function NotificationsPage() {

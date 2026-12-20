@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, LoadingState, UserAvatar } from "@/components/c
 import type { ProfileItem } from "@/lib/data";
 import { QuestionGrid, QuestionGridSkeleton } from "@/components/question-card";
 import { HomeDashboard, QuickAccess } from "@/components/home-dashboard";
+import { DailyQuestionCard } from "@/components/growth";
 import { BadgeCelebration, CountdownCard, LevelCard, TodayGoalCard, TodaySkeleton, useProgress, WeeklySummaryCard } from "@/components/progress-panels";
 
 // The home route ships no og:image, so serve-time hosting can inject the project's social preview.
@@ -131,12 +132,13 @@ function useStudentParts(profile: ProfileItem) {
         <div>
           <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Istanbul" })}</p>
           <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight sm:text-3xl">Merhaba, {profile.display_name || profile.username}</h1>
+          {profile.target_exam || profile.target_program ? <p className="mt-0.5 truncate text-sm text-muted-foreground">Hedefin: {[profile.target_exam, profile.target_program].filter(Boolean).join(" · ")}</p> : null}
         </div>
         <BadgeCelebration userId={profile.id} data={data} />
         {data.ready ? <TodayGoalCard profile={profile} data={data} /> : <TodaySkeleton />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <CountdownCard />
-          <WeeklySummaryCard data={data} />
+          <WeeklySummaryCard data={data} name={profile.display_name || profile.username} />
           <div className="sm:col-span-2 lg:col-span-1"><LevelCard data={data} /></div>
         </div>
       </div>
@@ -209,6 +211,8 @@ function HomePage() {
         <Button type="submit" variant="secondary">Ara</Button>
       </form>
 
+      <div className="mt-6 md:mt-8"><DailyQuestionCard /></div>
+
       <section className="mt-6 md:mt-8" aria-label="Sınav türü">
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
           {EXAMS.map((exam) => {
@@ -250,6 +254,7 @@ function HomePage() {
         </div>
       </section>
 
+      {user && isExam(profile?.target_exam) && !sinav ? <Section title={`Senin için: ${profile.target_exam} soruları`} sort="yeni" exam={profile.target_exam} /> : null}
       <Section title={user ? "Yeni paylaşılan sorular" : "Örnek sorular"} sort="yeni" exam={sinav} priorityFirst />
       <Section title="Popüler sorular" sort="begeni" exam={sinav} />
       <Section title="En çok kaydedilen sorular" sort="kayit" exam={sinav} />

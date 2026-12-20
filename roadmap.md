@@ -55,3 +55,6 @@
 - [x] Küfür filtresi, kayıtta kural onayı, ünite > konu ve sözel dersler, "Çözdü", sunucuda puan/rozet, günlük soru hedefi ve seri, yeni bildirim türleri, arkadaş grupları, haftalık ilk 3 rozeti, deneme hedefi ve ders bazlı net, haftalık soru özeti
 - [ ] Pomodoro sayacı: sahibin cevabını bekliyor (Odak sayacı 14 Aralık'ta onun isteğiyle kaldırılmıştı)
 - [ ] Sahibine sor: öğrencinin öğrenciyi engellemesi isteniyor mu (şimdilik yalnızca yönetici engelliyor)
+
+## YouTube/Instagram'dan gelenler (20 Aralık, ikinci istek)
+- [x] Soruya video linki, /youtube ve /instagram, kayıt kaynağı listesi, üye ol penceresi ve soruya dönüş, 3 adımlı karşılama, günün sorusu, hikâye kartları, QR ve kısa link, davet sistemi, paylaşım görseli

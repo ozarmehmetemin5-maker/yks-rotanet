@@ -67,7 +67,8 @@ use the editor.
 - Odak Modu is removed: `/odak` redirects to `/arena`; its tables and archive `focus_sessions` stay. Why: old backups still restore.
 - Brand is "Rotanet", but the archive `format` literal stays `sorukampus-arsiv`. Why: backups made before the rename must still restore.
 - `PACKAGE_PRICE_TL` is the only price source; no payment provider yet.
-- Solution videos: `solutions.youtube_id` and/or `video_path` (private `cozum-videolari` bucket); rules in `video-rules.ts`; loaded on tap; not in archive JSON.
-- Points, streak, badges, arena groups: database functions only (`my_progress`, `log_solved`); no client writes.
-- Units = `topics`, topics = `subtopics`; `SUBJECTS` matches the `subject` checks.
+- Solution videos: `youtube_id`/`video_path` (private bucket), `video-rules.ts`; not in archive JSON.
+- Points, streak, badges, groups, invites, daily question, signup source: database functions only; no client writes.
+- `api/public/soru-gorsel/$id`: OG image read as anon under RLS.
+- Units = `topics`, topics = `subtopics`.
 - Like/save/follow: optimistic; refetch decides.
